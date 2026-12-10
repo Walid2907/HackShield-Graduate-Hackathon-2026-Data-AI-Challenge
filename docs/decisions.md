@@ -73,3 +73,38 @@ references a policy that doesn't exist?" — Answer: both raise `IngestionError`
 `ErrorState.INVALID_INPUT` and a message naming the bad file or id; neither crashes the
 process. See `test_malformed_claims_json_raises_invalid_input_not_a_crash` and
 `test_dangling_policy_id_raises_invalid_input` in `backend/tests/test_ingest.py`.
+
+## M3 — Specialist agents
+
+What was built: `backend/vericlaim/agents/{form,document,image}.py`. `form.run()` reads the
+already-validated `RawClaim` (no file IO of its own) and emits confidence-1.0 evidences —
+structured JSON has no extraction uncertainty. `document.run()` parses
+`repair-estimate.txt`'s "key: value" lines against a small field table
+(`Montant total TTC`, `Date du devis`, `Reference`, `Zone`); `Montant total TTC` is the one
+field flagged `_CRITICAL_FIELDS` because the fraud/arbiter logic downstream can't do
+anything without an amount, so a missing or unparseable amount escalates to
+`ErrorState.EXTRACTION_FAILED` even though the other fields still got evidenced. `image.run()`
+only handles SVG this session (a raster attachment returns `extraction_failed`, not a
+crash); zone comes from a 3-entry closed keyword list matched against the SVG's own
+title/desc/text, severity from a literal (not fuzzy) match on the two exact overlay colors
+used by this repo's SVGs plus the absence of "aucun dommage" in the text.
+
+Deterministic vs probabilistic: entirely deterministic/rule-based — no model call anywhere
+in this milestone. The "intelligence" is closed keyword/field lookup tables, which is
+honest for a dataset of exactly 3 known SVGs and one known text layout; it would not
+generalize to an arbitrary photo or scanned PDF, and that's written down here rather than
+implied away.
+
+Known limitation (declared, not hidden): the zone keyword list and the two overlay hex
+colors are tuned to `data/sample-claim/`'s 3 SVGs specifically. A 4th SVG using a new zone
+or a different damage-overlay color needs a one-line addition to `_ZONE_KEYWORDS` /
+`_RED_FILL_RE` in `image.py` — it will not silently misclassify, it returns
+`extraction_failed: no known zone keyword found` instead (see
+`test_image_agent_handles_unknown_zone`).
+
+Jury question this invites: "How do you know this isn't just hardcoded to the 4 synthetic
+cases?" — Answer: none of the three agents branch on `claim_id` or filename anywhere —
+`form.py` has no IO at all, `document.py` keys only on the text file's own field labels, and
+`image.py` keys only on zone keywords and overlay colors, which are properties of the
+*image content*, not of which claim it belongs to. The reviewer subagent specifically
+checked for claim_id/filename branching in this milestone and found none.

@@ -52,7 +52,7 @@ nothing and would confuse a grader skimming the repo.
   synthetic claims + the sample claim load; a claim missing an attachment returns
   `invalid_input`.
 
-- [ ] **M3 Specialist agents [MUST]** (~15 min) — each returns `AgentResult`:
+- [x] **M3 Specialist agents [MUST]** (~15 min) — each returns `AgentResult`:
   - form agent: incident date/type/description/amount, policy fields
   - document agent: parse `repair-estimate.txt` (amount, date, reference) with simple
     line-based parsing — no pypdf needed yet, txt only
