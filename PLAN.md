@@ -70,7 +70,7 @@ nothing and would confuse a grader skimming the repo.
   agent to fail still yields a decision with `needs_human_review`, and the trace names the
   failed step.
 
-- [ ] **M5 Clause lookup + citation validator [MUST]** (~10 min) — deterministic mapping from
+- [x] **M5 Clause lookup + citation validator [MUST]** (~10 min) — deterministic mapping from
   case signals to clause ids (collision→C-01, mechanical exclusion→C-02, missing
   evidence→C-03, contradiction→C-04, deductible math→C-05), contract evidences
   (`source_type: contract`, `attributes.clause_id`). Citation validator: (1) id exists in

@@ -108,3 +108,42 @@ cases?" — Answer: none of the three agents branch on `claim_id` or filename an
 `image.py` keys only on zone keywords and overlay colors, which are properties of the
 *image content*, not of which claim it belongs to. The reviewer subagent specifically
 checked for claim_id/filename branching in this milestone and found none.
+
+## M5 — Clause lookup + citation validator
+
+What was built: `backend/vericlaim/contract/{chunker,retriever,citations}.py`.
+`chunker.load_clauses()` regex-splits `auto-policy-synthetic.md` on its 5
+`## Clause C-xx - <title>` headings (BM25/dense retrieval would be overkill for 5 known
+clauses — see the 2-hour strategy at the top of PLAN.md). `retriever.select_clauses()` is a
+pure function of `ContractSignals` (incident_type, coverage, evidence_complete,
+contradiction_detected) → the clause ids that apply, checked in this priority order:
+missing evidence (C-03, we can't assess coverage without it) → exclusion (C-02) → coverage
+established, then either contradiction (C-04) or deductible (C-05). `is_collision_covered()`
+is exported so the arbiter (M8) reuses the exact same coverage test rather than
+re-implementing it and risking the two disagreeing.
+
+`retriever.build_contract_evidence()` turns selected clause ids into real
+`Evidence(source_type="contract", attributes.clause_id=...)` objects. This exists
+specifically so the orchestrator can embed clause text into the `EvidenceStore` *before*
+the arbiter ever sees it — `contract/citations.py`'s `invalid_citations()` only reads
+`store.evidences`, never the contract file, which is what lets the arbiter call it without
+breaking CLAUDE.md rule 1 (arbiter imports no file/IO helpers). An initial version of
+`citations.py` took a separately-loaded `clauses` dict as a second argument; the reviewer
+subagent flagged that this would force exactly that violation once M8 existed, so it was
+refactored before committing — the module docstring and
+`test_invalid_citations_rejects_a_clause_not_embedded_in_the_store` now pin down that a real
+clause id the store never embedded is still rejected (the validator doesn't "helpfully" fall
+back to the contract file).
+
+Deterministic vs probabilistic: entirely deterministic. `evidence_complete` and
+`contradiction_detected` are declared as plain booleans this milestone because the code
+that computes them (M6 fraud, M7 consistency) doesn't exist yet; the test file derives them
+from the raw dataset where it can (e.g. CLM-SYN-002's missing attachment) and says
+explicitly, in a comment, exactly where it's a don't-care rather than a verified fact (see
+CLM-SYN-004's `contradiction_detected`).
+
+Jury question this invites: "Why does the citation validator take an EvidenceStore and
+nothing else?" — Answer: so the same function the arbiter calls on its own output can never
+be tempted to go back to a raw file to resolve a citation — "exists" means "exists in the
+structured evidence the arbiter was actually blind-fed," which is the traceability
+guarantee CLAUDE.md asks for, not just a schema check.
