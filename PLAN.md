@@ -38,7 +38,7 @@ nothing and would confuse a grader skimming the repo.
   README). Delete `vericlaim-claude-kit/`. Done when: `make install && make test` pass on an
   empty test.
 
-- [ ] **M1 Schemas [MUST]** (~10 min) — Pydantic v2: `Evidence`, `EvidenceStore` (must
+- [x] **M1 Schemas [MUST]** (~10 min) — Pydantic v2: `Evidence`, `EvidenceStore` (must
   validate against `contracts/evidence-store.schema.json` via the `jsonschema` lib too),
   `Decision` (fields from RESULTS_EXPECTATIONS.md), `AgentResult`, `ErrorState` enum
   (`invalid_input`, `low_quality`, `extraction_failed`, `citation_invalid`,
