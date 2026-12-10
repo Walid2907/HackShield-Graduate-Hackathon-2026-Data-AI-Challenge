@@ -4,16 +4,22 @@ This is a lookup, not search — there are only 5 clauses, each already distingu
 the signals below, so BM25/dense retrieval would add latency and a dependency for the same
 accuracy on this dataset (see docs/decisions.md, M5 and the 2-hour strategy in PLAN.md).
 
-`is_collision_covered` is also the single source of truth the arbiter (M8) reuses for its
-own coverage decision, so the clause selection and the coverage decision never disagree.
+`is_collision_covered` and `select_clauses` are also what the blind arbiter (M8) imports
+directly, so this module must never import anything that touches the filesystem at
+runtime — `chunker.Clause` below is a TYPE_CHECKING-only import for exactly that reason
+(it's used purely as a type hint on `build_contract_evidence`, never at runtime), so
+`arbiter.py` can import this module without transitively pulling in chunker.py's file read.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from ..schemas import Evidence
-from .chunker import Clause
+
+if TYPE_CHECKING:
+    from .chunker import Clause
 
 
 @dataclass(frozen=True)

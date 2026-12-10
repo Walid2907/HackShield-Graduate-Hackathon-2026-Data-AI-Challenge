@@ -90,7 +90,7 @@ nothing and would confuse a grader skimming the repo.
   naming evidence ids. Done when: SYN-003 is `inconsistent` with issues naming the
   conflicting evidence ids.
 
-- [ ] **M8 Blind arbiter [MUST][ADV]** (~10 min) — `decide(store: EvidenceStore, policy_view)
+- [x] **M8 Blind arbiter [MUST][ADV]** (~10 min) — `decide(store: EvidenceStore, policy_view)
   -> Decision`, pure rules (coverage/exclusion/deductible/routing thresholds), no LLM. Runs
   M5's validator on its own output; `citation_invalid` after regeneration attempts →
   `needs_human_review`. Routing: missing key evidence → human_review; contradictions/high

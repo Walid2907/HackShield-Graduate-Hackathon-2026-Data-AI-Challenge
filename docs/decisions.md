@@ -210,3 +210,56 @@ independent of any repair amount); flagging a date/amount mismatch nobody is usi
 noise, not a finding — the same reasoning M6's fraud.py already documents for the identical
 dataset quirk, reused here via the same `is_collision_covered()` call rather than a second,
 possibly-divergent copy of the rule.
+
+## M8 — Blind arbiter
+
+What was built: `backend/vericlaim/arbiter.py`'s `decide(store: EvidenceStore) -> Decision`
+— a single-argument, pure function (PLAN.md sketched `decide(store, policy_view)`; the
+second argument turned out to be unnecessary, since every policy fact `form.py` extracts is
+already embedded in the store as ordinary evidence — one input is strictly blinder than
+two). Branches, in order: missing document evidence → `human_review` (C-03); type excluded
+from coverage → `not_covered`/`automatic` (C-02); a detected contradiction *or* a fraud
+score at/above `fraud.REVIEW_THRESHOLD` → `fraud_review` (C-01+C-04); otherwise →
+`covered`/`automatic` with `eligible_amount_eur = estimate_amount - deductible` (C-01+C-05),
+downgraded to `human_review` if consistency is merely "ambiguous" or confidence falls below
+0.6. Image evidence showing actual damage is cited alongside the form/document facts when
+relevant, so a decision doesn't rest on text evidence while an existing damage photo sits
+unused. `contract/retriever.py`'s `Clause` import was moved behind `TYPE_CHECKING` so this
+module's own runtime import graph has zero file I/O (checked by a static AST walk over
+`arbiter.py`'s own import statements in `backend/tests/test_arbiter.py`, which also bans
+the two project modules that do real file reads, `chunker`/`ingest`, by name — not just
+stdlib modules).
+
+Every citation `decide()` produces is checked before it's returned: level 1
+(`invalid_citations`, M5) confirms the id exists in the store; level 2
+(`citation_supports_value`, also M5) confirms the evidence cited for `eligible_amount_eur`
+actually carries that value. A citation that fails either fails the whole decision closed —
+`undetermined`/`human_review`/`ErrorState.CITATION_INVALID`, citations cleared — rather than
+being dropped or silently fixed. No retry loop: `decide()` is a pure function of its input,
+so calling it again on the same store can't produce a different answer — a citation
+mismatch here means the orchestrator (M4) failed to embed something it should have, which
+is a bug to fix upstream, not something regenerating helps with. The "regenerate ≤2" policy
+in PLAN.md's M8 bullet is written for a probabilistic (LLM) arbiter, which this session
+doesn't have (see PLAN.md Deferred).
+
+Two real gaps the reviewer subagent found before this was committed: (1) the fraud score
+was computed but never actually consulted for routing — a claim could score high purely on
+vague-timing/recently-started-policy signals (which `consistency.py` has no cross-check
+for) and still fall through to automatic approval; fixed by routing to `fraud_review` on
+`contradiction_detected OR fraud_score >= REVIEW_THRESHOLD`. (2) `citations.py`'s own
+docstring claimed the arbiter calls `citation_supports_value`, but nothing did — fixed by
+wiring it into the final validation step (it's provably tautological today, since
+`eligible_amount_eur` and the citation read the identical attribute; the wiring is drift
+protection, tested by monkeypatching the function rather than by a naturally-divergent
+store, since none exists).
+
+Deterministic vs probabilistic: entirely deterministic — the arbiter's every branch is a
+fixed rule over data already in the store; no LLM anywhere in this module.
+
+Jury question this invites: "How do you actually know the arbiter never saw a raw file?" —
+Answer: three independent checks, not just a promise: (1) a test asserts `arbiter.py`'s own
+`import`/`from` statements contain no file/IO module, stdlib or project-internal
+(`chunker`/`ingest`); (2) a test builds a `Decision` from a sample claim, deletes every raw
+file behind it, and calls `decide()` again on the *same* store object, asserting an
+identical result; (3) `decide()`'s only parameter type is `EvidenceStore`, so there's
+nowhere for a path to even enter the function signature.
