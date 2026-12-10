@@ -42,3 +42,34 @@ loads the real `contracts/evidence-store.schema.json`, validates the raw sample 
 `jsonschema.validate`, then independently serializes the Pydantic model back to JSON and
 validates *that* against the same schema — so model and contract are checked against each
 other, not just each checked against the sample in isolation.
+
+## M2 — Ingestion + validation
+
+What was built: `backend/vericlaim/ingest.py` loads both claim shapes in the repo — the
+single-folder `data/sample-claim/claim.json` (inline policy) and
+`data/synthetic-dataset/claims.json` + `policies.json` (claims reference a `policy_id`,
+attachments are bare path strings resolved relative to the dataset dir, even when they point
+"up" into `sample-claim/`). Every required field access goes through `_require()`, which
+raises `IngestionError(ErrorState.INVALID_INPUT, ...)` instead of a bare `KeyError`; every
+JSON file read goes through `_read_json()`, which does the same for a missing file or
+malformed JSON. A claim whose `policy_id` doesn't resolve in `policies.json` is rejected
+rather than silently carrying `policy=None` downstream.
+
+Deterministic vs probabilistic: entirely deterministic. The only "classification" is
+`classify_domain()`, a one-line membership check against `SUPPORTED_DOMAINS = {"auto"}` —
+justified because `contracts/evidence-store.schema.json`'s `domain` field has exactly one
+enum value. There is nothing for a zero-shot model to classify in this dataset; adding one
+would just add latency and a dependency for a constant answer.
+
+Known limitation (documented, not hidden): `_attachment_source_type()` infers an
+attachment's `source_type` from its file extension and never cross-checks the claim JSON's
+own declared `"type"` field. A claim lying about an attachment's type (`{"type": "pdf",
+"path": "x.svg"}`) would silently get `source_type="image"` from the real extension. This is
+actually the safer of the two choices (trusting file content over a caller's label), but
+it's worth knowing before M3's specialist agents start relying on `source_type`.
+
+Jury question this invites: "What happens if `claims.json` is corrupted or a claim
+references a policy that doesn't exist?" — Answer: both raise `IngestionError` with
+`ErrorState.INVALID_INPUT` and a message naming the bad file or id; neither crashes the
+process. See `test_malformed_claims_json_raises_invalid_input_not_a_crash` and
+`test_dangling_policy_id_raises_invalid_input` in `backend/tests/test_ingest.py`.

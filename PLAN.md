@@ -45,7 +45,7 @@ nothing and would confuse a grader skimming the repo.
   `needs_human_review`). Done when: `data/sample-claim/expected-evidence-store.json`
   validates with both Pydantic and jsonschema; a bad `evidence_id` pattern is rejected.
 
-- [ ] **M2 Ingestion + validation [MUST]** (~10 min) — load `claims.json` + `policies.json`
+- [x] **M2 Ingestion + validation [MUST]** (~10 min) — load `claims.json` + `policies.json`
   (synthetic set) and the single `data/sample-claim/claim.json` folder form; resolve
   attachments; missing/unsupported file → `invalid_input` naming the file. Domain check is a
   one-line assert on the schema's single enum value, not a classifier. Done when: all 4
