@@ -184,3 +184,29 @@ on a property every claim has (whether its own declared type is one where the at
 repair estimate is actually used for anything), reuses the exact same test the clause
 selector already uses for an unrelated reason, and the reviewer subagent specifically
 grepped `backend/vericlaim/` for any `claim_id`/filename string and found none.
+
+## M7 — Consistency auditor
+
+What was built: `backend/vericlaim/consistency.py`'s `audit(store: EvidenceStore) ->
+ConsistencyInfo`, reading only the EvidenceStore (no file IO — same discipline the blind
+arbiter needs). Three cross-modal checks: declared incident_type vs policy coverage list;
+repair-estimate date vs incident date; declared amount vs repair-estimate amount. The
+date/amount checks are gated by the same `is_collision_covered()` fraud.py already uses
+(imported, not re-derived) — for the identical reason: the dataset reuses one
+repair-estimate.txt across SYN-001/003/004, and for a claim excluded on an unrelated clause
+that shared, stale estimate isn't an inconsistency, it's irrelevant. Status: 0 issues →
+`consistent`, 1 → `ambiguous`, 2+ → `inconsistent` (`INCONSISTENT_ISSUE_COUNT`, a documented
+constant, not tuned to any one case). Matches PLAN.md's M7 "Done when" exactly: SYN-003 →
+`inconsistent` with issues literally naming `ev-pdf-estimate-date`/`ev-form-incident-date`
+and `ev-form-declared-amount`/`ev-pdf-estimate-amount`; SYN-001/002/004 → `consistent`.
+
+Deterministic vs probabilistic: entirely deterministic — plain comparisons over values
+already sitting in Evidence.attributes, no scoring model.
+
+Jury question this invites: "SYN-004 shares the exact same mismatched repair estimate as
+SYN-003 — why isn't it also flagged inconsistent?" — Answer: because that estimate is never
+relied on for SYN-004's decision at all (it's excluded on C-02, mechanical failure,
+independent of any repair amount); flagging a date/amount mismatch nobody is using would be
+noise, not a finding — the same reasoning M6's fraud.py already documents for the identical
+dataset quirk, reused here via the same `is_collision_covered()` call rather than a second,
+possibly-divergent copy of the rule.

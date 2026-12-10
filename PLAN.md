@@ -85,7 +85,7 @@ nothing and would confuse a grader skimming the repo.
   documented. Done when: SYN-003 → high with named signals; SYN-001/004 → low; SYN-002 →
   unknown/not high.
 
-- [ ] **M7 Consistency auditor [MUST]** (~10 min) — cross-modal checks (dates, amounts,
+- [x] **M7 Consistency auditor [MUST]** (~10 min) — cross-modal checks (dates, amounts,
   declared type vs coverage) → `consistent | ambiguous | inconsistent` + an issues list
   naming evidence ids. Done when: SYN-003 is `inconsistent` with issues naming the
   conflicting evidence ids.
