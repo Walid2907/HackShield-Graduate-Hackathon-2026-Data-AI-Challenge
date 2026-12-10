@@ -147,3 +147,40 @@ nothing else?" — Answer: so the same function the arbiter calls on its own out
 be tempted to go back to a raw file to resolve a citation — "exists" means "exists in the
 structured evidence the arbiter was actually blind-fed," which is the traceability
 guarantee CLAUDE.md asks for, not just a schema check.
+
+## M6 — Fraud aggregator
+
+What was built: `backend/vericlaim/fraud.py`'s `assess(facts: FraudFacts) -> FraudInfo`, a
+pure function with 4 named, weighted signals: estimate dated before the incident (0.4),
+declared-vs-estimate amount mismatch over 20% relative difference (0.3), policy started
+within 30 days of the incident (0.2), and vague-timing keywords ("alleged", "overnight") in
+the description (0.3). Score is `min(sum(fired weights), 1.0)`; `REVIEW_THRESHOLD = 0.5`.
+Matches `expected-results.json` exactly: SYN-001/002/004 → 0.0 (low), SYN-003 → 1.0 (high,
+all 3 non-timing-unrelated signals fire) — see `backend/tests/test_fraud.py`.
+
+The estimate-before-incident and amount-mismatch checks only fire when
+`contract.retriever.is_collision_covered(incident_type, coverage)` is true. This matters
+because the dataset reuses the literal same `repair-estimate.txt` (1850 EUR, dated
+2026-11-18) across SYN-001, SYN-003 *and* SYN-004 — unconditionally comparing SYN-004's
+declared 3100 EUR / 2026-11-28 against that shared file would flag it too, even though
+SYN-004 is excluded from coverage on an entirely different clause (C-02, mechanical
+failure) and that repair estimate is never relied on for any decision in that case.
+`is_collision_covered` was refactored in this milestone to take plain `(incident_type,
+coverage)` args instead of a `ContractSignals` object specifically so `fraud.py` could call
+the *exact* function `contract/retriever.py`'s clause selection uses, rather than
+approximating it with its own `incident_type == "collision"` check and risking the two
+quietly drifting apart later (a gap the reviewer subagent found before this was committed —
+the first version's gate didn't check `coverage` at all).
+
+Deterministic vs probabilistic: entirely deterministic/rule-based, documented as such in
+the module docstring. Every weight and threshold is a named module-level constant, not a
+magic number, and none of them were tuned against a held-out set (M11's eval split doesn't
+exist yet this session).
+
+Jury question this invites: "Isn't gating two signals on `incident_type`/`coverage`
+exactly the kind of overfitting CLAUDE.md warns against?" — Answer: no — the forbidden kind
+is branching on *which claim it is* (a literal `claim_id` or filename check); this branches
+on a property every claim has (whether its own declared type is one where the attached
+repair estimate is actually used for anything), reuses the exact same test the clause
+selector already uses for an unrelated reason, and the reviewer subagent specifically
+grepped `backend/vericlaim/` for any `claim_id`/filename string and found none.

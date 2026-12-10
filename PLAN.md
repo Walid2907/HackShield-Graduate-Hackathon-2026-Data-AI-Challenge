@@ -78,7 +78,7 @@ nothing and would confuse a grader skimming the repo.
   when: each of the 4 cases retrieves exactly its required clauses from
   `expected-results.json`; an invented id is rejected with `citation_invalid`.
 
-- [ ] **M6 Fraud aggregator [MUST]** (~10 min) — explainable rule-based signals with
+- [x] **M6 Fraud aggregator [MUST]** (~10 min) — explainable rule-based signals with
   documented weights: estimate date before incident date, declared amount vs estimate
   mismatch, policy effective-date vs incident-date gap, vague/alleged timing keywords.
   Missing documents are explicitly NOT a fraud signal (C-03). Score in [0,1], threshold

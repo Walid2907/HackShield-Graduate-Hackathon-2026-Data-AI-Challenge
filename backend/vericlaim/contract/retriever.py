@@ -24,8 +24,11 @@ class ContractSignals:
     contradiction_detected: bool
 
 
-def is_collision_covered(signals: ContractSignals) -> bool:
-    return signals.incident_type == "collision" and "collision_damage" in signals.coverage
+def is_collision_covered(incident_type: str, coverage: list[str]) -> bool:
+    """Plain-args, not ContractSignals: fraud.py also needs this exact test (to decide
+    whether a repair estimate is load-bearing for a claim) without constructing a full
+    ContractSignals for fields it has no opinion on."""
+    return incident_type == "collision" and "collision_damage" in coverage
 
 
 def select_clauses(signals: ContractSignals) -> list[str]:
@@ -39,7 +42,7 @@ def select_clauses(signals: ContractSignals) -> list[str]:
     if not signals.evidence_complete:
         return ["C-03"]
 
-    if not is_collision_covered(signals):
+    if not is_collision_covered(signals.incident_type, signals.coverage):
         return ["C-02"]
 
     if signals.contradiction_detected:
