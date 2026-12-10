@@ -31,7 +31,7 @@ nothing and would confuse a grader skimming the repo.
 
 ## Milestones (target: ~2h, in order)
 
-- [ ] **M0 Scaffold [MUST]** (~5 min) — `backend/vericlaim/` layout, `pyproject.toml` with
+- [x] **M0 Scaffold [MUST]** (~5 min) — `backend/vericlaim/` layout, `pyproject.toml` with
   only `pydantic`, `jsonschema`, `pytest` (no fastapi/transformers/litellm yet), Makefile
   (`install`, `test`, `run`, `eval`, `lint` targets — lint can be a no-op if ruff isn't
   installed), `.gitignore` additions (`runs/`, `results/*.json` stay, `data/vehide/*` except
