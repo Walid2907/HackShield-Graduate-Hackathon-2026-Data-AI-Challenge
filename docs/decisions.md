@@ -263,3 +263,37 @@ Answer: three independent checks, not just a promise: (1) a test asserts `arbite
 file behind it, and calls `decide()` again on the *same* store object, asserting an
 identical result; (3) `decide()`'s only parameter type is `EvidenceStore`, so there's
 nowhere for a path to even enter the function signature.
+
+## M9 — Letter writer
+
+What was built: `backend/vericlaim/letter.py`'s `draft_letter(decision: Decision) -> str` —
+strictly blinder than the arbiter: it imports only `Decision`, not `EvidenceStore`, so a
+letter can only ever say what the final Decision itself says. Four paragraph shapes
+(covered, not_covered, fraud_review, human_review) plus an optional clause-citation
+paragraph (`decision.citations`, filtered to non-`ev-` ids) and an optional fraud-signals
+paragraph (`decision.fraud_signals`, verbatim — never re-derived).
+
+**PLAN.md's M9 checkbox is deliberately left unticked** even though the function and its
+tests are done: the milestone's own "Done when" is "letters for the 4 cases land in
+`results/letters/`," which needs the orchestrator (M4, next) to actually run the 4 cases
+and write files — ticking it now would overstate what this diff does, which is exactly the
+kind of gap EVALUATOR_GUIDE.md's signals-of-concern section warns about hiding.
+
+The reviewer subagent caught a real BLOCKER before this was committed: `_decision_paragraph`
+branched only on `decision.decision == "covered"`, never on `needs_human_review` — but
+`arbiter.py` can legitimately produce `decision="covered"` with `needs_human_review=True`
+(ambiguous consistency, or confidence below 0.6). The letter was unconditionally promising
+a final settlement amount in that case, directly contradicting the Decision's own
+human-review flag. Fixed: a "covered" letter now adds an explicit "cette prise en charge
+reste provisoire" sentence whenever `needs_human_review` is true. Also fixed the same pass:
+`eligible_amount_eur` is a `float` (document parsing can produce `1850.0`), and the letter
+was printing that raw value — a client-facing letter should never show a stray ".0".
+
+Deterministic vs probabilistic: entirely deterministic string templating — no LLM rewrite
+this session (PLAN.md marks that optional; deferred, see PLAN.md's Deferred section).
+
+Jury question this invites: "How do you guarantee the letter never says something the
+Decision doesn't actually support?" — Answer: `draft_letter` has no other source of
+information — it cannot read evidence, the contract, or any raw file, only the 7 fields on
+the `Decision` object it's handed, and it never asserts a number or a clause id that didn't
+come from one of those fields verbatim.
