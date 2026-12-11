@@ -17,6 +17,14 @@ dev = [
     "pytest>=8.0",
     "ruff>=0.5",
 ]
+# Optional LLM enhancement layer (CLAUDE.md rule 7): never required for `make install`'s
+# base deterministic path. `pip install -e ".[llm]"` to enable; LLM tests are
+# @pytest.mark.llm, run separately via `make test-llm`.
+llm = [
+    "litellm>=1.0",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.0",
+]
 
 [tool.setuptools.packages.find]
 where = ["backend"]
@@ -30,3 +38,6 @@ select = ["E", "F", "I"]
 
 [tool.pytest.ini_options]
 testpaths = ["backend/tests"]
+markers = [
+    "llm: requires a live LLM call (GEMINI_API_KEY) -- excluded from `make test`, run with `make test-llm`",
+]

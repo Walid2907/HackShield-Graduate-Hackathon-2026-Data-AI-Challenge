@@ -1,0 +1,108 @@
+{
+  "cases": [
+    {
+      "claim_id": "CLM-SYN-001",
+      "decision": "covered",
+      "decision_expected": "covered",
+      "decision_ok": true,
+      "route": "automatic",
+      "route_expected": "automatic",
+      "route_ok": true,
+      "fraud_risk": "low",
+      "fraud_risk_expected": "low",
+      "fraud_risk_ok": true,
+      "citations_ok": true,
+      "invalid_citation": false,
+      "latency_ms": 1.319
+    },
+    {
+      "claim_id": "CLM-SYN-002",
+      "decision": "undetermined",
+      "decision_expected": "undetermined",
+      "decision_ok": true,
+      "route": "human_review",
+      "route_expected": "human_review",
+      "route_ok": true,
+      "fraud_risk": "unknown",
+      "fraud_risk_expected": "unknown",
+      "fraud_risk_ok": true,
+      "citations_ok": true,
+      "invalid_citation": false,
+      "latency_ms": 0.604
+    },
+    {
+      "claim_id": "CLM-SYN-003",
+      "decision": "undetermined",
+      "decision_expected": "undetermined",
+      "decision_ok": true,
+      "route": "fraud_review",
+      "route_expected": "fraud_review",
+      "route_ok": true,
+      "fraud_risk": "high",
+      "fraud_risk_expected": "high",
+      "fraud_risk_ok": true,
+      "citations_ok": true,
+      "invalid_citation": false,
+      "latency_ms": 1.725
+    },
+    {
+      "claim_id": "CLM-SYN-004",
+      "decision": "not_covered",
+      "decision_expected": "not_covered",
+      "decision_ok": true,
+      "route": "automatic",
+      "route_expected": "automatic",
+      "route_ok": true,
+      "fraud_risk": "low",
+      "fraud_risk_expected": "low",
+      "fraud_risk_ok": true,
+      "citations_ok": true,
+      "invalid_citation": false,
+      "latency_ms": 0.969
+    }
+  ],
+  "decision_accuracy": 1.0,
+  "route_accuracy": 1.0,
+  "fraud_confusion_accuracy": 1.0,
+  "fraud_confusion_matrix": {
+    "low": {
+      "low": 2
+    },
+    "unknown": {
+      "unknown": 1
+    },
+    "high": {
+      "high": 1
+    }
+  },
+  "invalid_citation_rate": 0.0,
+  "latency_mean_ms": 1.154,
+  "perturbations": [
+    {
+      "name": "removed_attachment",
+      "claim_id": "CLM-SYN-001",
+      "decision": "undetermined",
+      "route": "human_review",
+      "error_states": [],
+      "passed": true
+    },
+    {
+      "name": "shifted_date",
+      "claim_id": "CLM-SYN-001",
+      "decision": "covered",
+      "route": "human_review",
+      "error_states": [],
+      "passed": true
+    },
+    {
+      "name": "invented_citation",
+      "claim_id": "CLM-SYN-001",
+      "decision": "undetermined",
+      "route": "human_review",
+      "error_states": [
+        "citation_invalid"
+      ],
+      "passed": true
+    }
+  ]
+}

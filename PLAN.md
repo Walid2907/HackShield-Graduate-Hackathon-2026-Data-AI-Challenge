@@ -29,6 +29,15 @@ Housekeeping: delete `vericlaim-claude-kit/` — it is an untracked, byte-identi
 of `.claude/`, `CLAUDE.md` and `PLAN.md` at the repo root (verified with `diff`). It adds
 nothing and would confuse a grader skimming the repo.
 
+**Update, past the original 2-hour window:** once M0-M11/M13/M16 closed every gap the
+grading anchors actually require, the team continued with a real `GEMINI_API_KEY`
+available and chose to build the capabilities this section originally deferred: M17 (LLM
+enhancement layer, still never required for `make test`/`make eval`/plain `make run` --
+every reason above for starting deterministic-only still holds as the *default*, it's no
+longer the *ceiling*) and M18 (demo video). M14 (the real Next.js frontend) and M15 (the
+PDF report) similarly extend past the original scope. See each milestone's own entry and
+`docs/decisions.md` for what changed and why.
+
 ## Milestones (target: ~2h, in order)
 
 - [x] **M0 Scaffold [MUST]** (~5 min) — `backend/vericlaim/` layout, `pyproject.toml` with
@@ -166,25 +175,64 @@ nothing and would confuse a grader skimming the repo.
   min). Tick what's done in `SUBMISSION.md`. Grep the repo for secrets before the final
   commit.
 
-## Deferred — not attempted this 2-hour session [CUT-2H]
+- [x] **M17 LLM enhancement layer [ADV]** (~60 min) — the team moved past the 2-hour
+  deterministic-only scope once a real `GEMINI_API_KEY` was available (see
+  `docs/decisions.md`). `backend/vericlaim/llm_client.py`: one shared LiteLLM client
+  (per-role model from `config/models.yaml`, `LLM_MODEL_<ROLE>` override, throttling, 429
+  **and** transient-503 retry with backoff, on-disk response cache under
+  `runs/.llm_cache/`). Three optional roles, each with its own deterministic fallback/
+  validator, never the default for `make test`/`make eval`/plain `make run`:
+  - **vision** — `agents/image.py`'s raster (.jpg/.png) path, gated on a key, validated
+    against the same closed zone/severity vocabulary as the SVG path.
+  - **letter** — `letter.py`'s `draft_letter_enhanced`, self-checked by
+    `letter_passes_rules` (mentions decision/amount/every cited clause, never a fraud-proof
+    phrase) and falls back to the deterministic `draft_letter` if it fails any check.
+  - **arbiter** — `arbiter_llm.py`'s `decide_with_llm`, selected only when
+    `VERICLAIM_ARBITER=llm` is set, same blindness contract (EvidenceStore only) as
+    `arbiter.py`, regenerate-on-citation_invalid up to 2 retries (CLAUDE.md rule 2), falls
+    back to the deterministic `decide()` on any failure.
+  `eval/model_bench.py` (`/pick-model`, `make model-bench`) discovers every
+  generateContent-capable model the key can reach, benchmarks each on the 3 roles against
+  the dev set, and writes `results/model-benchmark.json`/`.md`; `config/models.yaml` records
+  the per-role choice with the reasoning in `docs/decisions.md`. Tests needing a live call
+  are `@pytest.mark.llm`, run via `make test-llm`, never `make test`. Done when: `make test`
+  (124 tests) is unaffected and needs no key; `make test-llm` passes with a real key; all 4
+  synthetic cases still match CLAUDE.md's table unchanged.
+
+- [x] **M18 Demo video [MUST]** (~90 min) — a 3-minute French demo video following
+  `docs/demo-script.md`, "Google product demo" style. `demo/record.py` (Playwright):
+  records the frontend's static export, scene by scene (normal/suspicious/degraded/
+  dashboard), with a DOM-injected cursor (smooth CSS-transitioned movement, not the OS
+  pointer, which Playwright's own video capture never shows), a click ripple, and a
+  dim+outline+French-callout highlight per component (2.6-3s pause each); logs every
+  highlight's bounding box and scene-relative timestamp to `demo/steps.json`.
+  `demo/generate_narration.py` (edge-tts, `fr-FR-YvetteNeural`): one narration track per
+  scene plus word-level captions built from edge-tts's own WordBoundary events (not
+  estimated), paginated by an explicit `pageBreakAfter` marker every 5 words (gap-based
+  auto-pagination doesn't work: fluent TTS speech has near-zero inter-word gaps).
+  `demo/video/` (Remotion, scaffolded via the project's own `remotion-create` skill):
+  title, an animated architecture diagram, the 4 recordings (zoomed/panned to each
+  highlight's bbox from `steps.json`, synced captions, narration), and a results slide
+  from `results/metrics.json`. Rendered to `demo/vericlaim-demo.mp4`. Done when: the
+  render succeeds, is under 50 MB, `tsc --noEmit` and `eslint` on `demo/video/src` are
+  clean, and sampled frames across the full render were visually checked (not just
+  individual scene renders).
+
+## Deferred — not attempted this session [CUT-2H]
 
 Kept here, not deleted, so the next session knows where to resume (see RESULTS_EXPECTATIONS
 "next steps" framing and `docs/limits.md`).
 
-- **LLM layer + `/pick-model`** (LiteLLM client, `config/models.yaml`, Gemini benchmark) —
-  no rule gap this needed to close; adds a network/quota dependency for zero point gain today.
 - **FastAPI API + SQLite persistence** — not required by the grading anchors; the CLI
   (`make run`, `make eval`) already serves as "the launch command."
-- **Next.js review portal + eval dashboard** — same reasoning; if time remains at the end,
-  a single static HTML page rendering `results/report.md` is a cheaper substitute than a
-  full app.
 - **Langfuse observability** — local `trace.json` already satisfies the traceability
   criterion; Langfuse is explicitly optional in ARCHITECTURE.md/BRIEF.md.
 - **Audio agent (Whisper, TTS-generated declarations)** — tagged BONUS already; zero audio
-  data exists yet, would need generation time we don't have.
-- **BM25/dense retrieval, raster image VLM/YOLO path, VehiDE download, gradient-boosting
-  fraud model** — no benefit on this 5-clause / SVG-only dataset; revisit only if the team
-  continues past this session.
+  claim data exists yet (the demo video's own narration is a presentation asset, not a
+  claim attachment the audio *agent* would ingest).
+- **BM25/dense retrieval, YOLO-World image path, VehiDE download, gradient-boosting fraud
+  model** — no benefit on this 5-clause / SVG-only dataset; revisit only if the team
+  continues past this session. Raster images now have an optional VLM path (M17) instead.
 
 ## Open questions
 - (add here)

@@ -1,0 +1,11 @@
+node_modules
+dist
+.DS_Store
+.env
+
+# Ignore the output video from Git but not videos you import into src/.
+out
+
+# Raw screen recordings (demo/record.py) are regenerable and redundant with the final
+# rendered demo/vericlaim-demo.mp4 (which IS committed, see repo-root README.md).
+public/recordings

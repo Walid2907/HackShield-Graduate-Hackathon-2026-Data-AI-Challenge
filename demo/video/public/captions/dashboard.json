@@ -1,0 +1,186 @@
+[
+  {
+    "text": "Le ",
+    "startMs": 100,
+    "endMs": 300,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "tableau ",
+    "startMs": 312,
+    "endMs": 612,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "de ",
+    "startMs": 625,
+    "endMs": 750,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "bord ",
+    "startMs": 762,
+    "endMs": 975,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "d'evaluation ",
+    "startMs": 988,
+    "endMs": 1725,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "cent ",
+    "startMs": 2062,
+    "endMs": 2238,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "pour ",
+    "startMs": 2250,
+    "endMs": 2438,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "cent ",
+    "startMs": 2450,
+    "endMs": 2575,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "d'exactitude ",
+    "startMs": 2588,
+    "endMs": 3338,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "sur ",
+    "startMs": 3350,
+    "endMs": 3475,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "les ",
+    "startMs": 3488,
+    "endMs": 3588,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "quatre ",
+    "startMs": 3600,
+    "endMs": 3938,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "cas ",
+    "startMs": 3950,
+    "endMs": 4112,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "de ",
+    "startMs": 4125,
+    "endMs": 4238,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "developpement ",
+    "startMs": 4250,
+    "endMs": 4788,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "aucune ",
+    "startMs": 5125,
+    "endMs": 5388,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "citation ",
+    "startMs": 5400,
+    "endMs": 5838,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "invalide ",
+    "startMs": 5850,
+    "endMs": 6288,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "et ",
+    "startMs": 6638,
+    "endMs": 6675,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "trois ",
+    "startMs": 6688,
+    "endMs": 6875,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "perturbations ",
+    "startMs": 6888,
+    "endMs": 7550,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "verifiees ",
+    "startMs": 7562,
+    "endMs": 8038,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "automatiquement ",
+    "startMs": 8050,
+    "endMs": 8838,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  }
+]

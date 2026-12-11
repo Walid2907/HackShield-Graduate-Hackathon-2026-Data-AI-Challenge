@@ -1,0 +1,112 @@
+[
+  {
+    "scene": "normal",
+    "label": "Dossier normal : couverture confirmee automatiquement.",
+    "x": 472,
+    "y": 125,
+    "width": 976,
+    "height": 28,
+    "startMs": 1439,
+    "endMs": 4044
+  },
+  {
+    "scene": "normal",
+    "label": "Montant eligible calcule a partir du devis cite.",
+    "x": 472,
+    "y": 177,
+    "width": 976,
+    "height": 130,
+    "startMs": 5724,
+    "endMs": 8331
+  },
+  {
+    "scene": "normal",
+    "label": "Chaque citation pointe vers une preuve reelle, jamais un texte invente.",
+    "x": 472,
+    "y": 465,
+    "width": 976,
+    "height": 262,
+    "startMs": 10022,
+    "endMs": 13025
+  },
+  {
+    "scene": "suspicious",
+    "label": "Dossier suspect : revue fraude, jamais une accusation automatique.",
+    "x": 472,
+    "y": 125,
+    "width": 976,
+    "height": 28,
+    "startMs": 1369,
+    "endMs": 3975
+  },
+  {
+    "scene": "suspicious",
+    "label": "Trois signaux de risque nommes et expliques, pas une boite noire.",
+    "x": 472,
+    "y": 351,
+    "width": 976,
+    "height": 178,
+    "startMs": 5669,
+    "endMs": 8672
+  },
+  {
+    "scene": "suspicious",
+    "label": "La clause C-04 est citee pour la contradiction detectee.",
+    "x": 472,
+    "y": 553,
+    "width": 976,
+    "height": 318,
+    "startMs": 10349,
+    "endMs": 12958
+  },
+  {
+    "scene": "degraded",
+    "label": "Dossier degrade : une piece manque, revue humaine.",
+    "x": 472,
+    "y": 125,
+    "width": 976,
+    "height": 28,
+    "startMs": 1389,
+    "endMs": 3994
+  },
+  {
+    "scene": "degraded",
+    "label": "Aucun signal de fraude : une piece manquante n'est jamais une preuve.",
+    "x": 472,
+    "y": 177,
+    "width": 976,
+    "height": 150,
+    "startMs": 5685,
+    "endMs": 8691
+  },
+  {
+    "scene": "dashboard",
+    "label": "100% d'exactitude sur les 4 cas -- dev set, pas un held-out set.",
+    "x": 472,
+    "y": 205,
+    "width": 976,
+    "height": 106,
+    "startMs": 1396,
+    "endMs": 4400
+  },
+  {
+    "scene": "dashboard",
+    "label": "La matrice de confusion du risque de fraude, pas juste un pourcentage.",
+    "x": 472,
+    "y": 343,
+    "width": 976,
+    "height": 243,
+    "startMs": 6091,
+    "endMs": 8696
+  },
+  {
+    "scene": "dashboard",
+    "label": "Trois perturbations (piece retiree, date decalee, citation inventee).",
+    "x": 472,
+    "y": 618,
+    "width": 976,
+    "height": 290,
+    "startMs": 10397,
+    "endMs": 13399
+  }
+]

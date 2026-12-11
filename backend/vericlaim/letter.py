@@ -1,14 +1,23 @@
-"""French draft settlement letter, built from the Decision only — no LLM, no file IO,
-template-based (CLAUDE.md: deterministic over LLM wherever a rule is enough; letters/UI
-text/demo are in French, code and comments stay in English).
+"""French draft settlement letter. `draft_letter` is the original deterministic template,
+built from the Decision only — no LLM, no file IO (CLAUDE.md: deterministic over LLM
+wherever a rule is enough). `draft_letter_enhanced` is what the orchestrator actually calls:
+an optional LLM rewrite (role "letter", CLAUDE.md's Stack section) when GEMINI_API_KEY is
+configured, self-checked against the same rules below and discarded in favor of the
+deterministic template if it fails any of them or the call errors for any reason — so the
+orchestrator's letter step is never worse than, only possibly better than, `draft_letter`
+alone, and is bit-for-bit identical to today's behavior with no key configured.
 
 CLAUDE.md rule 5: a fraud score is never presented as proof. The fraud paragraph always
 says "signaux de risque" ("risk signals") and "ne constitue pas une preuve" ("not proof"),
-never "fraude detectee" ("fraud detected").
+never "fraude detectee" ("fraud detected") — `letter_passes_rules` enforces this on an LLM
+letter the same way the deterministic template already guarantees it by construction.
 """
 
 from __future__ import annotations
 
+import json
+
+from . import llm_client
 from .schemas import Decision
 
 GREETING = "Madame, Monsieur,"
@@ -81,3 +90,74 @@ def draft_letter(decision: Decision) -> str:
     paragraphs.append(decision.explanation)
     paragraphs.append(SIGNOFF)
     return "\n\n".join(paragraphs)
+
+
+_FRAUD_PROOF_PHRASES = ("fraude detectee", "fraude confirmee", "preuve de fraude etablie")
+
+
+def letter_passes_rules(text: str, decision: Decision) -> bool:
+    """Rule checks a letter must pass regardless of who wrote it -- the deterministic
+    template satisfies these by construction; an LLM-written letter is checked against them
+    explicitly before it's ever shown to anyone (reused by eval/model_bench.py's own letter
+    scoring, so the two can't silently diverge on what counts as acceptable)."""
+    if not text.strip():
+        return False
+    lowered = text.lower()
+    clause_ids = [c for c in decision.citations if not c.startswith("ev-")]
+    mentions_decision = any(
+        kw in lowered
+        for kw in (
+            "prise en charge",
+            "pris en charge",  # "le dossier est pris en charge" (adjectival, not the noun)
+            "pas en mesure de prendre en charge",
+            "en cours d'examen",
+            "gestionnaire",
+        )
+    )
+    mentions_amount = (
+        decision.eligible_amount_eur is None or f"{decision.eligible_amount_eur:g}" in text
+    )
+    mentions_clauses = all(cid.lower() in lowered for cid in clause_ids)
+    no_accusation = not any(phrase in lowered for phrase in _FRAUD_PROOF_PHRASES)
+    return mentions_decision and mentions_amount and mentions_clauses and no_accusation
+
+
+_LETTER_LLM_PROMPT = (
+    "Ecris une courte lettre de reglement en francais pour un assure, en francais "
+    "courant et professionnel, a partir UNIQUEMENT des champs de cette Decision JSON -- "
+    "n'invente aucun fait qui n'y figure pas. Mentionne la decision, le montant eligible "
+    "s'il existe, et cite chaque identifiant de clause present dans \"citations\" "
+    "(ceux qui ne commencent pas par \"ev-\"). Si des signaux de fraude sont presents, "
+    "presente-les comme des signaux a verifier, jamais comme une preuve, et n'ecris "
+    "jamais \"fraude detectee\" ou une formule equivalente. Termine par une formule de "
+    "politesse. Reponds uniquement avec le texte de la lettre, sans commentaire."
+)
+
+
+def draft_letter_enhanced(decision: Decision) -> str:
+    """What the orchestrator actually calls. Tries an LLM rewrite (role "letter") only
+    when explicitly opted into via VERICLAIM_LETTER=llm (not just a key being present --
+    see llm_client.role_enabled: a key sitting in .env must never silently change what
+    `make run` produces); falls back to the deterministic `draft_letter` on any failure
+    (not enabled, network error, or a letter that fails `letter_passes_rules`) -- so this
+    is bit-for-bit `draft_letter(decision)` by default, exactly preserving every existing
+    deterministic test and demo output even once a real key exists in `.env`."""
+    if not llm_client.role_enabled("letter"):
+        return draft_letter(decision)
+    try:
+        content = llm_client.complete(
+            "letter",
+            messages=[
+                {
+                    "role": "user",
+                    "content": _LETTER_LLM_PROMPT
+                    + "\n\nDecision:\n"
+                    + json.dumps(decision.model_dump(mode="json"), ensure_ascii=False),
+                }
+            ],
+        )
+    except llm_client.LLMUnavailable:
+        return draft_letter(decision)
+    if not letter_passes_rules(content, decision):
+        return draft_letter(decision)
+    return content

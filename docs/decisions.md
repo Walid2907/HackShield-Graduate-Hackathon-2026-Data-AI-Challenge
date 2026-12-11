@@ -622,3 +622,132 @@ Jury question this invites: "Does the frontend call an LLM or make any network r
 Answer: no -- `next.config.ts` forces a static export, the two pages read local JSON bundled
 at build time, and there is no `fetch()` to anything in the app. The entire frontend can be
 inspected and rebuilt with zero network access once `npm install` has completed once.
+
+## M17 — LLM enhancement layer
+
+What was built, once a real `GEMINI_API_KEY` became available and the team chose to go
+past the 2-hour deterministic-only scope: `backend/vericlaim/llm_client.py`, one shared
+LiteLLM client every optional role goes through -- per-role model from
+`config/models.yaml` (`LLM_MODEL_<ROLE>` env override for local experimentation),
+throttling, and retry-with-backoff on 429 **and** on `ServiceUnavailableError`/
+`InternalServerError`/`APIConnectionError`. The 503 case is not theoretical: a live test
+against this exact key hit "This model is currently experiencing high demand... try again
+later" mid-session, and the original 429-only retry treated it as a hard failure,
+aborting that model's entire benchmark run in `eval/model_bench.py` too (same gap existed
+in both places independently -- fixed in both, same way). An on-disk response cache under
+`runs/.llm_cache/` (that directory is already gitignored via `runs/`) means a repeated
+`make test-llm`/eval run on an unchanged prompt costs no quota.
+
+Three roles, matching CLAUDE.md's Stack section (arbiter, vision, letter) and the fiche de
+projet's own agent table -- each optional, each with its own deterministic fallback, none
+ever the default:
+
+- **vision** (`agents/image.py`): a raster (.jpg/.png) attachment, previously always
+  `extraction_failed` ("raster image analysis not implemented this session"), now tries a
+  VLM call first when a key is configured. The result is validated against the *exact same
+  closed zone/severity vocabulary* the deterministic SVG path already uses
+  (`_ZONE_KEYWORDS`, `{"none","moderate"}`) before being accepted -- an invented zone name
+  is rejected, falling back to `extraction_failed` exactly as before. Confidence is
+  deliberately lower (0.7) than the tuned deterministic values, since a VLM read is less
+  certain than a keyword/color match built for these exact demo SVGs.
+- **letter** (`letter.py`): `draft_letter_enhanced` is what the orchestrator now calls
+  instead of `draft_letter` directly -- it tries an LLM rewrite, self-checks it with
+  `letter_passes_rules` (mentions the decision, the eligible amount if any, every cited
+  clause id, and never a fraud-proof phrase like "fraude detectee"), and falls back to the
+  original deterministic `draft_letter` if the call fails or the output fails any check.
+  `draft_letter` itself is completely untouched -- every pre-existing letter test still
+  passes unmodified, and `draft_letter_enhanced` is bit-for-bit `draft_letter(decision)`
+  whenever no key is configured, proven by test
+  (`test_enhanced_letter_matches_the_deterministic_one_without_a_key`).
+- **arbiter** (new module, `arbiter_llm.py`, not a change to `arbiter.py`): the design the
+  fiche de projet actually describes ("Modele de langage a sortie structuree et citations
+  imposees"). Same blindness contract as the deterministic arbiter -- `decide_with_llm`'s
+  only parameter is an `EvidenceStore`, checked by the identical AST-level "no file/IO
+  import" test. Citations go through the exact same `contract.citations.invalid_citations`
+  validator, with CLAUDE.md rule 2's regenerate-on-citation_invalid, max 2 retries, then
+  `needs_human_review`/`citation_invalid` -- the deterministic arbiter never needed that
+  retry loop (it's a pure function), so this is the path rule 2 was actually written for.
+  `orchestrator.py`'s new `_decide()` is the coordinator deciding, in code, which arbiter
+  runs (CLAUDE.md rule 4): the deterministic one always, unless `VERICLAIM_ARBITER=llm` is
+  explicitly set, and even then falling back to the deterministic one on any failure. This
+  env var is never set by `make test`/`make eval`/plain `make run`.
+
+`eval/model_bench.py` (`/pick-model`, `make model-bench`): lists every
+`generateContent`-capable model this key can reach via the Generative Language API,
+excludes non-chat modalities by name (image/music generation, transcription, the
+IDE-agent-named products this environment's catalog happens to include), and benchmarks
+each on the 3 role tasks against the dev set's own data -- never a stability pre-filter
+(the ListModels API's own `description` field says "Stable" for `gemini-2.5-flash`, which
+then 404s as "no longer available to new users" on an actual call; stability metadata
+here doesn't reliably predict live availability for a given key, so "prefer stable" is
+applied only as a *tie-breaker* when picking among models that actually worked, not as a
+pre-filter that could silently exclude the one that does).
+
+Deterministic vs probabilistic: the enhancement layer is, by definition, probabilistic --
+that is the entire point of building it. What stays deterministic and unconditional: every
+validator (citation existence, letter rules, zone/severity vocabulary), every fallback
+path, and the coordinator's own choice of which arbiter to call.
+
+Jury question this invites: "If a key is configured, does the system ever behave
+unpredictably?" -- Answer: only inside the three optional roles, and even there, every
+output is validated against the same deterministic rules a human-written one would have
+to satisfy -- an LLM output that fails validation never reaches the final `Decision`
+or letter; it is discarded in favor of the deterministic path, the same "reject
+explicitly, never silently fix" discipline CLAUDE.md rule 3 already requires everywhere
+else in this codebase.
+
+## M18 — Demo video
+
+What was built: a ~94-second French demo video (`demo/vericlaim-demo.mp4`, 18.5 MB, well
+under the 50 MB limit) following `docs/demo-script.md`'s own structure, "Google product
+demo" style, built in three stages:
+
+1. `demo/record.py` (Playwright, Python): serves `frontend/out/` (the same static export
+   M14 already produces) on localhost and records 4 scenes -- normal (CLM-SYN-001),
+   suspicious (CLM-SYN-003), degraded (CLM-SYN-002), dashboard -- each under 20s. A
+   DOM-injected cursor (a styled `<div>`, CSS-transitioned, moved in lockstep with real
+   `page.mouse.move()` calls) stands in for the OS pointer, which Chromium's own video
+   capture never renders. Each highlighted component gets a real click ripple, a
+   4-rectangle "spotlight" dim (keeps the highlighted element's own stacking context
+   untouched, rather than z-index tricks), a yellow outline, and a French callout bubble,
+   held 2.6-3s. Every highlight's bounding box and scene-relative timestamp is logged to
+   `demo/steps.json`. One real bug found and fixed by actually running this against the
+   frontend rather than trusting the markup: `Card` (`frontend/src/components/Card.tsx`)
+   destructured only `{children, className}`, silently dropping any other prop --
+   `data-demo="..."` attributes added to `<Card>` for Playwright targeting never reached
+   the DOM. TypeScript raised no error either. Fixed by spreading `...rest` onto the
+   underlying `<section>`.
+2. `demo/generate_narration.py` (edge-tts, `fr-FR-YvetteNeural`): one narration track per
+   scene (title, architecture, the 4 recordings, results) plus word-level captions built
+   from edge-tts's own `WordBoundary` events -- real timestamps from the actual synthesized
+   audio, never estimated from word count. A second real bug, also found by actually
+   rendering a frame and looking at it, not by reasoning about the code: `@remotion/captions`'
+   `createTikTokStyleCaptions` groups words into a page by the *gap* between them
+   (`combineTokensWithinMilliseconds`), and fluent TTS speech has near-zero inter-word
+   gaps -- the first render showed the *entire* narration as one giant caption block.
+   Fixed by having the Python side mark an explicit `pageBreakAfter: true` every 5 words
+   (the `Caption` type's own supported field for exactly this) and setting the gap
+   threshold absurdly high in the Remotion component, so only the explicit markers ever
+   fire a page break.
+3. `demo/video/` (Remotion, scaffolded via this environment's `remotion-create` skill
+   rather than hand-rolled): `TitleScene`, `ArchitectureScene` (an animated pipeline
+   diagram -- the same validate/specialists/fraud+consistency/clauses/arbiter/letter chain
+   `orchestrator.py` actually runs, not a generic illustration), `RecordingScene` (reusable
+   across the 4 recorded scenes; reads `demo/steps.json` to zoom/pan into each highlight's
+   bbox during its narration window and zoom back out, via `interpolate()` over
+   hand-built keyframe arrays, not a canned transition), and `ResultsScene` (reads
+   `results/metrics.json` directly, so the numbers on screen can't drift from the real
+   eval bench). Stitched with `<Series>`. Scene durations are sized from the *actual*
+   measured recording/narration lengths (`ffprobe`), not assumed.
+
+Deterministic vs probabilistic: entirely deterministic once the recordings/narration exist
+-- Remotion renders the same output from the same inputs every time. The recordings
+themselves capture the real, deterministic pipeline's real output (same 4 synthetic cases,
+unchanged); the narration audio is the one genuinely generative step (TTS), and it reads
+from hand-written French text this team wrote, not anything model-generated.
+
+Jury question this invites: "Is anything in this video staged or fake?" -- Answer: no --
+every screen recording is Playwright actually driving the real Next.js static export
+against the real pipeline's real output for the real 4 synthetic cases; the only
+"production" layer is the narration voice, the cursor/highlight overlay, and the Remotion
+composition around genuine screen captures.

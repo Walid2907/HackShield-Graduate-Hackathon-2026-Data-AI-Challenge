@@ -20,7 +20,7 @@ export default function DashboardPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5" data-demo="stat-tiles">
         <StatTile
           label="Exactitude decision"
           value={`${(metrics.decision_accuracy * 100).toFixed(0)}%`}
@@ -45,7 +45,7 @@ export default function DashboardPage() {
         />
       </div>
 
-      <Card>
+      <Card data-demo="confusion-matrix">
         <h2 className="mb-4 text-lg font-semibold text-slate-900">
           Matrice de confusion (risque de fraude)
         </h2>
@@ -85,7 +85,7 @@ export default function DashboardPage() {
         </table>
       </Card>
 
-      <Card>
+      <Card data-demo="perturbations">
         <h2 className="mb-4 text-lg font-semibold text-slate-900">
           Perturbations (variantes du dev set)
         </h2>

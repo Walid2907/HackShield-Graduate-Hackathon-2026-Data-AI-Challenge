@@ -1,4 +1,6 @@
-from vericlaim.letter import draft_letter
+import pytest
+
+from vericlaim.letter import draft_letter, draft_letter_enhanced, letter_passes_rules
 from vericlaim.schemas import Decision
 
 
@@ -104,3 +106,86 @@ def test_human_review_letter_mentions_missing_evidence_not_fraud():
 def test_no_fraud_signals_means_no_fraud_paragraph_at_all():
     letter = draft_letter(_decision())
     assert "signaux de risque" not in letter.lower()
+
+
+def test_enhanced_letter_matches_the_deterministic_one_without_a_key(monkeypatch):
+    """CLAUDE.md rule 7: no GEMINI_API_KEY -> bit-for-bit draft_letter, not a degraded or
+    different output."""
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    decision = _decision()
+    assert draft_letter_enhanced(decision) == draft_letter(decision)
+
+
+def test_enhanced_letter_falls_back_when_the_llm_call_fails(monkeypatch):
+    import vericlaim.llm_client as llm_client_module
+
+    monkeypatch.setenv("GEMINI_API_KEY", "fake-key-for-this-test-only")
+    monkeypatch.setenv("VERICLAIM_LETTER", "llm")
+
+    def exploding_complete(role, messages, **kwargs):
+        raise llm_client_module.LLMUnavailable("simulated failure for this test")
+
+    monkeypatch.setattr(llm_client_module, "complete", exploding_complete)
+
+    decision = _decision()
+    assert draft_letter_enhanced(decision) == draft_letter(decision)
+
+
+def test_enhanced_letter_falls_back_when_the_llm_output_fails_the_rules(monkeypatch):
+    """An LLM letter that would say "fraude detectee" must never reach the policyholder --
+    discarded in favor of the deterministic template, not patched or trimmed."""
+    import vericlaim.llm_client as llm_client_module
+
+    monkeypatch.setenv("GEMINI_API_KEY", "fake-key-for-this-test-only")
+    monkeypatch.setenv("VERICLAIM_LETTER", "llm")
+    monkeypatch.setattr(
+        llm_client_module,
+        "complete",
+        lambda role, messages, **kwargs: "Nous confirmons que la fraude detectee est avérée.",
+    )
+
+    decision = _decision()
+    assert draft_letter_enhanced(decision) == draft_letter(decision)
+
+
+def test_enhanced_letter_uses_the_llm_output_when_it_passes_the_rules(monkeypatch):
+    import vericlaim.llm_client as llm_client_module
+
+    monkeypatch.setenv("GEMINI_API_KEY", "fake-key-for-this-test-only")
+    monkeypatch.setenv("VERICLAIM_LETTER", "llm")
+    acceptable_letter = (
+        "Madame, Monsieur,\n\nVotre dossier est pris en charge pour un montant de "
+        "1550 EUR (clause C-01, clause C-05).\n\nCordialement."
+    )
+    monkeypatch.setattr(
+        llm_client_module, "complete", lambda role, messages, **kwargs: acceptable_letter
+    )
+
+    decision = _decision()
+    assert draft_letter_enhanced(decision) == acceptable_letter
+
+
+def test_letter_passes_rules_rejects_fraud_proof_wording():
+    decision = _decision()
+    assert not letter_passes_rules("La fraude detectee est confirmee.", decision)
+
+
+def test_letter_passes_rules_requires_every_cited_clause_id_to_appear():
+    decision = _decision()  # citations include C-01 and C-05
+    assert not letter_passes_rules(
+        "Votre dossier est pris en charge pour un montant de 1550 EUR (clause C-01).",
+        decision,
+    )
+
+
+@pytest.mark.llm
+def test_enhanced_letter_live_call_passes_its_own_rules(monkeypatch):
+    """Live call: needs GEMINI_API_KEY and network. The LLM-written letter must satisfy
+    letter_passes_rules on its own merits, not because it happens to equal the fallback."""
+    monkeypatch.setenv("VERICLAIM_LETTER", "llm")
+    decision = _decision(
+        fraud_signals=["Le devis est date avant le sinistre declare."],
+    )
+    letter = draft_letter_enhanced(decision)
+    assert letter_passes_rules(letter, decision)
+    assert "fraude detectee" not in letter.lower()

@@ -10,7 +10,7 @@
 - [x] cas d'erreur ou de revue humaine ; (CLM-SYN-002 -> `human_review`, 5 `ErrorState` geres par l'orchestrateur)
 - [x] evaluation avec protocole et chiffres ; (`make eval` -> `results/metrics.json` + `results/report.md`, dev-set declare explicitement)
 - [x] limites, cout, latence et risques ; (`docs/limits.md`)
-- [ ] presentation de 5 a 8 minutes ; (support pret : `docs/VeriClaim_Rapport.pdf` + `docs/demo-script.md` -- pas encore presente en direct)
+- [ ] presentation de 5 a 8 minutes ; (support pret : `docs/VeriClaim_Rapport.pdf`, `docs/demo-script.md`, `demo/vericlaim-demo.mp4` (~94s, plus court que 5-8 min) -- la soutenance en direct n'a pas encore eu lieu)
 - [x] aucune donnee personnelle ni secret dans le depot. (verifie par `grep`, voir `docs/decisions.md` M16 ; `.env` jamais commite)
 
 ## Format de demonstration

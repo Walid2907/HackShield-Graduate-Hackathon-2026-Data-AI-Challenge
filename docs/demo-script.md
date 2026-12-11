@@ -4,6 +4,13 @@ Suit le format de `SUBMISSION.md` : dossier entrant -> sorties des specialistes 
 EvidenceStore + preuves -> decision/citations/fraude -> cas degrade. Toutes les commandes
 se lancent depuis la racine du depot, apres `make install`.
 
+Une video de ~94s suit ce meme script (titre -> architecture -> les 3 cas -> tableau de
+bord) : [demo/vericlaim-demo.mp4](../demo/vericlaim-demo.mp4), regeneree par
+`python3 demo/record.py && python3 demo/generate_narration.py && cd demo/video && npx
+remotion render DemoVideo ../vericlaim-demo.mp4` (voir `docs/decisions.md`, M18). Utile en
+complement de ce script pour une presentation asynchrone ; le script ci-dessous reste la
+reference pour la soutenance en direct.
+
 ## 0. Avant de commencer (hors chrono)
 
 ```bash

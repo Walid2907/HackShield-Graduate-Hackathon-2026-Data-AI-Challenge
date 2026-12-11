@@ -23,14 +23,14 @@ export default async function ClaimDetailPage({
         <Link href="/claims" className="text-sm text-slate-500 hover:text-slate-800">
           &larr; File de revue
         </Link>
-        <div className="mt-2 flex flex-wrap items-center gap-3">
+        <div className="mt-2 flex flex-wrap items-center gap-3" data-demo="route-badge">
           <h1 className="font-mono text-xl font-bold text-slate-900">{claim.claimId}</h1>
           <RouteBadge route={claim.route} />
           <ErrorBadge errorStates={claim.errorStates} />
         </div>
       </div>
 
-      <Card>
+      <Card data-demo="decision-summary">
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div>
             <div className="text-xs font-medium uppercase text-slate-500">Decision</div>
@@ -60,7 +60,7 @@ export default async function ClaimDetailPage({
         <p className="mt-4 text-sm text-slate-700">{claim.explanation}</p>
       </Card>
 
-      <Card>
+      <Card data-demo="fraud-signals">
         <h2 className="mb-3 text-lg font-semibold text-slate-900">
           Signaux de fraude (jamais une preuve)
         </h2>
@@ -75,7 +75,7 @@ export default async function ClaimDetailPage({
         )}
       </Card>
 
-      <Card>
+      <Card data-demo="citations">
         <h2 className="mb-3 text-lg font-semibold text-slate-900">
           Citations (resolues vers leur texte)
         </h2>
@@ -95,7 +95,7 @@ export default async function ClaimDetailPage({
         )}
       </Card>
 
-      <Card>
+      <Card data-demo="trace">
         <h2 className="mb-3 text-lg font-semibold text-slate-900">Trace d&apos;execution</h2>
         <table className="w-full border-collapse text-sm">
           <thead>
@@ -122,7 +122,7 @@ export default async function ClaimDetailPage({
         </table>
       </Card>
 
-      <Card>
+      <Card data-demo="letter">
         <h2 className="mb-3 text-lg font-semibold text-slate-900">Lettre generee</h2>
         <pre className="whitespace-pre-wrap rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-700">
           {claim.letter}

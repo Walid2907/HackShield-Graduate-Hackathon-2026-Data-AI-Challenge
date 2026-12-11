@@ -1,4 +1,4 @@
-.PHONY: install test run eval portal report lint api web web-build
+.PHONY: install install-llm test test-llm model-bench run eval portal report lint api web web-build
 
 # The leading "-" ignores this environment's pyenv-pip-rehash post-install hook, which
 # exits 1 ("cannot rehash: /opt/pyenv/shims isn't writable") after a successful install.
@@ -7,8 +7,23 @@ install:
 	-pip install -e ".[dev]"
 	@python3 -c "import vericlaim, pydantic, jsonschema, pytest" && echo "vericlaim installed OK"
 
+# Optional LLM enhancement layer (CLAUDE.md rule 7) -- never required by `install` above.
+install-llm:
+	-pip install -e ".[llm]"
+	@python3 -c "import litellm, yaml, dotenv" && echo "LLM extras installed OK"
+
+# Fully offline/deterministic -- never requires GEMINI_API_KEY, excludes @pytest.mark.llm.
 test:
-	pytest -q
+	pytest -q -m "not llm"
+
+# Live calls: needs GEMINI_API_KEY in .env and network access.
+test-llm:
+	pytest -q -m llm
+
+# /pick-model: benchmarks every Gemini model this key can reach, writes
+# results/model-benchmark.json + .md. Needs GEMINI_API_KEY and network access.
+model-bench:
+	python3 -m eval.model_bench
 
 # vericlaim/cli.py lands in M3 (specialist agents are the first thing worth running end-to-end).
 run:

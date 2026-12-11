@@ -1,9 +1,14 @@
-import type { ReactNode } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
-export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function Card({
+  children,
+  className = "",
+  ...rest
+}: { children: ReactNode; className?: string } & ComponentPropsWithoutRef<"section">) {
   return (
     <section
       className={`rounded-xl border border-slate-200 bg-white p-6 shadow-sm ${className}`}
+      {...rest}
     >
       {children}
     </section>

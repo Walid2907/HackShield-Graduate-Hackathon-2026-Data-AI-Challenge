@@ -256,9 +256,10 @@ def build(output_path: Path | None = None) -> Path:
     )
     story.append(
         Paragraph(
-            "Le systeme tourne entierement en Python deterministe, sans cle API ni appel "
-            "LLM, partout ou une regle suffit (voir <font face='Courier'>docs/decisions.md"
-            "</font> pour le detail par milestone) :",
+            "Le systeme tourne par defaut entierement en Python deterministe, sans cle "
+            "API ni appel LLM, partout ou une regle suffit (voir "
+            "<font face='Courier'>docs/decisions.md</font> pour le detail par "
+            "milestone) :",
             styles["VCBody"],
         )
     )
@@ -272,11 +273,24 @@ def build(output_path: Path | None = None) -> Path:
                 "Score de fraude : 4 signaux nommes et ponderes, documentes "
                 "individuellement -- jamais presente comme une preuve "
                 "(\"signaux de risque\", jamais \"fraude detectee\").",
-                "Image : SVG de demonstration analyses par lexique de zones/couleurs, pas "
-                "un modele de vision -- limite connue, documentee dans "
+                "Image : SVG de demonstration toujours analyses par lexique de zones/"
+                "couleurs, jamais par un modele -- limite connue, documentee dans "
                 "<font face='Courier'>docs/limits.md</font>, pas cachee.",
             ],
             styles,
+        )
+    )
+    story.append(
+        Paragraph(
+            "<b>Couche LLM optionnelle</b> (Gemini via LiteLLM, <font face='Courier'>/"
+            "pick-model</font>) : un arbitre, une analyse d'image raster et une lettre "
+            "alternatifs, chacun avec son propre filet de securite deterministe -- "
+            "citations verifiees et regenerees (max 2 essais, <font face='Courier'>"
+            "citation_invalid</font> sinon), lettre rejetee si elle echoue une regle "
+            "(preuve de fraude, clause non citee), vocabulaire d'image ferme identique au "
+            "chemin SVG. Jamais actif sans cle, et <font face='Courier'>make test</font>/"
+            "<font face='Courier'>make eval</font> ne la chargent jamais.",
+            styles["VCBody"],
         )
     )
 
@@ -337,9 +351,13 @@ def build(output_path: Path | None = None) -> Path:
         _bullets(
             [
                 "Pas de held-out set separe cette session (prochaine etape prioritaire).",
-                "Pas de couche LLM (optionnelle, jamais requise) ni d'agent audio (BONUS, "
-                "aucune donnee encore disponible).",
-                "Image : lexique ferme sur 3 SVG de demonstration, pas de modele de vision.",
+                "Couche LLM optionnelle (Gemini via LiteLLM, roles arbitre/vision/lettre) : "
+                "jamais requise, <font face='Courier'>make test</font>/"
+                "<font face='Courier'>make run</font> restent 100% deterministes sans cle. "
+                "Pas d'agent audio (BONUS, aucune donnee encore disponible).",
+                "Image : SVG toujours par lexique ferme ; une image raster (.jpg/.png) "
+                "peut passer par le VLM optionnel si une cle est configuree, sinon "
+                "<font face='Courier'>extraction_failed</font> comme avant.",
                 "Portail : deux versions statiques, pas de serveur/API -- "
                 "<font face='Courier'>results/portal.html</font> (une page) et "
                 "<font face='Courier'>frontend/</font> (Next.js + TypeScript + Tailwind, "
@@ -367,10 +385,10 @@ def build(output_path: Path | None = None) -> Path:
     doc = SimpleDocTemplate(
         str(output_path),
         pagesize=A4,
-        leftMargin=2 * cm,
-        rightMargin=2 * cm,
-        topMargin=1.8 * cm,
-        bottomMargin=1.8 * cm,
+        leftMargin=1.7 * cm,
+        rightMargin=1.7 * cm,
+        topMargin=1.3 * cm,
+        bottomMargin=1.3 * cm,
         title="VeriClaim -- Rapport",
         author="VeriClaim team",
     )

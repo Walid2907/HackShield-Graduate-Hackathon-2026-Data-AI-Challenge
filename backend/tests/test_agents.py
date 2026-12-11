@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from vericlaim.agents import document, form, image
 from vericlaim.ingest import DATA_ROOT, load_sample_claim
 from vericlaim.schemas import ErrorState
@@ -140,3 +142,80 @@ def test_image_agent_handles_unknown_zone(tmp_path):
     )
     result = image.run(path)
     assert result.error == ErrorState.EXTRACTION_FAILED
+
+
+def test_image_agent_raster_without_a_key_configured_still_falls_back(tmp_path, monkeypatch):
+    """CLAUDE.md rule 7: no GEMINI_API_KEY -> the optional vision VLM path must be a no-op,
+    not an error or a hang. Explicit even though it's already the default test environment,
+    so this stays true if a future test fixture ever sets the env var."""
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    path = tmp_path / "damage.jpg"
+    path.write_bytes(b"\xff\xd8\xff\xe0fake jpeg bytes")
+    result = image.run(path)
+    assert result.error == ErrorState.EXTRACTION_FAILED
+
+
+def test_image_agent_raster_falls_back_when_the_llm_call_fails(tmp_path, monkeypatch):
+    """A key is configured, but the call itself fails (network, rate limit, whatever) --
+    must fall back to extraction_failed, never crash or hang (same discipline as every
+    other agent's error path)."""
+    import vericlaim.llm_client as llm_client_module
+
+    monkeypatch.setenv("GEMINI_API_KEY", "fake-key-for-this-test-only")
+    monkeypatch.setenv("VERICLAIM_VISION", "llm")
+
+    def exploding_complete(role, messages, **kwargs):
+        raise llm_client_module.LLMUnavailable("simulated failure for this test")
+
+    monkeypatch.setattr(llm_client_module, "complete", exploding_complete)
+
+    path = tmp_path / "damage.jpg"
+    path.write_bytes(b"\xff\xd8\xff\xe0fake jpeg bytes")
+    result = image.run(path)
+    assert result.error == ErrorState.EXTRACTION_FAILED
+
+
+def test_image_agent_raster_rejects_a_zone_outside_the_closed_vocabulary(tmp_path, monkeypatch):
+    """The VLM must only ever contribute a zone/severity the rest of the system already
+    recognizes -- an invented zone name is rejected (falls back), not silently accepted."""
+    import vericlaim.llm_client as llm_client_module
+
+    monkeypatch.setenv("GEMINI_API_KEY", "fake-key-for-this-test-only")
+    monkeypatch.setenv("VERICLAIM_VISION", "llm")
+    bad_zone_response = '{"zone": "somewhere not in our list", "severity": "moderate"}'
+    monkeypatch.setattr(
+        llm_client_module, "complete", lambda role, messages, **kwargs: bad_zone_response
+    )
+
+    path = tmp_path / "damage.jpg"
+    path.write_bytes(b"\xff\xd8\xff\xe0fake jpeg bytes")
+    result = image.run(path)
+    assert result.error == ErrorState.EXTRACTION_FAILED
+
+
+@pytest.mark.llm
+def test_image_agent_raster_uses_the_real_vlm_when_configured(tmp_path, monkeypatch):
+    """Live call: needs GEMINI_API_KEY and network. Renders one of the repo's own demo
+    SVGs to a PNG (so the "raster image" is a real car-damage illustration, not noise) and
+    checks the VLM recovers the same zone/severity the deterministic SVG path already
+    knows are correct for this exact file (data/sample-claim/expected-evidence-store.json)."""
+    monkeypatch.setenv("VERICLAIM_VISION", "llm")
+    pytest.importorskip("playwright.sync_api")
+    from playwright.sync_api import sync_playwright
+
+    from vericlaim.ingest import DATA_ROOT
+
+    svg_path = DATA_ROOT / "sample-claim" / "damage-left-side.svg"
+    png_path = tmp_path / "damage-left-side.png"
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": 480, "height": 360})
+        page.goto(svg_path.resolve().as_uri())
+        page.screenshot(path=str(png_path))
+        browser.close()
+
+    result = image.run(png_path)
+    assert result.error is None, result.detail
+    evidence = result.evidences[0]
+    assert evidence.attributes["zone"] == "portiere avant gauche"
+    assert evidence.attributes["severity"] == "moderate"

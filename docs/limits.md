@@ -6,12 +6,13 @@ ci-dessous n'est cache : chaque limite est un choix documente, pas un oubli.
 
 ## Ce qui n'est pas fait, et pourquoi
 
-- **Pas de couche LLM.** Aucun appel reseau, aucune cle API (`GEMINI_API_KEY`) requise. Les
-  5 clauses du contrat, le domaine unique (`"auto"`), et les regles de fraude/coherence sont
-  entierement couverts par du code deterministe -- un LLM n'apporterait aucune precision
-  supplementaire sur ce jeu de donnees, seulement de la latence et une dependance reseau
-  (voir `docs/decisions.md`, M5/M6). `config/models.yaml` et `/pick-model` ne sont pas
-  construits cette session.
+- **Couche LLM : optionnelle, jamais requise par defaut.** `make test`, `make eval` et
+  `make run` sans `GEMINI_API_KEY` restent exactement ce qu'ils etaient : 5 clauses, un
+  domaine unique, les regles de fraude/coherence, tout couvert par du code deterministe
+  (voir `docs/decisions.md`, M5/M6). Avec une cle configuree (voir M17), trois roles
+  optionnels existent -- arbitre, vision, lettre -- chacun avec son propre filet de
+  securite deterministe et sa propre regression de repli. `eval/model_bench.py`
+  (`/pick-model`, `make model-bench`) et `config/models.yaml` sont construits.
 - **Pas d'API FastAPI, pas de persistance SQLite/Supabase.** `make run` / `make eval`
   servent de commande de lancement ; rien dans la grille de notation n'exige une API HTTP.
 - **Portail.** Deux versions, deux usages : `make portal` genere `results/portal.html`
@@ -25,13 +26,16 @@ ci-dessous n'est cache : chaque limite est un choix documente, pas un oubli.
   grandit.
 - **Pas d'agent audio.** Marque BONUS depuis le depart ; aucune donnee audio synthetique
   n'existe encore dans le depot.
-- **Image : SVG uniquement, sur un jeu ferme de mots-cles.** `backend/vericlaim/agents/image.py`
-  reconnait les 3 SVG de demonstration via un lexique de zones/couleurs code en dur -- ce
-  n'est pas un modele de vision. Une image raster (.jpg/.png) ou un SVG hors de ce lexique
-  renvoie `extraction_failed`/`low_quality`, pas un crash, mais pas de reconnaissance non
-  plus. BM25/dense retrieval pour les clauses, le reranker, et le telechargement VehiDE/CarDD
-  ne sont pas faits -- aucun gain de precision attendu sur un contrat a 5 clauses et 3 SVG
-  (voir `docs/decisions.md`, M5).
+- **Image : SVG toujours par lexique ferme, raster via VLM optionnel.**
+  `backend/vericlaim/agents/image.py` reconnait les 3 SVG de demonstration via un lexique
+  de zones/couleurs code en dur, jamais un modele -- c'est le chemin par defaut, toujours
+  actif. Une image raster (.jpg/.png) tente le VLM optionnel (role vision, M17) si une cle
+  est configuree, valide contre le meme vocabulaire ferme que le chemin SVG ; sans cle, ou
+  si l'appel echoue, ou si la zone renvoyee n'est pas reconnue, c'est
+  `extraction_failed`/`low_quality` comme avant -- jamais un crash. BM25/dense retrieval
+  pour les clauses, le reranker, et le telechargement VehiDE/CarDD ne sont pas faits --
+  aucun gain de precision attendu sur un contrat a 5 clauses et 3 SVG (voir
+  `docs/decisions.md`, M5).
 - **Pas de held-out set separe.** Les 4 cas de `data/synthetic-dataset` sont a la fois les
   donnees de demo et les seules donnees de test cette session (dev set). Aucune regle, aucun
   seuil n'a ete ajuste contre un jeu different et non vu. `results/report.md` le dit en
@@ -75,6 +79,9 @@ ci-dessous n'est cache : chaque limite est un choix documente, pas un oubli.
 2. Backend reel (FastAPI) derriere le frontend Next.js si le volume de dossiers depasse ce
    qu'un export statique regenere a chaque build peut montrer -- navigation/filtrage/mise a
    jour live deviendraient alors utiles ; le statique (M13/M14) couvre le besoin actuel.
-3. Couche LLM optionnelle (`/pick-model`, `config/models.yaml`) pour la lettre et le mapping
-   de clauses sur un contrat plus riche que 5 clauses.
-4. Image : lexique etendu, puis chemin VLM/YOLO pour les images raster.
+3. Couche LLM : etendre au mapping de clauses si le contrat grandit au-dela de 5 clauses
+   (toujours inutile sur le jeu actuel, voir `docs/decisions.md` M5/M6) ; eventuellement un
+   modele dedie par role plutot qu'un seul modele pour les trois (M17 a deja la structure
+   -- `config/models.yaml` -- pour ca).
+4. Image : lexique SVG etendu ; chemin raster deja construit (VLM, M17), YOLO-World
+   resterait une option si le volume d'images raster justifie un modele dedie.

@@ -1,0 +1,34 @@
+# Per-role model choice for the optional LLM enhancement layer (CLAUDE.md's Stack
+# section, M17 in docs/decisions.md). Read by backend/vericlaim/llm_client.py;
+# LLM_MODEL_<ROLE> env var overrides a role's `model` for local experimentation.
+#
+# How this was picked: eval/model_bench.py (`/pick-model`, `make model-bench`) is the
+# project's own sanctioned, evidence-based way to choose this -- it lists every
+# generateContent-capable Gemini model the configured key can reach and scores each on
+# the 3 role tasks against the dev set. A full automated run was started this session but
+# did not finish within the time available (22 candidate models, several hitting repeated
+# transient 429/503 errors mid-sweep -- see docs/decisions.md M17 for the retry-handling
+# fix that came out of debugging it). The choice below is a time-boxed, still
+# evidence-based substitute: gemini-flash-latest was directly exercised, live, against
+# all 3 roles during this session (backend/tests/test_arbiter_llm.py,
+# test_agents.py::test_image_agent_raster_uses_the_real_vlm_when_configured,
+# test_letter.py::test_enhanced_letter_live_call_passes_its_own_rules, all passing with
+# this model), and gemini-flash-lite-latest was confirmed reachable as a lighter/faster
+# fallback. gemini-pro-latest was tried and hit a 429 immediately -- a stricter free-tier
+# quota made it a worse default, not a better one, despite "pro" sounding stronger.
+#
+# Re-running `make model-bench` to completion (budget more wall-clock time, or narrow
+# eval/model_bench.py's candidate list) and updating this file from its real
+# results/model-benchmark.json is the next step if this choice needs to be revisited.
+
+arbiter:
+  model: gemini-flash-latest
+  fallback: gemini-flash-lite-latest
+
+vision:
+  model: gemini-flash-latest
+  fallback: gemini-flash-lite-latest
+
+letter:
+  model: gemini-flash-latest
+  fallback: gemini-flash-lite-latest

@@ -1,0 +1,162 @@
+[
+  {
+    "text": "Ces ",
+    "startMs": 100,
+    "endMs": 325,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "resultats ",
+    "startMs": 338,
+    "endMs": 825,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "viennent ",
+    "startMs": 838,
+    "endMs": 1100,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "du ",
+    "startMs": 1112,
+    "endMs": 1225,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "jeu ",
+    "startMs": 1238,
+    "endMs": 1425,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "de ",
+    "startMs": 1438,
+    "endMs": 1562,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "developpement ",
+    "startMs": 1575,
+    "endMs": 2138,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "pas ",
+    "startMs": 2500,
+    "endMs": 2625,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "d'un ",
+    "startMs": 2638,
+    "endMs": 2788,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "jeu ",
+    "startMs": 2800,
+    "endMs": 2962,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "de ",
+    "startMs": 2975,
+    "endMs": 3112,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "test ",
+    "startMs": 3125,
+    "endMs": 3462,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "separe ",
+    "startMs": 3475,
+    "endMs": 3975,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "une ",
+    "startMs": 4162,
+    "endMs": 4275,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "limite ",
+    "startMs": 4288,
+    "endMs": 4650,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "assumee ",
+    "startMs": 4662,
+    "endMs": 5112,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "et ",
+    "startMs": 5125,
+    "endMs": 5188,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "documentee ",
+    "startMs": 5200,
+    "endMs": 5825,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "pas ",
+    "startMs": 6125,
+    "endMs": 6238,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "cachee ",
+    "startMs": 6250,
+    "endMs": 6700,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  }
+]

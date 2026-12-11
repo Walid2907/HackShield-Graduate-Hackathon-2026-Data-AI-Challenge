@@ -7,16 +7,24 @@ Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre re
 ## Notre prototype : installer et lancer (niveau Advanced)
 
 Implementation de cette equipe : `backend/vericlaim/` (package Python), niveau **Advanced**
-du brief. Entierement deterministe cette session -- aucune cle API requise.
+du brief. Deterministe par defaut -- `make install`/`make test`/`make eval`/`make run`
+n'exigent jamais de cle API. Une couche LLM optionnelle (Gemini via LiteLLM) existe pour
+trois roles (arbitre/vision/lettre) quand `GEMINI_API_KEY` est configuree -- voir
+`docs/decisions.md`, M17.
 
 ```bash
 make install   # pip install -e .[dev] ; verifie que pydantic/jsonschema/pytest s'importent
-make test      # pytest -- 110 tests (4 cas synthetiques, perturbations, arbitre aveugle, ...)
+make test      # pytest -- 124 tests, 100% deterministes, jamais besoin de cle API
 make lint      # ruff check backend eval
 make run CLAIM=CLM-SYN-001   # execute un dossier complet, affiche la Decision en JSON
 make eval      # ecrit results/metrics.json + results/report.md
 make portal    # ecrit results/portal.html -- portail de revue + tableau de bord (statique)
 make report    # ecrit docs/VeriClaim_Rapport.pdf (besoin de `pip install reportlab`)
+
+# Couche LLM optionnelle (GEMINI_API_KEY dans .env, pip install -e ".[llm]") :
+make install-llm   # installe litellm/pyyaml/python-dotenv (jamais requis par make install)
+make model-bench    # /pick-model : benchmarke les modeles Gemini disponibles
+make test-llm        # pytest -m llm -- appels reels, jamais dans make test
 ```
 
 `CLAIM` accepte `sample` (le dossier `data/sample-claim/`) ou l'un des 4 cas synthetiques
@@ -25,6 +33,7 @@ a l'ecran, sa lettre dans `results/letters/<claim_id>.txt` et sa trace dans
 `runs/<claim_id>/trace.json`.
 
 Pour le script de demonstration minute par minute : [docs/demo-script.md](docs/demo-script.md).
+Pour la video de demonstration (~94s, francais) : [demo/vericlaim-demo.mp4](demo/vericlaim-demo.mp4).
 Pour les limites, le cout et la latence : [docs/limits.md](docs/limits.md).
 Pour le detail de chaque choix technique : [docs/decisions.md](docs/decisions.md).
 Pour la presentation courte (approche/architecture/resultats) demandee par le sujet :
@@ -103,15 +112,20 @@ data/sample-claim/       Dossier synthetique de demonstration
 data/synthetic-dataset/  Cas, polices et contrat synthetiques
 data/vehide/             Instructions pour le dataset image principal
 
-backend/vericlaim/       Implementation de cette equipe (schemas, agents, orchestrateur, ...)
-backend/tests/           Tests pytest (4 cas, perturbations, arbitre aveugle, schemas)
+backend/vericlaim/       Implementation de cette equipe (schemas, agents, orchestrateur,
+                         llm_client.py, arbiter_llm.py -- couche LLM optionnelle, M17)
+backend/tests/           Tests pytest (4 cas, perturbations, arbitre aveugle, schemas, ...)
+config/                  models.yaml -- choix de modele par role LLM (/pick-model)
 eval/                    Mini banc d'evaluation (make eval), portail statique (make portal),
-                         export des donnees pour le frontend
+                         export des donnees pour le frontend, model_bench.py (/pick-model)
 frontend/                Next.js + TypeScript + Tailwind -- portail de revue + tableau de
                          bord (make web / make web-build), lit frontend/src/data/*.json
+demo/                    record.py (Playwright), generate_narration.py (edge-tts),
+                         video/ (Remotion), vericlaim-demo.mp4 -- voir docs/decisions.md M18
 docs/                    decisions.md, limits.md, demo-script.md, VeriClaim_Rapport.pdf
-results/                 example-decision.json, metrics.json, report.md, portal.html, letters/
-runs/                    Traces d'execution par dossier (ignore par git)
+results/                 example-decision.json, metrics.json, report.md, portal.html,
+                         letters/, model-benchmark.json/.md
+runs/                    Traces d'execution par dossier, cache LLM (ignore par git)
 ```
 
 ## Services optionnels

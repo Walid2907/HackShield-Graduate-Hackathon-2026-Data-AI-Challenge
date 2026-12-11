@@ -28,6 +28,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from . import arbiter_llm, llm_client
 from . import consistency as consistency_module
 from . import fraud as fraud_module
 from . import letter as letter_module
@@ -233,6 +234,22 @@ def _with_extra_error_states(decision: Decision, extra: list[ErrorState]) -> Dec
     return decision.model_copy(update={"error_states": merged})
 
 
+def _decide(store: EvidenceStore) -> Decision:
+    """The coordinator decides, in code, which arbiter runs (CLAUDE.md rule 4: that choice
+    is never an LLM's own judgment) -- the deterministic `decide()` always, unless
+    `VERICLAIM_ARBITER=llm` is explicitly set (`llm_client.role_enabled`, which also
+    requires a configured key), and even then falls back to `decide()` on any failure (not
+    enabled, network error, citation validation exhausted its retries). CLAUDE.md rule 7:
+    `make test`/`make run`/`make eval` never need an API key, and a key alone sitting in
+    `.env` is deliberately not enough to change this -- see `role_enabled`'s docstring."""
+    if llm_client.role_enabled("arbiter"):
+        try:
+            return arbiter_llm.decide_with_llm(store)
+        except llm_client.LLMUnavailable:
+            pass
+    return decide(store)
+
+
 def _fallback_decision(claim_id: str, error: ErrorState, detail: str) -> Decision:
     return Decision(
         claim_id=claim_id,
@@ -270,7 +287,9 @@ async def run_claim_async(claim_ref: str) -> ClaimOutcome:
             fraud=FraudInfo(score=0.0, signals=[]),
             consistency=ConsistencyInfo(status="consistent", issues=[]),
         )
-        letter_text, letter_trace = _run_traced("letter", letter_module.draft_letter, decision)
+        letter_text, letter_trace = _run_traced(
+            "letter", letter_module.draft_letter_enhanced, decision
+        )
         trace.append(letter_trace)
         return ClaimOutcome(
             claim_id=claim_id,
@@ -300,7 +319,7 @@ async def run_claim_async(claim_ref: str) -> ClaimOutcome:
         consistency=consistency_info,
     )
 
-    decision_result, arbiter_trace = _run_traced("arbiter", decide, store)
+    decision_result, arbiter_trace = _run_traced("arbiter", _decide, store)
     trace.append(arbiter_trace)
     decision = decision_result or _fallback_decision(
         claim.claim_id,
@@ -311,7 +330,7 @@ async def run_claim_async(claim_ref: str) -> ClaimOutcome:
 
     decision = _with_extra_error_states(decision, agent_error_states)
 
-    letter_text, letter_trace = _run_traced("letter", letter_module.draft_letter, decision)
+    letter_text, letter_trace = _run_traced("letter", letter_module.draft_letter_enhanced, decision)
     trace.append(letter_trace)
     letter_text = letter_text or _GENERIC_LETTER_FALLBACK
 
