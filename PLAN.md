@@ -252,6 +252,13 @@ PDF report) similarly extend past the original scope. See each milestone's own e
   browser comes back with its decision, a hand-dropped folder gets its own static page,
   and `make test` covers the API (shape checks, unsafe names/ids, loopback-only CORS).
 
+- [x] **M22 Vision model by default [ADV]** — every picture, SVG included, goes to the
+  local vision model first (sandboxed SVG → PNG render, closed vocabulary), falling back to
+  the rules (SVG) or `extraction_failed` (photos) with the reason in the trace;
+  `VERICLAIM_VISION=rules` switches it off; tests and `make eval` pinned to the rules.
+  Done when: the 4 required cases match with the model on and with no server, and
+  `make test` passes with no model.
+
 ## Deferred — not attempted this session [CUT-2H]
 
 Kept here, not deleted, so the next session knows where to resume (see RESULTS_EXPECTATIONS

@@ -65,8 +65,11 @@ that is never used to tune rules, thresholds or prompts.
   Only Apache-2.0 / MIT models; their licenses and sources are in `models/README.md` and
   `models/licenses/`. Weights live outside the repo (`models/ollama` symlink, git-ignored);
   start the server with `make llm-serve` (CPU backend, Vulkan off).
-  Opt-in per role with `VERICLAIM_<ROLE>=llm`; offline deterministic mode is the default for
-  `make test`; LLM tests are `@pytest.mark.llm` (`make test-llm`).
+  Vision is ON by default (team decision, M22): every picture, SVG included, goes to the
+  local vision model first when a server answers, else the rules (SVG) or `extraction_failed`
+  (photos); `VERICLAIM_VISION=rules` switches it off. Arbiter and letter stay opt-in with
+  `VERICLAIM_<ROLE>=llm`. `make test` (conftest) and `make eval` pin vision to the rules so
+  they are reproducible with no model; LLM tests are `@pytest.mark.llm` (`make test-llm`).
 - Retrieval: section-aware clause chunking + `rank_bm25`; dense `BAAI/bge-large-en-v1.5`
   and reranker `BAAI/bge-reranker-v2-m3` are optional (fall back to BM25 if not installed).
 - Classification: `facebook/bart-large-mnli` zero-shot, with a keyword fallback.

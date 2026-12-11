@@ -6,8 +6,10 @@ ci-dessous n'est cache : chaque limite est un choix documente, pas un oubli.
 
 ## Ce qui n'est pas fait, et pourquoi
 
-- **Couche LLM : optionnelle, jamais requise par defaut.** `make test`, `make eval` et
-  `make run` sans opt-in `VERICLAIM_<ROLE>=llm` restent exactement ce qu'ils etaient : 5 clauses, un
+- **Couche LLM : jamais requise.** Depuis M22, la vision passe par le modele local par
+  defaut des qu'un serveur repond ; sans serveur, `make run` lit les images par les regles
+  comme avant. `make test` et `make eval` sont toujours lus par les regles. Sans opt-in
+  `VERICLAIM_ARBITER/LETTER=llm`, le reste est exactement ce qu'il etait : 5 clauses, un
   domaine unique, les regles de fraude/coherence, tout couvert par du code deterministe
   (voir `docs/decisions.md`, M5/M6). Avec un modele local (Ollama, voir "Modeles locaux"), trois roles
   optionnels existent -- arbitre, vision, lettre -- chacun avec son propre filet de
@@ -70,8 +72,12 @@ ci-dessous n'est cache : chaque limite est un choix documente, pas un oubli.
   meilleur arbitre sous licence permissive (`qwen2.5:7b`, Apache-2.0) obtient 3 cas sur 4
   et repond `not_covered` au lieu de `undetermined` pour CLM-SYN-003 (contradictions) ; ses
   citations sont valides, donc le validateur ne le rejette pas. Le VLM local peut aussi
-  donner une zone valide mais fausse (vue arriere lue comme "portiere avant gauche"). C'est
-  pourquoi ces roles restent opt-in et que l'arbitre deterministe reste le defaut.
+  donner une zone valide mais fausse : avec l'image entiere (M22), il lit 2 photos de
+  demonstration sur 3, et la vue arriere devient "pare-chocs avant". Une telle erreur
+  passe le vocabulaire ferme. Sur les 4 dossiers requis elle n'a pas d'effet (resultats
+  identiques), mais la vision par modele est un choix de l'equipe, pas un gain de
+  precision : sur les dessins SVG, les regles lisent les 3 photos correctement. L'arbitre
+  et la lettre restent opt-in, l'arbitre deterministe reste le defaut.
 - **Reproductibilite des modeles par machine.** Temperature 0 + graine fixe donnent les
   memes reponses sur un meme backend, pas d'un backend a l'autre (CPU vs Vulkan) : les
   scores du benchmark valent pour `make llm-serve` (CPU).

@@ -68,7 +68,7 @@ const STAGES: Stage[] = [
     engine: "rules+model",
     branches: [
       { title: "Formulaire", text: "Date, type de sinistre, récit, montant demandé, garanties et franchise du contrat.", file: "form.py", engine: "rules" },
-      { title: "Photos", text: "Dessins SVG lus par règles. Vraies photos (JPG, PNG) lues par le modèle de vision local s'il est activé.", file: "image.py", engine: "rules+model" },
+      { title: "Photos", text: "Toutes les images, dessins SVG compris, sont lues par le modèle de vision local. S'il ne tourne pas ou répond hors des zones connues : les dessins sont lus par règles, les vraies photos signalées comme non lues.", file: "image.py", engine: "rules+model" },
       { title: "Devis", text: "Montant, date, référence et zone réparée.", file: "document.py", engine: "rules" },
       { title: "Enregistrement vocal", text: "Reconnu et signalé comme non lu : jamais confondu avec une photo.", file: "audio.py", engine: "none" },
     ],
@@ -173,8 +173,9 @@ export default function PipelinePage() {
         </h1>
         <p className="mt-6 max-w-[62ch] text-lg text-ink-soft">
           Voici, dans l&apos;ordre, tout ce qui arrive à un dossier. Chaque étape est du code
-          aux règles fixes ; trois d&apos;entre elles peuvent confier leur travail à un modèle
-          d&apos;IA installé sur l&apos;ordinateur, toujours sous les mêmes contrôles. Le nom de
+          aux règles fixes ; la lecture des photos passe par un modèle d&apos;IA installé sur
+          l&apos;ordinateur, et deux autres étapes peuvent faire de même, toujours sous les
+          mêmes contrôles. Le nom de
           fichier en petit renvoie au code, pour qui veut vérifier.
         </p>
       </header>
@@ -248,11 +249,11 @@ export default function PipelinePage() {
           Et l&apos;intelligence artificielle ?
         </h2>
         <p className="mt-3">
-          Par défaut, aucune : toutes les étapes tournent avec des règles fixes, les mêmes
-          dossiers donnent toujours les mêmes résultats, sans internet. Trois étapes peuvent
-          être confiées à un modèle installé sur l&apos;ordinateur (décision, lecture des
-          photos, lettre). Ils sont désactivés pour la démonstration : sur nos dossiers de test,
-          les règles fixes font mieux. Le détail est dans{" "}
+          Les photos sont lues par un modèle d&apos;IA installé sur l&apos;ordinateur, sans
+          internet, dès qu&apos;il tourne ; sans lui, les règles prennent le relais. La décision
+          et la lettre restent écrites par des règles fixes : un modèle peut les rédiger si on
+          l&apos;active, mais sur nos dossiers de test les règles font mieux. Tout ce que
+          produit un modèle passe les mêmes contrôles. Le détail est dans{" "}
           <Link href="/confiance" className="font-bold underline underline-offset-4">
             Peut-on s&apos;y fier ?
           </Link>

@@ -1,8 +1,10 @@
 # Local models
 
-VeriClaim runs with **no model at all** by default (deterministic mode, `make test`,
-`make run`). The models below are an optional layer for three roles, switched on one by
-one with `VERICLAIM_<ROLE>=llm` (see `.env.example`). They run on this machine through
+VeriClaim runs with **no model at all** if none is installed (`make test`, `make eval`
+and every fallback). The models below are a layer for three roles. Vision is on by
+default: when a local server answers, every picture (SVG included) is read by the vision
+model first, with the rules as fallback; `VERICLAIM_VISION=rules` switches it off. The
+arbiter and the letter are switched on with `VERICLAIM_<ROLE>=llm` (see `.env.example`). They run on this machine through
 [Ollama](https://github.com/ollama/ollama) (MIT license), on loopback only, with no API key
 and no cloud call.
 

@@ -205,14 +205,13 @@ def _bench_arbiter(model_id: str) -> list[RoleResult]:
 
 
 def _render_svg_to_png_b64(svg_path: Path) -> str:
-    from playwright.sync_api import sync_playwright
+    """Same rendering as the image agent uses in production (sandboxed <img>, full image),
+    so the benchmark measures exactly what the pipeline sends to the model."""
+    from vericlaim.agents.image import render_svg_png
 
-    with sync_playwright() as p:
-        browser = p.chromium.launch()
-        page = browser.new_page(viewport={"width": 480, "height": 360})
-        page.goto(svg_path.resolve().as_uri())
-        png_bytes = page.screenshot()
-        browser.close()
+    png_bytes = render_svg_png(svg_path)
+    if png_bytes is None:
+        raise RuntimeError(f"could not render {svg_path.name} (Playwright/Chromium missing?)")
     return base64.b64encode(png_bytes).decode("ascii")
 
 

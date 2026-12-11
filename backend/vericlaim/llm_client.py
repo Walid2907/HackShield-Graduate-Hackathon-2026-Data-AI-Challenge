@@ -4,10 +4,15 @@ machine (loopback), never to a cloud API, and need no API key. The project sheet
 exactly this ("Un fournisseur de modele de langage : model local"), and it keeps claim
 data on the machine.
 
-CLAUDE.md rule 7: the system runs deterministically by default, so every call here is an
-opt-in enhancement a caller falls back from, never a hard requirement. This module must
-stay importable, and `complete()` must raise `LLMUnavailable` cleanly (never hang, never
-crash), when Ollama isn't running, the model isn't pulled, or `pyyaml` isn't installed.
+CLAUDE.md rule 7: the system must run with no model at all, so every call here is an
+enhancement a caller falls back from, never a hard requirement. Arbiter and letter are
+opt-in (`VERICLAIM_<ROLE>=llm`); vision is on by default (team decision, M22: every
+picture, SVG included, goes to the local vision model first) and switched off with
+`VERICLAIM_VISION=rules`. A default-on role is only attempted once `server_reachable()`
+says a local server answers, so with no server it costs nothing and changes nothing.
+This module must stay importable, and `complete()` must raise `LLMUnavailable` cleanly
+(never hang, never crash), when Ollama isn't running, the model isn't pulled, or
+`pyyaml` isn't installed.
 
 Responsibilities:
   - per-role model (+ fallback) from `config/models.yaml`, chosen by `/pick-model` from a
@@ -25,6 +30,8 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import threading
+import time
 import urllib.error
 import urllib.request
 from urllib.parse import urlparse
@@ -49,11 +56,50 @@ class LLMUnavailable(Exception):
     an observable error state, not a crash)."""
 
 
+# Roles that use their local model unless switched off (VERICLAIM_<ROLE>=rules). Every
+# other role stays opt-in (VERICLAIM_<ROLE>=llm).
+DEFAULT_ON_ROLES = frozenset({"vision"})
+_OFF_VALUES = {"rules", "off", "0", "false", "no"}
+
+
 def role_enabled(role: str) -> bool:
-    """A role is only attempted when explicitly opted into via `VERICLAIM_<ROLE>=llm`. A
-    running Ollama server alone must never silently change what `make run`, `make eval`
-    or the committed `results/` produce (CLAUDE.md rule 7)."""
-    return os.environ.get(f"VERICLAIM_{role.upper()}") == "llm"
+    """Whether a role should try its local model. `VERICLAIM_<ROLE>=llm` turns any role
+    on, `=rules` (or off/0/false/no) turns it off; unset, only DEFAULT_ON_ROLES are on.
+    Callers must still fall back when the model is unavailable or its answer is unusable."""
+    value = os.environ.get(f"VERICLAIM_{role.upper()}", "").strip().lower()
+    if value == "llm":
+        return True
+    if value in _OFF_VALUES:
+        return False
+    return role in DEFAULT_ON_ROLES
+
+
+_REACHABLE_TTL_S = 30.0
+_REACHABLE_TIMEOUT_S = 2.0
+_reachable: dict[str, tuple[float, bool]] = {}
+_reachable_lock = threading.Lock()
+
+
+def server_reachable() -> bool:
+    """Quick (2 s) check that a local server answers, remembered for 30 s, so a default-on
+    role adds no real cost when no server is running. Never raises."""
+    try:
+        url = server_url()
+    except LLMUnavailable:
+        return False
+    now = time.monotonic()
+    with _reachable_lock:
+        cached = _reachable.get(url)
+        if cached is not None and now - cached[0] < _REACHABLE_TTL_S:
+            return cached[1]
+    try:
+        with urllib.request.urlopen(url + "/api/tags", timeout=_REACHABLE_TIMEOUT_S) as resp:
+            ok = resp.status == 200
+    except (urllib.error.URLError, OSError, ValueError):
+        ok = False
+    with _reachable_lock:
+        _reachable[url] = (now, ok)
+    return ok
 
 
 def server_url() -> str:

@@ -1,15 +1,19 @@
-"""Image specialist: SVG demo images, deterministic always; raster images (.jpg/.png) via
-an optional local VLM (role "vision", CLAUDE.md's Stack section, served by Ollama on this
-machine) when VERICLAIM_VISION=llm is set, falling back to extraction_failed when it isn't
-or the call fails for any reason -- CLAUDE.md rule 7: the deterministic path never
-requires a model.
+"""Image specialist. Every picture -- SVG drawings included -- goes to the local vision
+model first (role "vision", on by default since M22; switch off with
+VERICLAIM_VISION=rules). SVGs are rendered to PNG for it (`render_svg_png`).
 
-The repo's synthetic SVGs have no real per-element ids (CLAUDE.md's "title/desc/element
-ids" description is aspirational for this dataset), so zone detection works off a small,
-closed keyword list matched against the title+desc+visible text of the image. This is
-tuned to the 3 SVGs in data/sample-claim/ — documented as a known limitation in
-docs/decisions.md, not hidden. Severity is "moderate" when a reddish damage-overlay path
-is present and the text doesn't say "aucun dommage"; otherwise "none".
+The model's answer is only accepted inside a closed vocabulary (zone from _ZONE_KEYWORDS,
+severity none/moderate). When the model is off, no local server answers, the SVG cannot be
+rendered, or the answer falls outside the vocabulary, the picture falls back to:
+  - SVG: the deterministic reading below, with the reason recorded in the trace;
+  - JPG/PNG: extraction_failed (there is no rule-based reader for real photos).
+CLAUDE.md rule 7 holds either way: the system still runs with no model at all.
+
+The deterministic SVG reading: the repo's synthetic SVGs have no real per-element ids, so
+zone detection works off a small, closed keyword list matched against the title+desc+
+visible text of the image, tuned to the 3 SVGs in data/sample-claim/ (a known limitation,
+docs/decisions.md). Severity is "moderate" when a reddish damage-overlay path is present
+and the text doesn't say "aucun dommage"; otherwise "none".
 """
 
 from __future__ import annotations
@@ -108,14 +112,43 @@ def _vlm_prompt() -> str:
     )
 
 
-def _run_vision_llm(path: Path) -> AgentResult | None:
-    """Optional VLM path (role "vision") for a raster image -- only attempted when
-    VERICLAIM_VISION=llm is explicitly set (see llm_client.role_enabled). Returns None
-    (never raises) on any failure -- not enabled, local server unavailable, invalid JSON,
-    or a zone/severity outside the closed vocabulary -- so `run()` can fall back to
-    `extraction_failed` exactly as it already did before this enhancement existed."""
-    if not llm_client.role_enabled("vision"):
+_SVG_RENDER_WIDTH = 1024
+
+
+def render_svg_png(path: Path) -> bytes | None:
+    """Rasterise an SVG for the vision model with headless Chromium (Playwright). The SVG
+    is loaded as an <img> data URI, never as a document: an uploaded SVG cannot run script
+    or fetch anything. Returns None (never raises) when Playwright/Chromium is missing or
+    rendering fails, so the caller falls back to the rule-based reading."""
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
         return None
+    try:
+        data_uri = "data:image/svg+xml;base64," + base64.b64encode(path.read_bytes()).decode()
+        html = (
+            "<html><body style='margin:0;background:#fff'>"
+            f"<img id='pic' src='{data_uri}' style='display:block;width:{_SVG_RENDER_WIDTH}px'>"
+            "</body></html>"
+        )
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            try:
+                page = browser.new_page(viewport={"width": _SVG_RENDER_WIDTH, "height": 800})
+                page.set_content(html, wait_until="load")
+                return page.locator("#pic").screenshot(type="png")
+            finally:
+                browser.close()
+    except Exception:  # noqa: BLE001 -- any rendering failure means "use the rules"
+        return None
+
+
+def _run_vision_llm(
+    path: Path, image_bytes: bytes, mime: str
+) -> tuple[AgentResult | None, str]:
+    """One call to the local vision model. Returns (result, "") when its answer is usable,
+    or (None, reason) when it is not -- server unavailable, invalid JSON, or a zone or
+    severity outside the closed vocabulary. Never raises."""
     try:
         content = llm_client.complete(
             "vision",
@@ -127,8 +160,8 @@ def _run_vision_llm(path: Path) -> AgentResult | None:
                         {
                             "type": "image_url",
                             "image_url": {
-                                "url": f"data:image/{path.suffix.lstrip('.')};base64,"
-                                + base64.b64encode(path.read_bytes()).decode("ascii")
+                                "url": f"data:{mime};base64,"
+                                + base64.b64encode(image_bytes).decode("ascii")
                             },
                         },
                     ],
@@ -140,46 +173,97 @@ def _run_vision_llm(path: Path) -> AgentResult | None:
         parsed = json.loads(fence.group(1) if fence else stripped)
         zone = str(parsed.get("zone", "")).strip().lower()
         severity = str(parsed.get("severity", "")).strip().lower()
-        if zone not in _ZONE_KEYWORDS or severity not in _VLM_SEVERITY_VOCABULARY:
-            return None
-    except (llm_client.LLMUnavailable, json.JSONDecodeError, AttributeError, OSError):
-        return None
+    except llm_client.LLMUnavailable as exc:
+        return None, f"vision model unavailable ({exc})"
+    except (json.JSONDecodeError, AttributeError, OSError):
+        return None, "vision model answer is not valid JSON"
+    if zone not in _ZONE_KEYWORDS:
+        return None, f"vision model zone {zone!r} is outside the known zones"
+    if severity not in _VLM_SEVERITY_VOCABULARY:
+        return None, f"vision model severity {severity!r} is outside none/moderate"
 
     if severity == "none":
         claim = (
             f"L'image ne montre pas de dommage notable sur la zone : {zone} "
-            "(analyse VLM, role vision)."
+            "(lu par le modele de vision local)."
         )
     else:
         claim = (
             f"L'image montre un dommage ({severity}) sur la zone : {zone} "
-            "(analyse VLM, role vision)."
+            "(lu par le modele de vision local)."
         )
     evidence = Evidence(
         evidence_id=_evidence_id(path, severity),
         source_type="image",
         source_ref=f"{path.name}#{zone.replace(' ', '-')}",
         claim=claim,
-        # A VLM read is inherently less certain than the deterministic keyword/color match
-        # tuned to these exact demo SVGs -- deliberately lower than _CONFIDENCE_BY_ZONE.
+        # A model read is inherently less certain than the deterministic keyword/color
+        # match tuned to these exact demo SVGs -- deliberately lower than
+        # _CONFIDENCE_BY_ZONE.
         confidence=0.7,
-        attributes={"zone": zone, "severity": severity},
+        attributes={"zone": zone, "severity": severity, "reader": "vision-model"},
     )
-    return AgentResult(agent=AGENT_NAME, evidences=[evidence])
+    return AgentResult(agent=AGENT_NAME, evidences=[evidence]), ""
+
+
+def _model_ready() -> str:
+    """Empty if the vision model should be tried now, else why not (for the trace)."""
+    if not llm_client.role_enabled("vision"):
+        return "vision model switched off (VERICLAIM_VISION=rules)"
+    if not llm_client.server_reachable():
+        return "no local model server answering"
+    return ""
+
+
+def _with_note(result: AgentResult, note: str) -> AgentResult:
+    if not note:
+        return result
+    detail = f"{note}; {result.detail}" if result.detail else note
+    return result.model_copy(update={"detail": detail})
 
 
 def run(path: Path) -> AgentResult:
-    if path.suffix.lower() != ".svg":
-        if path.suffix.lower() in _RASTER_SUFFIXES:
-            llm_result = _run_vision_llm(path)
+    suffix = path.suffix.lower()
+    not_ready = _model_ready()
+
+    if suffix != ".svg":
+        if suffix in _RASTER_SUFFIXES and not not_ready:
+            mime = "image/png" if suffix == ".png" else "image/jpeg"
+            try:
+                image_bytes = path.read_bytes()
+            except OSError as exc:
+                return AgentResult(
+                    agent=AGENT_NAME,
+                    error=ErrorState.LOW_QUALITY,
+                    detail=f"unreadable image {path.name}: {exc}",
+                )
+            llm_result, reason = _run_vision_llm(path, image_bytes, mime)
             if llm_result is not None:
                 return llm_result
+            not_ready = reason
         return AgentResult(
             agent=AGENT_NAME,
             error=ErrorState.EXTRACTION_FAILED,
-            detail=f"raster image analysis not implemented this session: {path.name}",
+            detail=(
+                f"photo {path.name} not read: {not_ready or 'unsupported image type'}; "
+                "no rule-based reader for real photos"
+            ),
         )
 
+    if not_ready:
+        return _with_note(_read_svg_by_rules(path), f"read by rules: {not_ready}")
+    png = render_svg_png(path)
+    if png is None:
+        return _with_note(
+            _read_svg_by_rules(path), "read by rules: SVG could not be rendered for the model"
+        )
+    llm_result, reason = _run_vision_llm(path, png, "image/png")
+    if llm_result is not None:
+        return llm_result
+    return _with_note(_read_svg_by_rules(path), f"read by rules: {reason}")
+
+
+def _read_svg_by_rules(path: Path) -> AgentResult:
     try:
         root = ET.fromstring(path.read_text(encoding="utf-8"))
     except (ET.ParseError, OSError, UnicodeDecodeError) as exc:

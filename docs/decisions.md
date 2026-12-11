@@ -875,3 +875,30 @@ nowhere but this machine. It is written to `data/inbox/`, which git ignores (as 
 copy for the site, `frontend/src/data/inbox-cases.json`), the API listens on loopback only,
 and the form says to use fictional data only. Submitted claims are also kept out of the
 evaluation metrics, which only use the labelled dev set.
+
+## M22 — Every picture goes to the local vision model by default
+
+What was built: the vision role is now on by default (team decision). Every picture, SVG
+drawings included, is sent to the local vision model (`qwen2.5vl:3b`) when a local server
+answers; SVGs are rendered to PNG by headless Chromium, loaded as an `<img>` data URI so an
+uploaded SVG cannot run script. The model's answer is accepted only inside the closed
+vocabulary (3 zones, none/moderate). If the model is switched off (`VERICLAIM_VISION=rules`),
+no server answers (2 s check, cached 30 s), the SVG cannot be rendered, or the answer is
+outside the vocabulary, SVGs are read by the existing rules and real photos are flagged
+`extraction_failed`; the reason is written to the step's trace either way (rule 3).
+
+Deterministic vs probabilistic: picture reading is now probabilistic when a model runs;
+everything after the EvidenceStore is unchanged. `make test` (conftest) and `make eval`
+(Makefile) pin vision to the rules, so tests and `results/metrics.json` stay identical on a
+machine with no model (rule 7). Measured here with the model on: the 4 required cases give
+exactly the required decision, route, amount and clauses; the model reads 2 of the 3 demo
+drawings correctly (rear view read as "pare-chocs avant", in-vocabulary so not rejected);
+the old benchmark rendering cropped the 1200 px drawing to 480 px, which explains its 1/3.
+Cost: about 23 s per picture on this CPU the first time, then the response cache.
+
+Jury question: "Your rules read the drawings perfectly; why let a model do it?" Answer:
+the rules only read our own synthetic drawings (keywords and one exact red), while a judge's
+own photo needs a model. Making the model the default exercises the path real claims would
+take, and the closed vocabulary, the fallback and the trace keep it honest. On the
+drawings it is less accurate than the rules (2/3 vs 3/3), which is stated in
+`docs/limits.md`, and the 4 required results do not change.

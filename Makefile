@@ -55,8 +55,10 @@ run:
 	python -m vericlaim.cli $(CLAIM)
 
 # eval/run_eval.py lands in M11 (mini eval bench).
+# Metrics are pinned to the rule-based picture reading so results/metrics.json is the same
+# on every machine, model or not. Measure the model path with: VERICLAIM_VISION=llm make eval
 eval:
-	python -m eval.run_eval
+	VERICLAIM_VISION=$(or $(VERICLAIM_VISION),rules) python -m eval.run_eval
 
 # eval/portal.py lands in M13 (static review portal + eval dashboard). Needs `make eval`
 # to have run at least once (reads results/metrics.json).

@@ -138,6 +138,15 @@ async def _run_specialists(
                 detail=f"{result.error.value}: {result.detail}",
             )
             agent_errors.append(result.error)
+        elif result is not None and getattr(result, "detail", None):
+            # A clean step can still have something worth seeing, e.g. the vision model's
+            # answer was rejected and the picture was read by the rules instead (rule 3).
+            step_trace = StepTrace(
+                name=step_trace.name,
+                status=step_trace.status,
+                latency_ms=step_trace.latency_ms,
+                detail=result.detail,
+            )
         traces.append(step_trace)
     return evidences, traces, agent_errors
 

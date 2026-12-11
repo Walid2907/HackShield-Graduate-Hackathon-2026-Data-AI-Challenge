@@ -10,12 +10,15 @@ Implementation de cette equipe : `backend/vericlaim/` (package Python), niveau *
 du brief. Deterministe par defaut -- `make install`/`make test`/`make eval`/`make run`
 n'exigent ni modele ni cle API. Une couche LLM optionnelle, **uniquement avec des modeles
 locaux** (Ollama sur cette machine, aucune API cloud, aucune cle), existe pour trois roles
-(arbitre/vision/lettre), activee role par role avec `VERICLAIM_<ROLE>=llm` -- voir
-`docs/decisions.md` (M17 et "Modeles locaux").
+(arbitre/vision/lettre). La vision est active par defaut : toute image, SVG compris, est
+d'abord lue par le modele de vision local s'il tourne (`make llm-serve`), sinon par les
+regles ; `VERICLAIM_VISION=rules` la coupe. Arbitre et lettre restent a activer avec
+`VERICLAIM_<ROLE>=llm`. `make test` et `make eval` lisent les images par les regles, pour
+des resultats identiques sur toute machine -- voir `docs/decisions.md` (M17, M19, M22).
 
 ```bash
 make install   # pip install -e .[dev] ; verifie que pydantic/jsonschema/pytest s'importent
-make test      # pytest -- 166 tests, 100% deterministes, jamais besoin de modele
+make test      # pytest -- 180 tests, 100% deterministes, jamais besoin de modele
 make lint      # ruff check backend eval
 make run CLAIM=CLM-SYN-001   # execute un dossier complet, affiche la Decision en JSON
 make eval      # ecrit results/metrics.json + results/report.md

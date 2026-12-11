@@ -134,3 +134,33 @@ def test_second_identical_call_is_served_from_the_cache(fake_server, monkeypatch
 
 def test_installed_models_lists_local_tags(fake_server):
     assert llm_client.installed_models() == ["gemma3:4b", "qwen2.5:3b"]
+
+
+
+def test_vision_is_on_by_default_and_other_roles_stay_opt_in(monkeypatch):
+    for role in ("ARBITER", "VISION", "LETTER"):
+        monkeypatch.delenv(f"VERICLAIM_{role}", raising=False)
+    assert llm_client.role_enabled("vision") is True
+    assert llm_client.role_enabled("arbiter") is False
+    assert llm_client.role_enabled("letter") is False
+
+
+@pytest.mark.parametrize("value", ["rules", "off", "0", "false", "RULES"])
+def test_vision_can_be_switched_off(monkeypatch, value):
+    monkeypatch.setenv("VERICLAIM_VISION", value)
+    assert llm_client.role_enabled("vision") is False
+
+
+def test_server_reachable_is_false_fast_when_nothing_listens(monkeypatch):
+    import time
+
+    monkeypatch.setenv("VERICLAIM_OLLAMA_URL", "http://127.0.0.1:9")
+    llm_client._reachable.clear()
+    start = time.monotonic()
+    assert llm_client.server_reachable() is False
+    assert time.monotonic() - start < 3
+
+
+def test_server_reachable_refuses_non_loopback_urls(monkeypatch):
+    monkeypatch.setenv("VERICLAIM_OLLAMA_URL", "http://example.com:11434")
+    assert llm_client.server_reachable() is False

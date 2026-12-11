@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 
@@ -154,10 +155,10 @@ def test_image_agent_handles_unknown_zone(tmp_path):
     assert result.error == ErrorState.EXTRACTION_FAILED
 
 
-def test_image_agent_raster_without_opt_in_still_falls_back(tmp_path, monkeypatch):
-    """CLAUDE.md rule 7: no VERICLAIM_VISION=llm opt-in -> the optional local VLM path must
-    be a no-op, not an error or a hang."""
-    monkeypatch.delenv("VERICLAIM_VISION", raising=False)
+def test_image_agent_raster_with_vision_switched_off_falls_back(tmp_path, monkeypatch):
+    """CLAUDE.md rule 7: VERICLAIM_VISION=rules -> the local model path must be a no-op,
+    not an error or a hang."""
+    monkeypatch.setenv("VERICLAIM_VISION", "rules")
     path = tmp_path / "damage.jpg"
     path.write_bytes(b"\xff\xd8\xff\xe0fake jpeg bytes")
     result = image.run(path)
@@ -171,6 +172,7 @@ def test_image_agent_raster_falls_back_when_the_llm_call_fails(tmp_path, monkeyp
     import vericlaim.llm_client as llm_client_module
 
     monkeypatch.setenv("VERICLAIM_VISION", "llm")
+    monkeypatch.setattr(llm_client_module, "server_reachable", lambda: True)
 
     def exploding_complete(role, messages, **kwargs):
         raise llm_client_module.LLMUnavailable("simulated failure for this test")
@@ -189,6 +191,7 @@ def test_image_agent_raster_rejects_a_zone_outside_the_closed_vocabulary(tmp_pat
     import vericlaim.llm_client as llm_client_module
 
     monkeypatch.setenv("VERICLAIM_VISION", "llm")
+    monkeypatch.setattr(llm_client_module, "server_reachable", lambda: True)
     bad_zone_response = '{"zone": "somewhere not in our list", "severity": "moderate"}'
     monkeypatch.setattr(
         llm_client_module, "complete", lambda role, messages, **kwargs: bad_zone_response
@@ -209,21 +212,115 @@ def test_image_agent_raster_uses_the_real_vlm_when_configured(tmp_path, monkeypa
     (data/sample-claim/expected-evidence-store.json)."""
     monkeypatch.setenv("VERICLAIM_VISION", "llm")
     pytest.importorskip("playwright.sync_api")
-    from playwright.sync_api import sync_playwright
 
     from vericlaim.ingest import DATA_ROOT
 
     svg_path = DATA_ROOT / "sample-claim" / "damage-left-side.svg"
     png_path = tmp_path / "damage-left-side.png"
-    with sync_playwright() as p:
-        browser = p.chromium.launch()
-        page = browser.new_page(viewport={"width": 480, "height": 360})
-        page.goto(svg_path.resolve().as_uri())
-        page.screenshot(path=str(png_path))
-        browser.close()
+    png_path.write_bytes(image.render_svg_png(svg_path))
 
     result = image.run(png_path)
     assert result.error is None, result.detail
     evidence = result.evidences[0]
     assert evidence.attributes["zone"] == "portiere avant gauche"
     assert evidence.attributes["severity"] == "moderate"
+
+
+# --- M22: every picture, SVG included, goes to the local vision model first ------------
+
+_SAMPLE_DIR = Path(__file__).resolve().parents[2] / "data" / "sample-claim"
+_LEFT_SIDE_SVG = _SAMPLE_DIR / "damage-left-side.svg"
+
+
+def _model_on(monkeypatch, answer):
+    import vericlaim.llm_client as llm_client_module
+
+    monkeypatch.delenv("VERICLAIM_VISION", raising=False)  # the default: model on
+    monkeypatch.setattr(llm_client_module, "server_reachable", lambda: True)
+    monkeypatch.setattr(image, "render_svg_png", lambda path: b"\x89PNG fake")
+    calls = []
+
+    def fake_complete(role, messages, **kwargs):
+        calls.append(role)
+        return answer
+
+    monkeypatch.setattr(llm_client_module, "complete", fake_complete)
+    return calls
+
+
+def test_svg_goes_to_the_vision_model_by_default(monkeypatch):
+    calls = _model_on(monkeypatch, '{"zone": "portiere avant gauche", "severity": "moderate"}')
+    result = image.run(_LEFT_SIDE_SVG)
+
+    assert calls == ["vision"]
+    assert result.error is None
+    evidence = result.evidences[0]
+    assert evidence.evidence_id == "ev-image-left-side-damage"
+    assert evidence.attributes["reader"] == "vision-model"
+    assert evidence.confidence == 0.7
+    assert "modele de vision local" in evidence.claim
+
+
+def test_svg_falls_back_to_the_rules_when_the_model_answer_is_rejected(monkeypatch):
+    _model_on(monkeypatch, '{"zone": "pierre avant gauche", "severity": "moderate"}')
+    result = image.run(_LEFT_SIDE_SVG)
+
+    assert result.error is None
+    evidence = result.evidences[0]
+    assert evidence.attributes == {"zone": "portiere avant gauche", "severity": "moderate"}
+    assert "read by rules" in result.detail
+    assert "pierre avant gauche" in result.detail
+
+
+def test_svg_is_read_by_rules_when_no_model_server_answers(monkeypatch):
+    import vericlaim.llm_client as llm_client_module
+
+    monkeypatch.delenv("VERICLAIM_VISION", raising=False)
+    monkeypatch.setattr(llm_client_module, "server_reachable", lambda: False)
+
+    def must_not_render(path):
+        raise AssertionError("no rendering without a server")
+
+    monkeypatch.setattr(image, "render_svg_png", must_not_render)
+    result = image.run(_LEFT_SIDE_SVG)
+    assert result.error is None
+    assert result.evidences[0].attributes["zone"] == "portiere avant gauche"
+    assert "no local model server" in result.detail
+
+
+def test_raster_photo_goes_to_the_vision_model_by_default(tmp_path, monkeypatch):
+    _model_on(monkeypatch, '{"zone": "pare-chocs avant", "severity": "none"}')
+    path = tmp_path / "damage-front-bumper.jpg"
+    path.write_bytes(b"\xff\xd8\xff\xe0fake jpeg bytes")
+    result = image.run(path)
+    assert result.error is None
+    assert result.evidences[0].evidence_id == "ev-image-front-bumper-clear"
+
+
+def test_svg_renders_to_png_without_running_its_scripts(tmp_path):
+    pytest.importorskip("playwright.sync_api")
+    path = tmp_path / "scripted.svg"
+    path.write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100">'
+        '<script>document.title = "ran"</script>'
+        '<rect width="200" height="100" fill="#dc4b4b"/></svg>',
+        encoding="utf-8",
+    )
+    png = image.render_svg_png(path)
+    if png is None:
+        pytest.skip("Chromium not available for Playwright")
+    assert png.startswith(b"\x89PNG")
+
+
+def test_pipeline_trace_records_why_a_picture_was_read_by_rules(monkeypatch):
+    import vericlaim.llm_client as llm_client_module
+    from vericlaim.orchestrator import run_claim
+
+    monkeypatch.delenv("VERICLAIM_VISION", raising=False)
+    monkeypatch.setattr(llm_client_module, "server_reachable", lambda: False)
+    outcome = run_claim("CLM-SYN-001")
+
+    step = next(t for t in outcome.trace if t.name.startswith("image:"))
+    assert step.status == "ok"
+    assert "no local model server" in step.detail
+    assert outcome.decision.decision == "covered"
