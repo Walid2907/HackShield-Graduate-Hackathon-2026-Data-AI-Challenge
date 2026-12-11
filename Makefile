@@ -1,4 +1,4 @@
-.PHONY: install test run eval lint api web
+.PHONY: install test run eval portal lint api web
 
 # The leading "-" ignores this environment's pyenv-pip-rehash post-install hook, which
 # exits 1 ("cannot rehash: /opt/pyenv/shims isn't writable") after a successful install.
@@ -17,6 +17,11 @@ run:
 # eval/run_eval.py lands in M11 (mini eval bench).
 eval:
 	python -m eval.run_eval
+
+# eval/portal.py lands in M13 (static review portal + eval dashboard). Needs `make eval`
+# to have run at least once (reads results/metrics.json).
+portal:
+	python -m eval.portal
 
 lint:
 	ruff check backend eval

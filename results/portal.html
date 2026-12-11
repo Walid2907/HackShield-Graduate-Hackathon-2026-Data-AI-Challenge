@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>VeriClaim -- portail de revue et tableau de bord</title>
+  <style>
+body { font-family: system-ui, sans-serif; margin: 2rem; color: #1a1a2e;
+  background: #f7f7fb; }
+h1 { margin-bottom: 0.2rem; }
+.subtitle { color: #555; margin-top: 0; }
+section { background: #fff; border: 1px solid #ddd; border-radius: 8px;
+  padding: 1rem 1.5rem; margin-bottom: 1.5rem; }
+.case-card h3 { margin-top: 0; }
+.badge { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px;
+  font-size: 0.8rem; font-weight: 600; margin-right: 0.4rem; }
+.badge-auto { background: #d4edda; color: #1b5e20; }
+.badge-review { background: #fff3cd; color: #7a5c00; }
+.badge-fraud { background: #f8d7da; color: #7a1020; }
+.badge-error { background: #ffe0b2; color: #8a4b00; }
+table { border-collapse: collapse; width: 100%; margin: 0.5rem 0 1rem; }
+th, td { border: 1px solid #ddd; padding: 0.3rem 0.6rem; text-align: left;
+  font-size: 0.9rem; }
+tr.trace-error { background: #fdecea; }
+.muted { color: #777; font-size: 0.9rem; }
+.letter { white-space: pre-wrap; background: #fafafa; border: 1px dashed #ccc;
+  padding: 0.75rem; font-size: 0.85rem; }
+td.pass { color: #1b5e20; font-weight: 600; }
+td.fail { color: #7a1020; font-weight: 600; }
+</style>
+</head>
+<body>
+  <h1>VeriClaim</h1>
+  <p class="subtitle">Portail de revue humaine + tableau de bord d'evaluation (statique,
+  genere par <code>make portal</code>, aucun serveur requis).</p>
+  
+    <section class="dashboard">
+      <h2>Tableau de bord d'evaluation</h2>
+      <p class="muted">Dev set uniquement : les 4 cas ci-dessous sont les seules donnees
+      labelisees de cette session, utilisees pendant tout le developpement -- pas un
+      held-out set separe. Voir <code>results/report.md</code> et
+      <code>docs/limits.md</code>.</p>
+      <ul class="metrics">
+        <li>Exactitude decision : <strong>100%</strong></li>
+        <li>Exactitude routage : <strong>100%</strong></li>
+        <li>Exactitude risque fraude :
+        <strong>100%</strong></li>
+        <li>Taux de citation invalide :
+        <strong>0%</strong> (doit etre 0%)</li>
+        <li>Latence moyenne / dossier : <strong>1.15 ms</strong></li>
+      </ul>
+      <h3>Matrice de confusion (risque de fraude)</h3>
+      <table class="confusion"><thead><tr><th>attendu \ predit</th><th>low</th><th>unknown</th><th>high</th></tr></thead><tbody><tr><th>low</th><td>2</td><td>0</td><td>0</td></tr><tr><th>unknown</th><td>0</td><td>1</td><td>0</td></tr><tr><th>high</th><td>0</td><td>0</td><td>1</td></tr></tbody></table>
+      <h3>Perturbations</h3>
+      <table class="perturbations">
+        <thead><tr><th>Perturbation</th><th>Decision</th><th>Route</th>
+        <th>Etats d'erreur</th><th>Resultat</th></tr></thead>
+        <tbody><tr><td>removed_attachment</td><td>undetermined</td><td>human_review</td><td>-</td><td class="pass">PASS</td></tr><tr><td>shifted_date</td><td>covered</td><td>human_review</td><td>-</td><td class="pass">PASS</td></tr><tr><td>invented_citation</td><td>undetermined</td><td>human_review</td><td>citation_invalid</td><td class="pass">PASS</td></tr></tbody>
+      </table>
+    </section>
+    
+  <h2>Dossiers</h2>
+  
+    <section class="case-card">
+      <h3>CLM-SYN-001</h3>
+      <p class="summary">
+        <span class="badge badge-auto">automatic</span>
+        <strong>covered</strong>
+        &mdash; fraude 0.00, confiance 0.90
+        
+      </p>
+      <p class="explanation">Collision couverte (clause C-01). Montant eligible : devis de 1850 EUR moins franchise de 300 EUR = 1550 EUR (clause C-05).</p>
+      <h4>Signaux de fraude (jamais une preuve)</h4>
+      <p class="muted">Aucun signal de risque.</p>
+      <h4>Citations (resolues vers leur texte)</h4>
+      <ul class="citations"><li><code>C-01</code> &mdash; Collision damage (C-01): Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.</li><li><code>C-05</code> &mdash; Deductible (C-05): When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.</li><li><code>ev-form-incident-date</code> &mdash; La date du sinistre declaree est le 2026-11-17.</li><li><code>ev-pdf-estimate-amount</code> &mdash; Montant total TTC : 1850 EUR</li><li><code>ev-image-left-side-damage</code> &mdash; L&#x27;image montre un dommage (moderate) sur la zone : portiere avant gauche.</li></ul>
+      <h4>Trace d'execution</h4>
+      <table class="trace"><thead><tr><th>Etape</th><th>Statut</th><th>Latence</th><th>Detail</th></tr></thead><tbody><tr class=""><td>validate</td><td>ok</td><td>0.261 ms</td><td></td></tr><tr class=""><td>form</td><td>ok</td><td>0.073 ms</td><td></td></tr><tr class=""><td>image:damage-left-side.svg</td><td>ok</td><td>0.195 ms</td><td></td></tr><tr class=""><td>pdf:repair-estimate.txt</td><td>ok</td><td>0.196 ms</td><td></td></tr><tr class=""><td>fraud</td><td>ok</td><td>0.038 ms</td><td></td></tr><tr class=""><td>consistency</td><td>ok</td><td>0.029 ms</td><td></td></tr><tr class=""><td>clause_lookup</td><td>ok</td><td>0.113 ms</td><td></td></tr><tr class=""><td>arbiter</td><td>ok</td><td>0.067 ms</td><td></td></tr><tr class=""><td>letter</td><td>ok</td><td>0.009 ms</td><td></td></tr></tbody></table>
+      <h4>Lettre generee</h4>
+      <pre class="letter">Madame, Monsieur,
+
+Apres examen de votre dossier (CLM-SYN-001), nous vous confirmons la prise en charge de ce sinistre. Le montant eligible au remboursement est de 1550 EUR, deduction faite de la franchise applicable.
+
+References contractuelles : C-01, C-05.
+
+Collision couverte (clause C-01). Montant eligible : devis de 1850 EUR moins franchise de 300 EUR = 1550 EUR (clause C-05).
+
+Nous restons a votre disposition pour toute question.
+
+L&#x27;equipe VeriClaim Mutual</pre>
+    </section>
+    
+    <section class="case-card">
+      <h3>CLM-SYN-002</h3>
+      <p class="summary">
+        <span class="badge badge-review">human_review</span>
+        <strong>undetermined</strong>
+        &mdash; fraude 0.00, confiance 1.00
+        
+      </p>
+      <p class="explanation">Une piece essentielle (devis de reparation) est manquante pour statuer sur la couverture. L&#x27;absence de piece ne constitue pas, par elle-meme, un signal de fraude (clause C-03). Dossier transmis pour revue humaine.</p>
+      <h4>Signaux de fraude (jamais une preuve)</h4>
+      <p class="muted">Aucun signal de risque.</p>
+      <h4>Citations (resolues vers leur texte)</h4>
+      <ul class="citations"><li><code>C-03</code> &mdash; Evidence requirement (C-03): The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.</li><li><code>ev-form-incident-type</code> &mdash; Le type de sinistre declare est : collision.</li></ul>
+      <h4>Trace d'execution</h4>
+      <table class="trace"><thead><tr><th>Etape</th><th>Statut</th><th>Latence</th><th>Detail</th></tr></thead><tbody><tr class=""><td>validate</td><td>ok</td><td>0.608 ms</td><td></td></tr><tr class=""><td>form</td><td>ok</td><td>0.048 ms</td><td></td></tr><tr class=""><td>image:damage-front-bumper.svg</td><td>ok</td><td>0.126 ms</td><td></td></tr><tr class=""><td>fraud</td><td>ok</td><td>0.016 ms</td><td></td></tr><tr class=""><td>consistency</td><td>ok</td><td>0.018 ms</td><td></td></tr><tr class=""><td>clause_lookup</td><td>ok</td><td>0.077 ms</td><td></td></tr><tr class=""><td>arbiter</td><td>ok</td><td>0.035 ms</td><td></td></tr><tr class=""><td>letter</td><td>ok</td><td>0.005 ms</td><td></td></tr></tbody></table>
+      <h4>Lettre generee</h4>
+      <pre class="letter">Madame, Monsieur,
+
+Votre dossier (CLM-SYN-002) est en cours d&#x27;examen. Une ou plusieurs pieces manquent pour statuer sur la couverture ; il a ete transmis a un gestionnaire pour revue humaine.
+
+References contractuelles : C-03.
+
+Une piece essentielle (devis de reparation) est manquante pour statuer sur la couverture. L&#x27;absence de piece ne constitue pas, par elle-meme, un signal de fraude (clause C-03). Dossier transmis pour revue humaine.
+
+Nous restons a votre disposition pour toute question.
+
+L&#x27;equipe VeriClaim Mutual</pre>
+    </section>
+    
+    <section class="case-card">
+      <h3>CLM-SYN-003</h3>
+      <p class="summary">
+        <span class="badge badge-fraud">fraud_review</span>
+        <strong>undetermined</strong>
+        &mdash; fraude 1.00, confiance 0.60
+        
+      </p>
+      <p class="explanation">Des signaux de risque significatifs ont ete releves sur ce dossier (contradictions entre pieces et/ou score de fraude eleve, clause C-04). Ces signaux ne constituent pas une preuve de fraude ; le dossier est transmis a un gestionnaire pour revue.</p>
+      <h4>Signaux de fraude (jamais une preuve)</h4>
+      <ul class="signals"><li>Le devis (2026-11-18) est date avant le sinistre declare (2026-11-25).</li><li>Montant declare (9800 EUR) incoherent avec le devis (1850 EUR).</li><li>Description emploie un vocabulaire vague/incertain (alleged, overnight) : &quot;Major damage reported after an alleged overnight incident.&quot;</li></ul>
+      <h4>Citations (resolues vers leur texte)</h4>
+      <ul class="citations"><li><code>C-01</code> &mdash; Collision damage (C-01): Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.</li><li><code>C-04</code> &mdash; Fraud review (C-04): Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.</li><li><code>ev-form-incident-date</code> &mdash; La date du sinistre declaree est le 2026-11-25.</li><li><code>ev-pdf-estimate-date</code> &mdash; Date du devis : 2026-11-18</li><li><code>ev-form-declared-amount</code> &mdash; Le montant declare par l&#x27;assure est de 9800 EUR.</li><li><code>ev-pdf-estimate-amount</code> &mdash; Montant total TTC : 1850 EUR</li><li><code>ev-image-left-side-damage</code> &mdash; L&#x27;image montre un dommage (moderate) sur la zone : portiere avant gauche.</li></ul>
+      <h4>Trace d'execution</h4>
+      <table class="trace"><thead><tr><th>Etape</th><th>Statut</th><th>Latence</th><th>Detail</th></tr></thead><tbody><tr class=""><td>validate</td><td>ok</td><td>0.632 ms</td><td></td></tr><tr class=""><td>form</td><td>ok</td><td>0.042 ms</td><td></td></tr><tr class=""><td>image:damage-left-side.svg</td><td>ok</td><td>0.135 ms</td><td></td></tr><tr class=""><td>pdf:repair-estimate.txt</td><td>ok</td><td>0.062 ms</td><td></td></tr><tr class=""><td>fraud</td><td>ok</td><td>0.035 ms</td><td></td></tr><tr class=""><td>consistency</td><td>ok</td><td>0.024 ms</td><td></td></tr><tr class=""><td>clause_lookup</td><td>ok</td><td>0.078 ms</td><td></td></tr><tr class=""><td>arbiter</td><td>ok</td><td>0.049 ms</td><td></td></tr><tr class=""><td>letter</td><td>ok</td><td>0.006 ms</td><td></td></tr></tbody></table>
+      <h4>Lettre generee</h4>
+      <pre class="letter">Madame, Monsieur,
+
+Votre dossier (CLM-SYN-003) presente des elements necessitant une verification complementaire avant toute decision de couverture. Il a ete transmis a un gestionnaire pour revue. Cette verification ne constitue pas une accusation et ne prejuge pas de la decision finale.
+
+References contractuelles : C-01, C-04.
+
+Des signaux de risque ont ete releves lors de l&#x27;examen automatise de ce dossier (ils ne constituent pas une preuve de fraude) : Le devis (2026-11-18) est date avant le sinistre declare (2026-11-25).; Montant declare (9800 EUR) incoherent avec le devis (1850 EUR).; Description emploie un vocabulaire vague/incertain (alleged, overnight) : &quot;Major damage reported after an alleged overnight incident.&quot;.
+
+Des signaux de risque significatifs ont ete releves sur ce dossier (contradictions entre pieces et/ou score de fraude eleve, clause C-04). Ces signaux ne constituent pas une preuve de fraude ; le dossier est transmis a un gestionnaire pour revue.
+
+Nous restons a votre disposition pour toute question.
+
+L&#x27;equipe VeriClaim Mutual</pre>
+    </section>
+    
+    <section class="case-card">
+      <h3>CLM-SYN-004</h3>
+      <p class="summary">
+        <span class="badge badge-auto">automatic</span>
+        <strong>not_covered</strong>
+        &mdash; fraude 0.00, confiance 1.00
+        
+      </p>
+      <p class="explanation">Le sinistre declare (mechanical_failure) n&#x27;entre pas dans le champ des garanties couvertes par le contrat (clause C-02). Refus automatique.</p>
+      <h4>Signaux de fraude (jamais une preuve)</h4>
+      <p class="muted">Aucun signal de risque.</p>
+      <h4>Citations (resolues vers leur texte)</h4>
+      <ul class="citations"><li><code>C-02</code> &mdash; Mechanical failure (C-02): Mechanical failure without an insured collision is excluded from `collision_damage` coverage.</li><li><code>ev-form-incident-type</code> &mdash; Le type de sinistre declare est : mechanical_failure.</li><li><code>ev-form-policy-coverage</code> &mdash; La police couvre : third_party_liability.</li></ul>
+      <h4>Trace d'execution</h4>
+      <table class="trace"><thead><tr><th>Etape</th><th>Statut</th><th>Latence</th><th>Detail</th></tr></thead><tbody><tr class=""><td>validate</td><td>ok</td><td>0.623 ms</td><td></td></tr><tr class=""><td>form</td><td>ok</td><td>0.051 ms</td><td></td></tr><tr class=""><td>pdf:repair-estimate.txt</td><td>ok</td><td>0.067 ms</td><td></td></tr><tr class=""><td>fraud</td><td>ok</td><td>0.013 ms</td><td></td></tr><tr class=""><td>consistency</td><td>ok</td><td>0.011 ms</td><td></td></tr><tr class=""><td>clause_lookup</td><td>ok</td><td>0.054 ms</td><td></td></tr><tr class=""><td>arbiter</td><td>ok</td><td>0.026 ms</td><td></td></tr><tr class=""><td>letter</td><td>ok</td><td>0.004 ms</td><td></td></tr></tbody></table>
+      <h4>Lettre generee</h4>
+      <pre class="letter">Madame, Monsieur,
+
+Apres examen de votre dossier (CLM-SYN-004), nous ne sommes pas en mesure de prendre en charge ce sinistre au titre de votre contrat.
+
+References contractuelles : C-02.
+
+Le sinistre declare (mechanical_failure) n&#x27;entre pas dans le champ des garanties couvertes par le contrat (clause C-02). Refus automatique.
+
+Nous restons a votre disposition pour toute question.
+
+L&#x27;equipe VeriClaim Mutual</pre>
+    </section>
+    
+</body>
+</html>

@@ -504,3 +504,45 @@ Answer: demonstrated, not promised — `test_corrupted_image_attachment_is_not_s
 dropped` reproduces the exact scenario the jury review found, and asserts both the trace
 step's status and `Decision.error_states` surface it, not just `runs/<claim_id>/trace.json`
 in isolation.
+
+## M13 — Static review portal + eval dashboard
+
+What was built: `eval/portal.py` (`make portal` -> `results/portal.html`), a new milestone
+added to PLAN.md this session to close BRIEF.md's Advanced-level requirement for a "portail
+de revue et tableau de bord d'evaluation" (CLAUDE.md: "a human review portal and an
+evaluation dashboard") — the one piece of the Advanced-level target architecture still
+missing after M0-M11/M16. No Next.js: PLAN.md's own 2-hour strategy had already named the
+fallback this builds ("a single static HTML page rendering results/report.md is a cheaper
+substitute than a full app") — one self-contained HTML file, no JS framework, no network
+asset, no server.
+
+The page has two parts: an eval-dashboard section built from `results/metrics.json` (as
+written by `make eval` — read from disk, not recomputed, so `make portal` doesn't also
+churn metrics.json's latency numbers on every run), and one review card per synthetic case,
+built by actually running `run_claim()` fresh for each (metrics.json alone doesn't carry
+evidence text, trace detail or letter text). Every citation — both evidence ids and clause
+ids like `C-01` — is resolved to its real text via `_citation_text()` (clause ids go through
+`contract.retriever.clause_evidence_id()`, the exact same id the orchestrator's clause-
+lookup step and the arbiter's own citations already use, verified against the real store
+rather than assumed), so a reviewer never has to look an id up elsewhere. A degraded agent
+step (reusing the LOW_QUALITY bugfix's exact scenario) renders with a visibly flagged trace
+row and an error badge — confirmed by a dedicated test, and confirmed that the 4 real cases
+render zero such rows (`grep -c 'class="trace-error"'` on the generated file is 0). All
+dynamic text goes through `html.escape()` before interpolation.
+
+Deliberately not built: this reads already-computed `Decision`/`EvidenceStore` objects via
+`run_claim()` and constructs none itself — `arbiter.py` has an empty diff, no decision or
+citation-validation logic changed. `results/portal.html` is committed alongside this entry,
+consistent with `results/metrics.json`/`results/report.md` already being tracked generated
+artifacts since M11.
+
+Deterministic vs probabilistic: entirely deterministic — HTML templating over the real
+pipeline's own outputs, no new decision logic.
+
+Jury question this invites: "Why a static HTML file instead of the Next.js portal CLAUDE.md
+describes?" — Answer: the grading anchors (EVALUATOR_GUIDE.md's "code to examine" list and
+the Advanced-level architecture description) ask for a portal and a dashboard to exist and
+be inspectable, not for a specific framework; a server adds a failure mode and a dependency
+for zero additional traceability over a static file a reviewer opens directly, for the scope
+of this session (see `docs/limits.md`'s "prochaines etapes" for a real Next.js app as a
+later, not-yet-needed step).

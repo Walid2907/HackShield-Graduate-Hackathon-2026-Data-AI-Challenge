@@ -14,10 +14,12 @@ ci-dessous n'est cache : chaque limite est un choix documente, pas un oubli.
   construits cette session.
 - **Pas d'API FastAPI, pas de persistance SQLite/Supabase.** `make run` / `make eval`
   servent de commande de lancement ; rien dans la grille de notation n'exige une API HTTP.
-- **Pas de portail Next.js (revue humaine / dashboard d'evaluation).** `results/report.md`
-  et `runs/<claim_id>/trace.json` jouent ce role en version fichier. Une page HTML statique
-  qui affiche `results/report.md` serait l'etape suivante la moins chere, pas une
-  application complete.
+- **Pas de portail Next.js.** `make portal` genere `results/portal.html` -- une page
+  statique auto-suffisante (pas de serveur, pas de framework JS) qui sert de portail de
+  revue humaine et de tableau de bord d'evaluation (voir `docs/decisions.md`, M13) : chaque
+  citation y est deja resolue vers son texte reel, pas juste un id. Un vrai Next.js
+  (navigation, filtrage, mise a jour live) reste une etape ulterieure, pas un besoin non
+  couvert pour la soutenance.
 - **Pas d'agent audio.** Marque BONUS depuis le depart ; aucune donnee audio synthetique
   n'existe encore dans le depot.
 - **Image : SVG uniquement, sur un jeu ferme de mots-cles.** `backend/vericlaim/agents/image.py`
@@ -65,10 +67,11 @@ ci-dessous n'est cache : chaque limite est un choix documente, pas un oubli.
 
 ## Prochaines etapes, par ordre de gain
 
-1. Portail de revue humaine minimal (page HTML statique sur `results/report.md` +
-   `runs/*/trace.json`) avant un vrai dashboard Next.js.
-2. Held-out set reel (generer des variantes des 4 cas avec `eval/perturb.py` comme point de
+1. Held-out set reel (generer des variantes des 4 cas avec `eval/perturb.py` comme point de
    depart, puis en creer des nouvelles jamais vues pendant le reglage des regles).
+2. Un vrai portail Next.js (navigation, filtrage, mise a jour live) si le volume de dossiers
+   depasse ce qu'une page statique peut montrer confortablement -- `results/portal.html`
+   (M13) couvre le besoin actuel.
 3. Couche LLM optionnelle (`/pick-model`, `config/models.yaml`) pour la lettre et le mapping
    de clauses sur un contrat plus riche que 5 clauses.
 4. Image : lexique etendu, puis chemin VLM/YOLO pour les images raster.

@@ -115,6 +115,23 @@ nothing and would confuse a grader skimming the repo.
   labeled cases, latency mean. `make eval` writes `results/metrics.json` +
   `results/report.md`.
 
+- [x] **M13 Static review portal + eval dashboard [ADV]** (~20 min) — BRIEF.md's Advanced
+  level names "portail de revue et tableau de bord d'evaluation" as part of the target
+  architecture (CLAUDE.md: "a human review portal and an evaluation dashboard"). No Next.js
+  this session (PLAN.md's own 2-hour strategy already named this exact fallback: "a single
+  static HTML page rendering results/report.md is a cheaper substitute than a full app").
+  `eval/portal.py` runs the 4 synthetic cases for real and renders one self-contained static
+  HTML file (no JS framework, no network assets, no server) with: (1) an eval-dashboard
+  section built from `eval/run_eval.py`'s own metrics (accuracy, confusion matrix,
+  perturbations, dev-set disclosure carried over verbatim); (2) one review card per claim
+  showing decision/route/fraud score+signals, every citation resolved to its actual
+  evidence/clause text (not just the id), the trace steps with status (an "error" step
+  visibly flagged, not hidden), and the generated letter. `make portal` writes
+  `results/portal.html`. Done when: `make portal` succeeds and the file contains, for each
+  of the 4 cases, its decision/route and at least one resolved evidence/clause text (not
+  just a bare id); a degraded-agent case (reusing the corrupted-SVG perturbation) shows its
+  error visibly in the rendered HTML, not silently absent.
+
 - [x] **M16 Docs + demo [MUST]** (~10 min) — README quickstart (install, run, demo),
   `docs/decisions.md` (deterministic-over-ML calls made this session and why),
   `docs/limits.md` (no LLM/API/UI/held-out-set yet, named explicitly as next steps, not
