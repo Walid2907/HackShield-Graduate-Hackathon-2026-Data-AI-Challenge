@@ -108,7 +108,7 @@ nothing and would confuse a grader skimming the repo.
   shifted date, invented citation). Done when: `make test` green, `make run CLAIM=...` prints
   the right decision for each of the 4.
 
-- [ ] **M11 Mini eval bench [MUST]** (~10 min) — `eval/perturb.py` generates the 3
+- [x] **M11 Mini eval bench [MUST]** (~10 min) — `eval/perturb.py` generates the 3
   perturbations above with expected labels (dev set only — **no separate 200-case held-out
   set this session**; say so plainly in `results/report.md` rather than faking rigor).
   Metrics: decision accuracy, invalid-citation rate (must be 0), fraud confusion on the 4

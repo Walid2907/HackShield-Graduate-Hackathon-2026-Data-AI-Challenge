@@ -401,3 +401,39 @@ weighting." The shifted-date perturbation test is the proof that they're wired s
 yet reach a coherent outcome together: a single date shift produces one fraud signal *and*
 one consistency issue, and it's the consistency side — not the fraud score — that ends up
 flipping the route here, which is itself worth being able to show.
+
+## M11 — Mini eval bench
+
+What was built: `eval/perturb.py` (the 3 PLAN.md perturbations — removed attachment,
+shifted date, invented citation — as a reusable `Perturbation` list, each running
+`CLM-SYN-001` through the real `run_claim` graph with one module-level function swapped and
+restored in `finally`, no pytest fixture available outside tests) and `eval/run_eval.py`
+(`make eval` -> `python -m eval.run_eval`): runs the 4 synthetic cases + the 3 perturbations,
+writes `results/metrics.json` and `results/report.md`. `backend/tests/conftest.py` adds the
+repo root to `sys.path` so `backend/tests/test_eval.py` can import the `eval` package, which
+lives outside `backend/` (the only directory `pyproject.toml` installs).
+
+Metrics reported: decision accuracy, route accuracy, a fraud-risk bucket (low/unknown/high,
+derived from `Decision.fraud_score` vs `REVIEW_THRESHOLD` and whether `C-03` was cited — a
+reporting-only label, not a new schema field) checked against `expected-results.json`'s own
+`fraud_risk` column, a full confusion matrix for that bucket (currently a perfect diagonal),
+invalid-citation rate (0%), and mean per-claim latency. Precision/recall/F1 for fraud are
+deliberately *not* computed: at 4 labeled cases and 3 buckets, a per-class ratio of tiny
+integers would look more rigorous than it is — the confusion matrix is the honest version of
+the same information at this sample size, and `results/report.md` says so explicitly rather
+than implying a metric that wasn't actually measured.
+
+**Dev set only**, stated as the first line of `results/report.md`, not just in `PLAN.md`:
+`data/synthetic-dataset`'s 4 cases are both the demo data and the only test data this
+session. No rule, threshold or weight anywhere in this codebase was tuned against a
+different, unseen set. A separate held-out split was never attempted this session — named
+explicitly as a known limit in the report rather than silently absent.
+
+Deterministic vs probabilistic: entirely deterministic — the eval bench adds no runtime
+decision logic, only aggregation and reporting over the real pipeline's own outputs.
+
+Jury question this invites: "Why trust a 100% accuracy number from only 4 cases?" — Answer:
+we don't present it as generalization — `results/report.md`'s first paragraph says these are
+the only labeled cases this session has, used throughout development, not a held-out set;
+the number means "the rules we wrote reproduce the table we wrote them against," which is a
+much weaker (and honestly stated) claim than "this generalizes."
