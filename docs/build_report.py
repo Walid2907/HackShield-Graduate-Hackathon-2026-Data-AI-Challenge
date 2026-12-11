@@ -1,6 +1,6 @@
-"""Generates docs/VeriClaim_Rapport.pdf -- the short presentation BRIEF.md's "Livrables
-attendus" asks for (approche, architecture, résultats). French text with accents
-(Helvetica's WinAnsi encoding covers them). Not part of the graded pipeline:
+"""Generates docs/VeriClaim_Report.pdf -- the short presentation BRIEF.md's "Livrables
+attendus" asks for (approach, architecture, results), in English. Not part of the graded
+pipeline:
 needs `pip install reportlab` separately (not a `vericlaim` runtime dependency), and is not
 covered by `make lint`/`make test`. Pulls real numbers from results/metrics.json rather
 than hardcoding them, so the report can't silently drift from the actual pipeline output.
@@ -31,7 +31,7 @@ from reportlab.platypus import (
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 METRICS_PATH = REPO_ROOT / "results" / "metrics.json"
-OUTPUT_PATH = REPO_ROOT / "docs" / "VeriClaim_Rapport.pdf"
+OUTPUT_PATH = REPO_ROOT / "docs" / "VeriClaim_Report.pdf"
 
 _GREEN = colors.HexColor("#1b5e20")
 _AMBER = colors.HexColor("#7a5c00")
@@ -114,7 +114,7 @@ def _bullets(items: list[str], styles) -> ListFlowable:
 
 
 def _case_table(metrics: dict, styles) -> Table:
-    header = ["Dossier", "Décision", "Orientation", "Risque", "Références"]
+    header = ["Claim", "Decision", "Route", "Risk", "References"]
     rows = [header]
     for case in metrics["cases"]:
         rows.append(
@@ -123,7 +123,7 @@ def _case_table(metrics: dict, styles) -> Table:
                 case["decision"],
                 case["route"],
                 case["fraud_risk"],
-                "valides" if case["citations_ok"] else "manquantes",
+                "valid" if case["citations_ok"] else "missing",
             ]
         )
     table = Table(rows, colWidths=[3.1 * cm, 3.0 * cm, 3.2 * cm, 3.0 * cm, 2.5 * cm])
@@ -144,7 +144,7 @@ def _case_table(metrics: dict, styles) -> Table:
 
 def _confusion_table(matrix: dict) -> Table:
     buckets = ("low", "unknown", "high")
-    rows = [["attendu \\ prédit", *buckets]]
+    rows = [["expected \\ predicted", *buckets]]
     for expected in buckets:
         row = matrix.get(expected, {})
         rows.append([expected, *(str(row.get(b, 0)) for b in buckets)])
@@ -164,9 +164,9 @@ def _confusion_table(matrix: dict) -> Table:
 
 
 def _perturbation_table(perturbations: list[dict]) -> Table:
-    rows = [["Piège", "Décision", "Orientation", "Résultat"]]
+    rows = [["Trap", "Decision", "Route", "Result"]]
     for p in perturbations:
-        rows.append([p["name"], p["decision"], p["route"], "déjoué" if p["passed"] else "échec"])
+        rows.append([p["name"], p["decision"], p["route"], "caught" if p["passed"] else "missed"])
     table = Table(rows, colWidths=[4.5 * cm, 3.5 * cm, 3.5 * cm, 2.5 * cm])
     style = [
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a1a2e")),
@@ -191,21 +191,20 @@ def build(output_path: Path | None = None) -> Path:
     story.append(Paragraph("VeriClaim", styles["VCTitle"]))
     story.append(
         Paragraph(
-            "Tri multimodal des sinistres automobiles -- niveau Advanced du hackathon "
-            "HackShield Graduate 2026 (Data &amp; AI Challenge)",
+            "Multimodal triage of car insurance claims -- Advanced level of the HackShield "
+            "Graduate Hackathon 2026 (Data &amp; AI Challenge)",
             styles["VCSubtitle"],
         )
     )
 
-    story.append(Paragraph("1. Présentation générale", styles["VCH1"]))
+    story.append(Paragraph("1. Overview", styles["VCH1"]))
     story.append(
         Paragraph(
-            "VeriClaim reçoit un dossier de sinistre automobile multimodal (formulaire, "
-            "images des dommages, devis de réparation) et produit un dossier de décision "
-            "traçable : une décision de couverture appuyée sur des citations du contrat, "
-            "un score de risque de fraude explicable et un projet de lettre de règlement "
-            "en français. Prototype de recherche ; VeriClaim Mutual est fictif et toutes "
-            "les données sont synthétiques.",
+            "VeriClaim receives a multimodal car insurance claim (form, damage pictures, "
+            "repair quote) and produces a traceable decision file: a coverage decision "
+            "backed by citations of the policy, an explainable fraud risk score and a "
+            "draft settlement letter. Research prototype; VeriClaim Mutual is fictional "
+            "and all data is synthetic.",
             styles["VCBody"],
         )
     )
@@ -213,20 +212,19 @@ def build(output_path: Path | None = None) -> Path:
     story.append(Paragraph("2. Architecture", styles["VCH1"]))
     story.append(
         Paragraph(
-            "Chaîne multimodale complète, orchestration parallèle par un coordinateur qui "
-            "est du code (jamais un modèle de langage), arbitre aveugle aux pièces brutes, "
-            "portail de revue et tableau de bord d'évaluation : le périmètre complet du "
-            "niveau Advanced (BRIEF.md).",
+            "A complete multimodal chain, parallel orchestration by a coordinator that is "
+            "code (never a language model), an arbiter blind to the raw documents, a review "
+            "portal and an evaluation dashboard: the full scope of the Advanced level "
+            "(BRIEF.md).",
             styles["VCBody"],
         )
     )
-    story.append(Paragraph("Graphe statique (orchestrator.py) :", styles["VCH2"]))
+    story.append(Paragraph("Static graph (orchestrator.py):", styles["VCH2"]))
     story.append(
         Paragraph(
-            "contrôle d'entrée &rarr; agents spécialisés formulaire / devis / image / audio "
-            "(en parallèle) &rarr; signaux de risque / audit de cohérence (en parallèle) "
-            "&rarr; articles du contrat &rarr; arbitre aveugle &rarr; vérification des "
-            "citations &rarr; rédacteur de lettre",
+            "input check &rarr; specialised agents form / quote / image / audio (in "
+            "parallel) &rarr; risk signals / consistency audit (in parallel) &rarr; policy "
+            "clauses &rarr; blind arbiter &rarr; citation check &rarr; letter writer",
             styles["VCBody"],
         )
     )
@@ -234,66 +232,65 @@ def build(output_path: Path | None = None) -> Path:
     story.append(
         _bullets(
             [
-                "<b>EvidenceStore</b> : frontière de schéma typée (Pydantic + JSON Schema) -- "
-                "les spécialistes y écrivent, les étapes en aval ne lisent que cet espace.",
-                f"<b>Arbitre aveugle</b> ({code('arbiter.py')}) : une seule entrée, "
-                f"l'{code('EvidenceStore')} -- aucun import de fichier/IO, vérifié par un "
-                "test au niveau AST et par un test qui supprime tous les fichiers bruts "
-                "avant de rejouer la décision.",
-                "<b>Validateur de citations</b> : toute citation d'identifiant inexistant est "
-                f"rejetée explicitement ({code('citation_invalid')}), jamais corrigée en "
-                "silence.",
-                "<b>5 états d'erreur nommés</b> (invalid_input, low_quality, "
-                "extraction_failed, citation_invalid, needs_human_review) -- le graphe va "
-                "toujours jusqu'au bout, une panne devient un état observable, pas un crash.",
-                f"<b>Portail du jury</b> : application Next.js / TypeScript / Tailwind "
-                f"({code('frontend/')}) -- les 4 dossiers, le parcours complet, le dépôt "
-                f"d'un nouveau dossier via l'API locale ({code('make api')}) -- et page "
-                f"statique auto-suffisante ({code('make portal')}). Citations toujours "
-                "résolues vers leur texte réel.",
+                "<b>EvidenceStore</b>: a typed schema boundary (Pydantic + JSON Schema) -- "
+                "the specialists write to it, the downstream steps read only from it.",
+                f"<b>Blind arbiter</b> ({code('arbiter.py')}): a single input, the "
+                f"{code('EvidenceStore')} -- no file/IO import, checked by an AST-level "
+                "test and by a test that deletes every raw file before replaying the "
+                "decision.",
+                "<b>Citation validator</b>: any citation of an unknown id is rejected "
+                f"explicitly ({code('citation_invalid')}), never silently fixed.",
+                "<b>5 named error states</b> (invalid_input, low_quality, "
+                "extraction_failed, citation_invalid, needs_human_review) -- the graph "
+                "always runs to the end; a failure becomes an observable state, not a "
+                "crash.",
+                f"<b>Jury portal</b>: a Next.js / TypeScript / Tailwind app ({code('frontend/')}) "
+                "-- the 4 claims, the full pipeline, submitting a new claim through the "
+                f"local API ({code('make api')}) -- plus a self-contained static page "
+                f"({code('make portal')}). Citations always resolved to their real text.",
             ],
             styles,
         )
     )
 
     story.append(
-        Paragraph("3. Choix techniques : déterministe plutôt que probabiliste", styles["VCH1"])
+        Paragraph("3. Technical choices: deterministic over probabilistic", styles["VCH1"])
     )
     story.append(
         Paragraph(
-            "Le système tourne en Python déterministe, sans clé API ni appel à un modèle, "
-            f"partout où une règle suffit (détail par étape : {code('docs/decisions.md')}) :",
+            "The system runs as deterministic Python, with no API key and no model call, "
+            "wherever a rule is enough (details per milestone: "
+            f"{code('docs/decisions.md')}):",
             styles["VCBody"],
         )
     )
     story.append(
         _bullets(
             [
-                f"Un seul domaine possible ({auto}) dans le schéma : une "
-                "assertion, pas un classifieur zero-shot.",
-                "5 articles de contrat connus : une table de correspondance déterministe, "
-                "pas de recherche BM25/dense.",
-                "Score de fraude : 4 signaux nommés et pondérés, documentés un par un -- "
-                "jamais présenté comme une preuve (« signaux de risque », jamais « fraude "
-                "détectée »).",
-                "Images : les règles d'abord -- les dessins de démonstration sont lus par un "
-                "lexique de zones et de couleurs ; seule une image que les règles ne savent "
-                f"pas lire passe au modèle de vision local (voir {code('docs/limits.md')}).",
+                f"A single possible domain ({auto}) in the schema: an assertion, not a "
+                "zero-shot classifier.",
+                "5 known policy clauses: a deterministic lookup table, no BM25/dense "
+                "retrieval.",
+                "Fraud score: 4 named, weighted signals, each documented -- never presented "
+                "as proof (\"risk signals\", never \"fraud detected\").",
+                "Pictures: rules first -- the demo drawings are read by a lexicon of damage "
+                "areas and colours; only a picture the rules cannot read goes to the local "
+                f"vision model (see {code('docs/limits.md')}).",
             ],
             styles,
         )
     )
     story.append(
         Paragraph(
-            f"<b>Modèles locaux</b> (Ollama sur la machine, {code('/pick-model')}, licences "
-            f"Apache-2.0/MIT dans {code('models/')}) : un arbitre, une lecture d'image et "
-            "une lettre alternatifs, chacun sous le même filet de sécurité -- citations "
-            f"vérifiées et régénérées (2 essais au plus, sinon {code('citation_invalid')}), "
-            "lettre rejetée si elle enfreint une règle (accusation de fraude, article non "
-            "cité), vocabulaire d'image fermé. Arbitre et lettre : seulement sur demande ; "
-            "vision : active par défaut, mais seulement pour ce que les règles ne savent "
-            f"pas lire. Aucune API cloud ; {code('make test')} et {code('make eval')} "
-            "n'appellent jamais de modèle.",
+            f"<b>Local models</b> (Ollama on the machine, {code('/pick-model')}, "
+            f"Apache-2.0/MIT licenses in {code('models/')}): an alternative arbiter, "
+            "picture reader and letter writer, each under the same safety net -- "
+            "citations checked and regenerated (at most 2 attempts, otherwise "
+            f"{code('citation_invalid')}), a letter rejected if it breaks a rule "
+            "(fraud accusation, uncited clause), a closed picture vocabulary. Arbiter and "
+            "letter: only on request; vision: on by default, but only for what the rules "
+            f"cannot read. No cloud API; {code('make test')} and {code('make eval')} never "
+            "call a model.",
             styles["VCBody"],
         )
     )
@@ -301,11 +298,11 @@ def build(output_path: Path | None = None) -> Path:
     story.append(
         KeepTogether(
             [
-                Paragraph("4. Résultats sur les 4 cas synthétiques", styles["VCH1"]),
+                Paragraph("4. Results on the 4 synthetic cases", styles["VCH1"]),
                 Paragraph(
-                    f"Les 4 cas de {code('data/synthetic-dataset')} reproduisent exactement "
-                    f"le comportement attendu, vérifié par {code('make run')} et par la "
-                    "suite de tests :",
+                    f"The 4 cases in {code('data/synthetic-dataset')} reproduce the "
+                    f"expected behaviour exactly, checked by {code('make run')} and by the "
+                    "test suite:",
                     styles["VCBody"],
                 ),
                 Spacer(1, 4),
@@ -314,13 +311,13 @@ def build(output_path: Path | None = None) -> Path:
         )
     )
 
-    story.append(Paragraph("5. Mesures d'évaluation", styles["VCH1"]))
+    story.append(Paragraph("5. Evaluation measures", styles["VCH1"]))
     story.append(
         Paragraph(
-            "<b>Jeu de développement uniquement</b> : ces 4 cas sont les seules données "
-            "étiquetées, utilisées pendant tout le développement -- pas un jeu de test "
-            "séparé. Dit explicitement ici plutôt que présenté comme une généralisation "
-            f"(voir {code('results/report.md')}, {code('docs/limits.md')}).",
+            "<b>Dev set only</b>: these 4 cases are the only labelled data, used "
+            "throughout development -- not a separate held-out set. Said explicitly here "
+            f"rather than presented as generalisation (see {code('results/report.md')}, "
+            f"{code('docs/limits.md')}).",
             styles["VCBody"],
         )
     )
@@ -328,13 +325,13 @@ def build(output_path: Path | None = None) -> Path:
     story.append(
         _bullets(
             [
-                f"Décisions exactes : <b>{metrics['decision_accuracy']:.0%}</b>",
-                f"Orientations exactes : <b>{metrics['route_accuracy']:.0%}</b>",
-                f"Niveaux de risque exacts : <b>{metrics['fraud_confusion_accuracy']:.0%}</b>",
-                f"Citations invalides : <b>{metrics['invalid_citation_rate']:.0%}</b> "
-                "(doit être 0 %)",
-                f"Latence moyenne par dossier : <b>{metrics['latency_mean_ms']:.2f} ms</b> "
-                "(Python déterministe, sans appel de modèle ni réseau)",
+                f"Decision accuracy: <b>{metrics['decision_accuracy']:.0%}</b>",
+                f"Route accuracy: <b>{metrics['route_accuracy']:.0%}</b>",
+                f"Risk-level accuracy: <b>{metrics['fraud_confusion_accuracy']:.0%}</b>",
+                f"Invalid citations: <b>{metrics['invalid_citation_rate']:.0%}</b> "
+                "(must be 0%)",
+                f"Mean latency per claim: <b>{metrics['latency_mean_ms']:.2f} ms</b> "
+                "(deterministic Python, no model or network call)",
             ],
             styles,
         )
@@ -342,7 +339,7 @@ def build(output_path: Path | None = None) -> Path:
     story.append(
         KeepTogether(
             [
-                Paragraph("Matrice de confusion (risque de fraude)", styles["VCH2"]),
+                Paragraph("Confusion matrix (fraud risk)", styles["VCH2"]),
                 _confusion_table(metrics["fraud_confusion_matrix"]),
             ]
         )
@@ -350,48 +347,46 @@ def build(output_path: Path | None = None) -> Path:
     story.append(
         KeepTogether(
             [
-                Paragraph("Pièges (variantes du jeu de développement)", styles["VCH2"]),
+                Paragraph("Traps (variants of the dev set)", styles["VCH2"]),
                 _perturbation_table(metrics["perturbations"]),
             ]
         )
     )
     story.append(
         Paragraph(
-            "Précision, rappel et F1 ne sont pas calculés sur 4 cas étiquetés : à cette "
-            "échelle, ce serait un ratio de petits entiers qui paraît plus rigoureux qu'il "
-            "ne l'est. La matrice de confusion ci-dessus est la version honnête de la même "
-            "information.",
+            "Precision, recall and F1 are not computed on 4 labelled cases: at this scale "
+            "they would be a ratio of small integers that looks more rigorous than it is. "
+            "The confusion matrix above is the honest version of the same information.",
             styles["VCMuted"],
         )
     )
 
-    story.append(Paragraph("6. Limites connues et prochaines étapes", styles["VCH1"]))
+    story.append(Paragraph("6. Known limits and next steps", styles["VCH1"]))
     story.append(
         _bullets(
             [
-                "Pas de jeu de test séparé (prochaine étape prioritaire).",
-                "Les modèles locaux ne sont jamais requis : "
-                f"{code('make test')} et {code('make run')} sur les dossiers de "
-                "démonstration restent 100 % déterministes sans modèle. Pas d'agent audio "
-                "(BONUS, aucune donnée audio disponible).",
-                "Images : le modèle de vision local lit 2 dessins de démonstration sur 3 et "
-                "peut choisir à tort une zone connue ; il ne sert donc que pour ce que les "
-                f"règles ne savent pas lire, sinon {code('extraction_failed')}.",
-                "Portail : API locale minimale (bibliothèque standard, 127.0.0.1, sans "
-                f"authentification) et dossiers déposés dans {code('data/inbox/')}, sans "
-                "base de données : fait pour une démonstration sur une seule machine.",
+                "No separate held-out set (top-priority next step).",
+                f"Local models are never required: {code('make test')} and "
+                f"{code('make run')} on the demo claims stay 100% deterministic without a "
+                "model. No audio agent (BONUS, no audio data available).",
+                "Pictures: the local vision model reads 2 of the 3 demo drawings and can "
+                "wrongly pick a known area; it is therefore only used for what the rules "
+                f"cannot read, otherwise {code('extraction_failed')}.",
+                "Portal: a minimal local API (standard library, 127.0.0.1, no "
+                f"authentication) and claims stored in {code('data/inbox/')}, no "
+                "database: built for a demo on a single machine.",
             ],
             styles,
         )
     )
 
-    story.append(Paragraph("Pour aller plus loin", styles["VCH2"]))
+    story.append(Paragraph("Going further", styles["VCH2"]))
     story.append(
         Paragraph(
             f"{code('make install &amp;&amp; make test')} -- "
             f"{code('make run CLAIM=CLM-SYN-001')} -- {code('make eval')} -- "
-            f"{code('make api')} + {code('make web')}. Vidéo de démonstration : "
-            f"{code('demo/vericlaim-demo.mp4')}. Détail complet : {code('README.md')}, "
+            f"{code('make api')} + {code('make web')}. Demo video: "
+            f"{code('demo/vericlaim-demo.mp4')}. Full details: {code('README.md')}, "
             f"{code('docs/decisions.md')}, {code('docs/limits.md')}, "
             f"{code('docs/demo-script.md')}.",
             styles["VCBody"],
@@ -405,7 +400,7 @@ def build(output_path: Path | None = None) -> Path:
         rightMargin=1.7 * cm,
         topMargin=1.3 * cm,
         bottomMargin=1.3 * cm,
-        title="VeriClaim -- Rapport",
+        title="VeriClaim -- Report",
         author="VeriClaim team",
     )
     doc.build(story)

@@ -122,7 +122,7 @@ def test_decide_with_llm_recovers_after_one_bad_json_response(monkeypatch):
             '{"decision": "covered", "route": "automatic", '
             '"citations": ["C-01", "ev-pdf-estimate-amount"], '
             '"eligible_amount_eur": 1000, "confidence": 0.9, '
-            '"explanation": "Collision couverte."}',
+            '"explanation": "Collision covered."}',
         ]
     )
     monkeypatch.setattr(

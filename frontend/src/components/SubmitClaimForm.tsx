@@ -13,22 +13,22 @@ const TYPES = ["collision", "mechanical_failure", "theft", "glass"] as const;
 const EXAMPLE = {
   incidentDate: "2026-11-17",
   incidentType: "collision",
-  description: "Choc latéral en me garant sur un parking.",
+  description: "Side impact while parking in a car park.",
   amount: "1850",
   files: ["/pieces/CLM-SYN-001/damage-left-side.svg", "/pieces/CLM-SYN-001/repair-estimate.txt"],
 };
 
 function describePolicy(p: PolicyOption): string {
   const cover = p.coverage.map((k) => COVERAGE[k] ?? k).join(", ");
-  return `${p.policyId} : couvre ${cover}, franchise ${formatEuro(p.deductibleEur)}`;
+  return `${p.policyId}: covers ${cover}, deductible ${formatEuro(p.deductibleEur)}`;
 }
 
 function kindOf(name: string): string {
   const ext = name.toLowerCase().split(".").pop() ?? "";
   if (["svg", "png", "jpg", "jpeg"].includes(ext)) return "Photo";
-  if (["txt", "pdf"].includes(ext)) return "Devis ou document";
-  if (["wav", "mp3"].includes(ext)) return "Enregistrement vocal";
-  return "Fichier";
+  if (["txt", "pdf"].includes(ext)) return "Quote or document";
+  if (["wav", "mp3"].includes(ext)) return "Voice recording";
+  return "File";
 }
 
 export function SubmitClaimForm() {
@@ -92,10 +92,10 @@ export function SubmitClaimForm() {
         policyId,
         attachments,
       });
-      router.push(`/dossier?id=${encodeURIComponent(result.claimId)}`);
+      router.push(`/claim?id=${encodeURIComponent(result.claimId)}`);
     } catch (e) {
       if (e instanceof ApiOffline) setOffline(true);
-      setError(e instanceof Error ? e.message : "L'envoi a échoué.");
+      setError(e instanceof Error ? e.message : "Sending failed.");
       setBusy(false);
     }
   }
@@ -106,25 +106,25 @@ export function SubmitClaimForm() {
 
   return (
     <div className="flex flex-col gap-8">
-      {offline && <ApiOfflineNotice what="Pour déposer et analyser un dossier," />}
+      {offline && <ApiOfflineNotice what="To submit and analyse a claim," />}
 
       <form onSubmit={onSubmit} className="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <fieldset className="flex flex-col gap-5 rounded-lg bg-form p-6" disabled={busy}>
-          <legend className="sr-only">Déclaration de l&apos;assuré</legend>
+          <legend className="sr-only">Policyholder declaration</legend>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-xl font-bold">La déclaration</h2>
+            <h2 className="text-xl font-bold">The declaration</h2>
             <button
               type="button"
               onClick={fillExample}
               className="rounded-md border-2 border-ink bg-white px-3 py-1.5 font-bold hover:bg-paper"
             >
-              Remplir avec un exemple
+              Fill with an example
             </button>
           </div>
 
           <div>
             <label htmlFor="policy" className={label}>
-              Contrat de l&apos;assuré
+              Policyholder&apos;s policy
             </label>
             <select
               id="policy"
@@ -133,7 +133,7 @@ export function SubmitClaimForm() {
               onChange={(e) => setPolicyId(e.target.value)}
               className={field}
             >
-              {!policies && <option value="">Contrats indisponibles</option>}
+              {!policies && <option value="">Policies unavailable</option>}
               {policies?.map((p) => (
                 <option key={p.policyId} value={p.policyId}>
                   {describePolicy(p)}
@@ -145,7 +145,7 @@ export function SubmitClaimForm() {
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
               <label htmlFor="date" className={label}>
-                Date de l&apos;accident
+                Incident date
               </label>
               <input
                 id="date"
@@ -158,7 +158,7 @@ export function SubmitClaimForm() {
             </div>
             <div>
               <label htmlFor="amount" className={label}>
-                Montant demandé (€)
+                Amount claimed (€)
               </label>
               <input
                 id="amount"
@@ -174,7 +174,7 @@ export function SubmitClaimForm() {
           </div>
 
           <fieldset>
-            <legend className={label}>Type de sinistre</legend>
+            <legend className={label}>Incident type</legend>
             <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
               {TYPES.map((t) => (
                 <label key={t} className="flex items-center gap-2">
@@ -194,7 +194,7 @@ export function SubmitClaimForm() {
 
           <div>
             <label htmlFor="description" className={label}>
-              Ce qui s&apos;est passé
+              What happened
             </label>
             <textarea
               id="description"
@@ -209,17 +209,17 @@ export function SubmitClaimForm() {
 
         <div className="flex flex-col gap-5">
           <fieldset className="rounded-lg border border-rule bg-white p-6" disabled={busy}>
-            <legend className="sr-only">Pièces jointes</legend>
-            <h2 className="text-xl font-bold">Les pièces jointes</h2>
+            <legend className="sr-only">Attachments</legend>
+            <h2 className="text-xl font-bold">Attachments</h2>
             <p className="mt-1 text-ink-soft">
-              Photos des dégâts (SVG, JPG, PNG), devis du garage (texte ou PDF), enregistrement
-              vocal (MP3, WAV).
+              Damage photos (SVG, JPG, PNG), garage quote (text or PDF), voice recording (MP3,
+              WAV).
             </p>
             <label
               htmlFor="files"
               className="mt-4 flex cursor-pointer items-center justify-center rounded-md border-2 border-dashed border-ink-soft p-5 text-center font-bold hover:bg-paper"
             >
-              Choisir des fichiers
+              Choose files
             </label>
             <input
               id="files"
@@ -231,7 +231,7 @@ export function SubmitClaimForm() {
               className="sr-only"
             />
             {files.length === 0 ? (
-              <p className="mt-3 text-ink-soft">Aucune pièce pour l&apos;instant.</p>
+              <p className="mt-3 text-ink-soft">No documents yet.</p>
             ) : (
               <ul className="mt-3 divide-y divide-rule/70">
                 {files.map((f, i) => (
@@ -244,26 +244,26 @@ export function SubmitClaimForm() {
                       type="button"
                       onClick={() => setFiles((cur) => cur.filter((_, j) => j !== i))}
                       className="text-sm font-bold underline underline-offset-4"
-                      aria-label={`Retirer ${f.name}`}
+                      aria-label={`Remove ${f.name}`}
                     >
-                      Retirer
+                      Remove
                     </button>
                   </li>
                 ))}
               </ul>
             )}
             <p className="mt-4 text-sm text-ink-soft">
-              Les dessins sont lus aussitôt par des règles fixes. Les vraies photos (JPG, PNG)
-              passent au modèle de vision installé sur l&apos;ordinateur, environ 25 secondes
-              chacune. S&apos;il ne tourne pas, elles sont signalées comme non lues, comme les PDF
-              scannés, et le dossier part chez un gestionnaire, sans rien inventer.
+              Drawings are read instantly by fixed rules. Real photos (JPG, PNG) go to the vision
+              model installed on this computer, about 25 seconds each. If it is not running, they
+              are flagged as unread, like scanned PDFs, and the claim goes to a claims handler,
+              without anything being made up.
             </p>
           </fieldset>
 
           <p className="rounded-lg bg-white p-4 text-sm">
-            <span className="font-bold">Données fictives uniquement. </span>
-            Le dossier est enregistré sur cet ordinateur (dossier <code>data/inbox</code>) et
-            n&apos;est envoyé nulle part ailleurs.
+            <span className="font-bold">Fictional data only. </span>
+            The claim is saved on this computer (folder <code>data/inbox</code>) and is not sent
+            anywhere else.
           </p>
 
           {error && !offline && (
@@ -277,7 +277,7 @@ export function SubmitClaimForm() {
             disabled={busy || offline || !policies}
             className="rounded-md bg-ink px-5 py-3 text-lg font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {busy ? "Analyse en cours…" : "Analyser le dossier"}
+            {busy ? "Analysing…" : "Analyse the claim"}
           </button>
         </div>
       </form>

@@ -58,8 +58,8 @@ RUNS_DIR = REPO_ROOT / "runs"
 LETTERS_DIR = REPO_ROOT / "results" / "letters"
 
 _GENERIC_LETTER_FALLBACK = (
-    "Madame, Monsieur,\n\nUne erreur est survenue lors de la generation de ce courrier ; "
-    "votre dossier reste transmis pour revue humaine.\n\nL'equipe VeriClaim Mutual"
+    "Dear policyholder,\n\nAn error occurred while drafting this letter; your claim "
+    "has been sent for human review.\n\nThe VeriClaim Mutual team"
 )
 
 
@@ -297,8 +297,8 @@ async def run_claim_async(claim_ref: str) -> ClaimOutcome:
         decision = _fallback_decision(
             claim_id,
             ErrorState.INVALID_INPUT,
-            f"Dossier invalide ou introuvable ({validate_trace.detail}). "
-            f"Transmis pour revue humaine.",
+            f"Invalid or unknown claim ({validate_trace.detail}). "
+            f"Sent for human review.",
         )
         empty_store = EvidenceStore(
             claim_id=claim_id,
@@ -344,8 +344,8 @@ async def run_claim_async(claim_ref: str) -> ClaimOutcome:
     decision = decision_result or _fallback_decision(
         claim.claim_id,
         ErrorState.EXTRACTION_FAILED,
-        f"Erreur interne lors de l'arbitrage ({arbiter_trace.detail}). "
-        f"Transmis pour revue humaine.",
+        f"Internal error during arbitration ({arbiter_trace.detail}). "
+        f"Sent for human review.",
     )
 
     decision = _with_extra_error_states(decision, agent_error_states)

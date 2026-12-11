@@ -1,5 +1,5 @@
 // One claim, in processing order. Shared by the exported pages (/claims/[id]) and the
-// live view of a claim submitted through the local API (/dossier?id=...), so both look
+// live view of a claim submitted through the local API (/claim?id=...), so both look
 // exactly the same. Pure rendering: no hooks, works as a server or client component.
 import Link from "next/link";
 import { Stamp } from "@/components/Stamp";
@@ -32,7 +32,7 @@ function StepHeading({ n, title, intro }: { n: number; title: string; intro: str
         {n}
       </span>
       <h2 className="text-2xl font-bold leading-tight">
-        <span className="sr-only">Étape {n} : </span>
+        <span className="sr-only">Step {n}: </span>
         {title}
       </h2>
       <p className="mt-1 max-w-[65ch] text-ink-soft">{intro}</p>
@@ -50,19 +50,19 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 function AttachmentView({ a }: { a: Attachment }) {
-  const label = ATTACHMENT_LABEL[a.kind] ?? "Pièce jointe";
+  const label = ATTACHMENT_LABEL[a.kind] ?? "Attachment";
   return (
     <figure className="rounded-lg border border-rule bg-white p-3">
       {a.kind === "image" ? (
         // eslint-disable-next-line @next/next/no-img-element -- static export, synthetic SVG drawing
-        <img src={fileUrl(a.url)} alt={`${label} envoyée par l'assuré (illustration fictive)`} className="w-full rounded" />
+        <img src={fileUrl(a.url)} alt={`${label} sent by the policyholder (fictional illustration)`} className="w-full rounded" />
       ) : a.text ? (
         <pre className="overflow-x-auto whitespace-pre-wrap rounded bg-paper p-4 font-letter text-[0.95rem] leading-relaxed">
           {a.text}
         </pre>
       ) : (
         <a href={fileUrl(a.url)} className="font-bold underline underline-offset-4">
-          Ouvrir {a.name}
+          Open {a.name}
         </a>
       )}
       <figcaption className="mt-2 text-sm text-ink-soft">
@@ -74,21 +74,21 @@ function AttachmentView({ a }: { a: Attachment }) {
 
 function sentSection(c: CaseData) {
   const input = c.input;
-  if (!input) return <p>Les pièces d&apos;origine ne sont pas disponibles pour ce dossier.</p>;
+  if (!input) return <p>The original documents are not available for this claim.</p>;
   const hasQuote = input.attachments.some((a) => a.kind === "pdf");
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <div className="rounded-lg bg-form p-5">
-        <h3 className="font-bold">Formulaire de déclaration</h3>
+        <h3 className="font-bold">Claim form</h3>
         <dl className="mt-2">
-          <Field label="Date de l'accident">{formatDate(input.incidentDate)}</Field>
-          <Field label="Type de sinistre">{INCIDENT_TYPE[input.incidentType] ?? input.incidentType}</Field>
-          <Field label="Récit de l'assuré">« {input.description} »</Field>
-          <Field label="Montant demandé">{formatEuro(input.declaredAmountEur)}</Field>
-          <Field label="Le contrat couvre">
+          <Field label="Incident date">{formatDate(input.incidentDate)}</Field>
+          <Field label="Incident type">{INCIDENT_TYPE[input.incidentType] ?? input.incidentType}</Field>
+          <Field label="What the policyholder wrote">“{input.description}”</Field>
+          <Field label="Amount claimed">{formatEuro(input.declaredAmountEur)}</Field>
+          <Field label="The policy covers">
             {input.coverage.map((k) => COVERAGE[k] ?? k).join(", ")}
           </Field>
-          <Field label="Franchise du contrat">{formatEuro(input.deductibleEur)}</Field>
+          <Field label="Policy deductible">{formatEuro(input.deductibleEur)}</Field>
         </dl>
       </div>
       <div className="grid content-start gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
@@ -97,7 +97,7 @@ function sentSection(c: CaseData) {
         ))}
         {!hasQuote && (
           <div className="flex min-h-32 items-center justify-center rounded-lg border-2 border-dashed border-wait p-5 text-center font-bold text-wait">
-            Aucun devis de réparation n&apos;a été fourni.
+            No repair quote was provided.
           </div>
         )}
       </div>
@@ -114,17 +114,17 @@ function EvidenceItem({ e }: { e: Evidence }) {
       {clauseId ? (
         <>
           <span className="font-bold">
-            Article {clauseId} : {CLAUSE_TITLE[clauseId] ?? "clause du contrat"}
+            Clause {clauseId}: {CLAUSE_TITLE[clauseId] ?? "policy clause"}
           </span>
-          <span lang="en" className="mt-1 block text-ink-soft">
+          <span className="mt-1 block text-ink-soft">
             {e.claim.replace(/^[^:]+:\s*/, "")}
           </span>
         </>
       ) : (
         e.claim
       )}
-      <a href="#etape-3" className="back-to-reasons mt-1 text-sm font-bold underline underline-offset-4">
-        Revenir aux raisons
+      <a href="#step-3" className="back-to-reasons mt-1 text-sm font-bold underline underline-offset-4">
+        Back to the reasons
       </a>
     </li>
   );
@@ -143,70 +143,70 @@ export function ClaimView({ c }: { c: CaseData }) {
     <article className="flex flex-col gap-16">
       <header>
         <Link href="/" className="underline underline-offset-4">
-          Retour aux dossiers
+          Back to all claims
         </Link>
-        <p className="mt-6 font-bold text-ink-soft">Dossier {caseNumber(c.claimId)}</p>
+        <p className="mt-6 font-bold text-ink-soft">Claim {caseNumber(c.claimId)}</p>
         <h1 className="mt-1 text-4xl font-bold leading-tight sm:text-5xl">{story.title}</h1>
 
         <div className="mt-8 grid gap-8 rounded-xl border-2 border-ink bg-white p-6 sm:p-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
           <div data-demo="route-badge" className="flex flex-col items-start gap-5">
-            <p className="text-sm text-ink-soft">Résultat proposé par le système</p>
+            <p className="text-sm text-ink-soft">Outcome proposed by the system</p>
             <Stamp text={verdict.stamp} tone={verdict.tone} arrive className="text-2xl sm:text-3xl" />
             <p className="font-bold">{verdict.route}</p>
           </div>
           <div data-demo="decision-summary" className="flex flex-col gap-4">
             <dl className="grid grid-cols-2 gap-4">
               <div>
-                <dt className="text-sm text-ink-soft">Montant remboursé</dt>
+                <dt className="text-sm text-ink-soft">Amount paid</dt>
                 <dd className="text-2xl font-bold">
-                  {c.eligibleAmountEur !== null ? formatEuro(c.eligibleAmountEur) : "Aucun pour l'instant"}
+                  {c.eligibleAmountEur !== null ? formatEuro(c.eligibleAmountEur) : "None for now"}
                 </dd>
               </div>
               <div>
-                <dt className="text-sm text-ink-soft">Niveau de risque</dt>
+                <dt className="text-sm text-ink-soft">Risk level</dt>
                 <dd className="text-2xl font-bold">{risk ? (RISK_LABEL[risk] ?? risk) : "—"}</dd>
               </div>
             </dl>
             <p>
               <span className="font-bold">
-                {story.demo ? "Ce qu'il faut remarquer. " : "En résumé. "}
+                {story.demo ? "What to notice. " : "In short. "}
               </span>
               {story.notice}
             </p>
             {c.errorStates.length > 0 && (
               <p className="rounded bg-paper p-3">
-                <span className="font-bold">Signalé pendant le traitement : </span>
-                {c.errorStates.map((e) => ERROR_LABEL[e] ?? e).join(" ; ")}
+                <span className="font-bold">Flagged during processing: </span>
+                {c.errorStates.map((e) => ERROR_LABEL[e] ?? e).join("; ")}
               </p>
             )}
           </div>
         </div>
       </header>
 
-      <section aria-labelledby="etape-1">
-        <div id="etape-1" className="scroll-mt-6">
+      <section aria-labelledby="step-1">
+        <div id="step-1" className="scroll-mt-6">
           <StepHeading
             n={1}
-            title="Ce que l'assuré a envoyé"
-            intro="Les pièces telles qu'elles sont arrivées, avant tout traitement."
+            title="What the policyholder sent"
+            intro="The documents exactly as they arrived, before any processing."
           />
         </div>
         {sentSection(c)}
       </section>
 
-      <section aria-labelledby="etape-2">
-        <div id="etape-2" className="scroll-mt-6">
+      <section aria-labelledby="step-2">
+        <div id="step-2" className="scroll-mt-6">
           <StepHeading
             n={2}
-            title="Ce que le système en a retenu"
-            intro="Chaque pièce est lue séparément et réduite à des notes courtes. Le décideur ne verra que ces notes, jamais les fichiers."
+            title="What the system noted"
+            intro="Each document is read separately and reduced to short notes. The decision-maker only ever sees these notes, never the files."
           />
         </div>
         <div className="grid gap-6 md:grid-cols-2">
           {groups.map((g) => (
             <div key={g.source} className="rounded-lg border border-rule bg-white p-5">
               <h3 className="font-bold">
-                {g.source === "contract" ? "Articles du contrat retrouvés" : `Lu dans : ${SOURCE_LABEL[g.source] ?? g.source}`}
+                {g.source === "contract" ? "Policy clauses found" : `Read from: ${SOURCE_LABEL[g.source] ?? g.source}`}
               </h3>
               <ul className="mt-2 divide-y divide-rule/70">
                 {g.items.map((e) => (
@@ -218,26 +218,26 @@ export function ClaimView({ c }: { c: CaseData }) {
         </div>
       </section>
 
-      <section aria-labelledby="etape-3">
-        <div id="etape-3" className="scroll-mt-6">
+      <section aria-labelledby="step-3">
+        <div id="step-3" className="scroll-mt-6">
           <StepHeading
             n={3}
-            title="La décision et ses raisons"
-            intro="Chaque raison renvoie à une note de l'étape 2. Cliquez sur « Voir la preuve » pour la surligner."
+            title="The decision and its reasons"
+            intro="Each reason points to a note from step 2. Click “See the proof” to highlight it."
           />
         </div>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <div data-demo="citations" className="rounded-lg border border-rule bg-white p-5">
             <p className="max-w-[65ch] text-lg">{c.explanation}</p>
-            <h3 className="mt-6 font-bold">Les raisons citées</h3>
+            <h3 className="mt-6 font-bold">The reasons given</h3>
             <ul className="mt-2 divide-y divide-rule/70">
               {c.citations.map((cit) => (
                 <li key={cit.id} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
                   <span>
                     <span className="font-bold">
                       {cit.kind === "clause"
-                        ? `Article ${cit.id} : ${CLAUSE_TITLE[cit.id] ?? "clause du contrat"}`
-                        : `${SOURCE_LABEL[c.evidences.find((e) => e.id === cit.id)?.sourceType ?? ""] ?? "Pièce"} : `}
+                        ? `Clause ${cit.id}: ${CLAUSE_TITLE[cit.id] ?? "policy clause"}`
+                        : `${SOURCE_LABEL[c.evidences.find((e) => e.id === cit.id)?.sourceType ?? ""] ?? "Document"}: `}
                     </span>
                     {cit.kind === "evidence" && cit.text}
                   </span>
@@ -245,16 +245,16 @@ export function ClaimView({ c }: { c: CaseData }) {
                     href={`#${evidenceAnchor(cit.id)}`}
                     className="shrink-0 font-bold underline underline-offset-4"
                   >
-                    Voir la preuve
+                    See the proof
                   </a>
                 </li>
               ))}
             </ul>
           </div>
           <div data-demo="fraud-signals" className="self-start rounded-lg border border-rule bg-white p-5">
-            <h3 className="font-bold">Points à vérifier</h3>
+            <h3 className="font-bold">Points to check</h3>
             {c.fraudSignals.length === 0 ? (
-              <p className="mt-2 text-ink-soft">Aucun point de risque relevé dans ce dossier.</p>
+              <p className="mt-2 text-ink-soft">No risk points were found in this claim.</p>
             ) : (
               <>
                 <ul className="mt-3 flex list-disc flex-col gap-2 pl-5">
@@ -263,8 +263,8 @@ export function ClaimView({ c }: { c: CaseData }) {
                   ))}
                 </ul>
                 <p className="mt-4 rounded bg-paper p-3 text-sm">
-                  Ce sont des signaux, pas des preuves. Le système ne conclut jamais à une fraude :
-                  il demande à un expert de vérifier.
+                  These are signals, not proof. The system never concludes that there is fraud:
+                  it asks an expert to check.
                 </p>
               </>
             )}
@@ -272,12 +272,12 @@ export function ClaimView({ c }: { c: CaseData }) {
         </div>
       </section>
 
-      <section aria-labelledby="etape-4">
-        <div id="etape-4" className="scroll-mt-6">
+      <section aria-labelledby="step-4">
+        <div id="step-4" className="scroll-mt-6">
           <StepHeading
             n={4}
-            title="La lettre préparée pour l'assuré"
-            intro="Un brouillon, relu par un gestionnaire avant envoi."
+            title="The letter drafted for the policyholder"
+            intro="A draft, checked by a claims handler before it is sent."
           />
         </div>
         <div className="max-w-3xl rounded-sm border border-rule bg-white px-8 py-10 shadow-[0_1px_0_var(--color-rule),0_8px_0_-4px_white,0_9px_0_-4px_var(--color-rule)] sm:px-14">
@@ -287,7 +287,7 @@ export function ClaimView({ c }: { c: CaseData }) {
 
       <details className="rounded-lg border border-rule bg-white p-5">
         <summary className="cursor-pointer font-bold">
-          Détails techniques : les étapes du traitement, dans l&apos;ordre
+          Technical details: the processing steps, in order
         </summary>
         <ol className="mt-4 divide-y divide-rule/70">
           {c.trace.map((step, i) => (
@@ -297,7 +297,7 @@ export function ClaimView({ c }: { c: CaseData }) {
                 {step.detail && <span className="block text-sm text-ink-soft">{step.detail}</span>}
               </span>
               <span className={step.status === "ok" ? "text-ok" : "font-bold text-no"}>
-                {step.status === "ok" ? "Réussi" : "Échec, signalé"} en {step.latencyMs < 1 ? "moins d'une" : step.latencyMs.toFixed(0)} ms
+                {step.status === "ok" ? "Done" : "Failed, flagged"} in {step.latencyMs < 1 ? "under 1" : step.latencyMs.toFixed(0)} ms
               </span>
             </li>
           ))}

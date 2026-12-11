@@ -40,7 +40,7 @@ _PROMPT_TEMPLATE = (
     '"citations" (a list of evidence_id/clause_id strings that already exist below), '
     '"eligible_amount_eur" (a number, or null if not determinable), '
     '"confidence" (a number from 0 to 1), '
-    '"explanation" (a short French sentence for the policyholder, never presenting the '
+    '"explanation" (a short English sentence for the policyholder, never presenting the '
     "fraud score as proof, never saying \"fraude detectee\").\n\n"
     "fraud: {fraud}\nconsistency: {consistency}\n\n"
     "EvidenceStore:\n{store_json}"
@@ -150,12 +150,11 @@ def decide_with_llm(store: EvidenceStore) -> Decision:
             citations=citations,
             confidence=confidence,
             needs_human_review=route != "automatic",
-            explanation=str(parsed.get("explanation", "")).strip() or "Decision de l'arbitre.",
+            explanation=str(parsed.get("explanation", "")).strip() or "Arbiter decision.",
         )
 
     return _citation_invalid_decision(
         store,
-        f"Identifiants cites ({', '.join(last_invalid) or 'format invalide'}) rejetes "
-        f"apres {MAX_REGENERATIONS} tentatives de regeneration. Dossier transmis pour "
-        "revue humaine.",
+        f"Cited ids ({', '.join(last_invalid) or 'invalid format'}) still rejected "
+        f"after {MAX_REGENERATIONS} regeneration attempts. Claim sent for human review.",
     )

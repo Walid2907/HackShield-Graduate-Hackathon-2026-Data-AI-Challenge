@@ -15,7 +15,7 @@ def _decision(**overrides) -> Decision:
         citations=["ev-form-incident-date", "ev-pdf-estimate-amount", "C-01", "C-05"],
         confidence=0.9,
         needs_human_review=False,
-        explanation="Collision couverte.",
+        explanation="Collision covered.",
     )
     defaults.update(overrides)
     return Decision(**defaults)
@@ -26,7 +26,7 @@ def test_covered_letter_mentions_the_eligible_amount_and_clauses():
     assert "1550" in letter
     assert "C-01" in letter
     assert "C-05" in letter
-    assert letter.startswith("Madame, Monsieur,")
+    assert letter.startswith("Dear policyholder,")
     assert "VeriClaim Mutual" in letter
 
 
@@ -61,8 +61,8 @@ def test_covered_but_needs_human_review_hedges_the_confirmation():
         explanation="Confiance sous le seuil ; transmis pour revue humaine.",
     )
     letter = draft_letter(decision)
-    assert "provisoire" in letter.lower() or "gestionnaire" in letter.lower()
-    assert "confirmons la prise en charge" not in letter or "provisoire" in letter.lower()
+    assert "provisional" in letter.lower() or "claims handler" in letter.lower()
+    assert "we confirm" not in letter or "provisional" in letter.lower()
 
 
 def test_fraud_review_letter_never_says_fraud_detected():
@@ -72,8 +72,8 @@ def test_fraud_review_letter_never_says_fraud_detected():
         eligible_amount_eur=None,
         fraud_score=1.0,
         fraud_signals=[
-            "Le devis est date avant le sinistre.",
-            "Montant declare incoherent avec le devis.",
+            "The quote is dated before the incident.",
+            "Claimed amount does not match the quote.",
         ],
         citations=["C-01", "C-04"],
         confidence=0.6,
@@ -83,9 +83,10 @@ def test_fraud_review_letter_never_says_fraud_detected():
     letter = draft_letter(decision)
     assert "fraude detectee" not in letter.lower()
     assert "fraude confirmee" not in letter.lower()
-    assert "ne constituent pas une preuve" in letter
+    assert "fraud detected" not in letter.lower()
+    assert "not proof of fraud" in letter
     assert "signaux de risque" in letter.lower()
-    assert "Le devis est date avant le sinistre." in letter
+    assert "The quote is dated before the incident." in letter
 
 
 def test_human_review_letter_mentions_missing_evidence_not_fraud():
@@ -99,8 +100,8 @@ def test_human_review_letter_mentions_missing_evidence_not_fraud():
         explanation="Piece manquante ; transmis pour revue humaine.",
     )
     letter = draft_letter(decision)
-    assert "revue humaine" in letter.lower() or "gestionnaire" in letter.lower()
-    assert "fraude" not in letter.lower()
+    assert "human review" in letter.lower() or "claims handler" in letter.lower()
+    assert "fraud" not in letter.lower()
 
 
 def test_no_fraud_signals_means_no_fraud_paragraph_at_all():
@@ -139,7 +140,7 @@ def test_enhanced_letter_falls_back_when_the_llm_output_fails_the_rules(monkeypa
     monkeypatch.setattr(
         llm_client_module,
         "complete",
-        lambda role, messages, **kwargs: "Nous confirmons que la fraude detectee est avérée.",
+        lambda role, messages, **kwargs: "We confirm that fraud detected in your claim is proven.",
     )
 
     decision = _decision()
@@ -151,8 +152,8 @@ def test_enhanced_letter_uses_the_llm_output_when_it_passes_the_rules(monkeypatc
 
     monkeypatch.setenv("VERICLAIM_LETTER", "llm")
     acceptable_letter = (
-        "Madame, Monsieur,\n\nVotre dossier est pris en charge pour un montant de "
-        "1550 EUR (clause C-01, clause C-05).\n\nCordialement."
+        "Dear policyholder,\n\nYour claim is covered for an amount of "
+        "1550 EUR (clause C-01, clause C-05).\n\nKind regards."
     )
     monkeypatch.setattr(
         llm_client_module, "complete", lambda role, messages, **kwargs: acceptable_letter
@@ -164,7 +165,7 @@ def test_enhanced_letter_uses_the_llm_output_when_it_passes_the_rules(monkeypatc
 
 def test_letter_passes_rules_rejects_fraud_proof_wording():
     decision = _decision()
-    assert not letter_passes_rules("La fraude detectee est confirmee.", decision)
+    assert not letter_passes_rules("Fraud detected and confirmed.", decision)
 
 
 def test_letter_passes_rules_requires_every_cited_clause_id_to_appear():
@@ -182,7 +183,7 @@ def test_enhanced_letter_live_call_passes_its_own_rules(monkeypatch):
     happens to equal the fallback."""
     monkeypatch.setenv("VERICLAIM_LETTER", "llm")
     decision = _decision(
-        fraud_signals=["Le devis est date avant le sinistre declare."],
+        fraud_signals=["The quote is dated before the declared incident."],
     )
     letter = draft_letter_enhanced(decision)
     assert letter_passes_rules(letter, decision)

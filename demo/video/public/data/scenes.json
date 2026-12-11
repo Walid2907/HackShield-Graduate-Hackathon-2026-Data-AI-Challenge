@@ -1,0 +1,22 @@
+[
+  {
+    "name": "home",
+    "durationMs": 16904
+  },
+  {
+    "name": "claim",
+    "durationMs": 26905
+  },
+  {
+    "name": "submit",
+    "durationMs": 32970
+  },
+  {
+    "name": "pipeline",
+    "durationMs": 21119
+  },
+  {
+    "name": "trust",
+    "durationMs": 16984
+  }
+]

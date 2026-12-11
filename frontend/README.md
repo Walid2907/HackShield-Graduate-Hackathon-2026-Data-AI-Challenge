@@ -2,21 +2,21 @@
 
 Next.js (App Router) + TypeScript + Tailwind CSS v4, exported as a static site. The
 exported pages read already-computed pipeline output (JSON, like `eval/portal.py`'s static
-HTML page). Only submitting a claim (`/deposer`) and viewing a submitted one (`/dossier`)
+HTML page). Only submitting a claim (`/submit`) and viewing a submitted one (`/claim`)
 call the local API (`make api`, 127.0.0.1:8000); they say how to start it if it is off.
 
-Written for jurors with no technical background (all UI text in French, no internal code
+Written for jurors with no technical background (all UI text in English, no internal code
 shown untranslated -- every wording lives in `src/lib/labels.ts`):
 
 - `/` -- what the tool does in one sentence, the 4 demo claims as stories with their
   verdict stamp, and how it works in 4 steps.
 - `/claims/[id]` -- one claim in processing order: what was sent, what the system noted,
-  the decision with "Voir la preuve" links that highlight the cited note, the draft letter,
-  and the execution trace behind "Détails techniques".
-- `/deposer` -- submit a new claim (needs the local API, `make api`); the result opens at
-  `/dossier?id=...`, read live from the API with the same `ClaimView` component.
-- `/fonctionnement` -- the whole pipeline, stage by stage, from arrival to the letter.
-- `/confiance` -- expected vs obtained results, the trap tests (perturbations), the
+  the decision with "See the proof" links that highlight the cited note, the draft letter,
+  and the execution trace behind "Technical details".
+- `/submit` -- submit a new claim (needs the local API, `make api`); the result opens at
+  `/claim?id=...`, read live from the API with the same `ClaimView` component.
+- `/how-it-works` -- the whole pipeline, stage by stage, from arrival to the letter.
+- `/trust` -- expected vs obtained results, the trap tests (perturbations), the
   guarantees, the risk-level table and the known limits.
 
 ## Data

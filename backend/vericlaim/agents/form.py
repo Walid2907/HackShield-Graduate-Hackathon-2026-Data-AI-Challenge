@@ -12,6 +12,11 @@ from ..schemas import AgentResult, Evidence
 AGENT_NAME = "form"
 
 
+def _cover_words(coverage: list[str]) -> str:
+    """"collision_damage" -> "collision damage", for a readable note."""
+    return ", ".join(c.replace("_", " ") for c in coverage)
+
+
 def run(claim: RawClaim) -> AgentResult:
     evidences: list[Evidence] = []
 
@@ -20,7 +25,7 @@ def run(claim: RawClaim) -> AgentResult:
             evidence_id="ev-form-incident-date",
             source_type="form",
             source_ref="claim.json#/incident/date",
-            claim=f"La date du sinistre declaree est le {claim.incident_date}.",
+            claim=f"The declared incident date is {claim.incident_date}.",
             confidence=1.0,
             attributes={"incident_date": claim.incident_date},
         )
@@ -30,7 +35,7 @@ def run(claim: RawClaim) -> AgentResult:
             evidence_id="ev-form-incident-type",
             source_type="form",
             source_ref="claim.json#/incident/type",
-            claim=f"Le type de sinistre declare est : {claim.incident_type}.",
+            claim=f"The declared incident type is: {claim.incident_type}.",
             confidence=1.0,
             attributes={"incident_type": claim.incident_type},
         )
@@ -41,7 +46,7 @@ def run(claim: RawClaim) -> AgentResult:
                 evidence_id="ev-form-incident-description",
                 source_type="form",
                 source_ref="claim.json#/incident/description",
-                claim=f"Description declaree : {claim.incident_description}",
+                claim=f"Declared description: {claim.incident_description}",
                 confidence=1.0,
                 attributes={"description": claim.incident_description},
             )
@@ -52,7 +57,7 @@ def run(claim: RawClaim) -> AgentResult:
                 evidence_id="ev-form-declared-amount",
                 source_type="form",
                 source_ref="claim.json#/incident/estimated_amount_eur",
-                claim=f"Le montant declare par l'assure est de {claim.estimated_amount_eur} EUR.",
+                claim=f"The policyholder claims {claim.estimated_amount_eur} EUR.",
                 confidence=1.0,
                 attributes={"amount_eur": claim.estimated_amount_eur},
             )
@@ -63,7 +68,7 @@ def run(claim: RawClaim) -> AgentResult:
                 evidence_id="ev-form-policy-coverage",
                 source_type="form",
                 source_ref="claim.json#/policy/coverage",
-                claim=f"La police couvre : {', '.join(claim.policy.coverage)}.",
+                claim=f"The policy covers: {_cover_words(claim.policy.coverage)}.",
                 confidence=1.0,
                 attributes={"coverage": claim.policy.coverage, "policy_id": claim.policy.policy_id},
             )
@@ -73,7 +78,7 @@ def run(claim: RawClaim) -> AgentResult:
                 evidence_id="ev-form-policy-deductible",
                 source_type="form",
                 source_ref="claim.json#/policy/deductible_eur",
-                claim=f"La franchise applicable est de {claim.policy.deductible_eur} EUR.",
+                claim=f"The applicable deductible is {claim.policy.deductible_eur} EUR.",
                 confidence=1.0,
                 attributes={"deductible_eur": claim.policy.deductible_eur},
             )

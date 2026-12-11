@@ -1,108 +1,105 @@
-# Limites, cout, latence, risques
+# Limits, cost, latency, risks
 
-Etat honnete du prototype a la fin de cette session de 2h (voir `PLAN.md` pour le detail
-des milestones et `docs/decisions.md` pour le raisonnement derriere chaque choix). Rien
-ci-dessous n'est cache : chaque limite est un choix documente, pas un oubli.
+An honest state of the prototype (see `PLAN.md` for the milestones and
+`docs/decisions.md` for the reasoning behind each choice). Nothing below is hidden: every
+limit is a documented choice, not an oversight.
 
-## Ce qui n'est pas fait, et pourquoi
+## What is not done, and why
 
-- **Couche LLM : jamais requise.** Images : les regles d'abord ; seules les images que les
-  regles ne savent pas lire (vraies photos, dessin sans zone connue) passent au modele de
-  vision local, s'il tourne (M22b). `make test` et `make eval` sont toujours lus par les regles. Sans opt-in
-  `VERICLAIM_ARBITER/LETTER=llm`, le reste est exactement ce qu'il etait : 5 clauses, un
-  domaine unique, les regles de fraude/coherence, tout couvert par du code deterministe
-  (voir `docs/decisions.md`, M5/M6). Avec un modele local (Ollama, voir "Modeles locaux"), trois roles
-  optionnels existent -- arbitre, vision, lettre -- chacun avec son propre filet de
-  securite deterministe et sa propre regression de repli. `eval/model_bench.py`
-  (`/pick-model`, `make model-bench`) et `config/models.yaml` sont construits.
-- **API locale minimale, pas de base de donnees.** `make api` lance une API HTTP en
-  bibliotheque standard (pas FastAPI : zero dependance a installer), sur 127.0.0.1
-  uniquement, sans authentification : elle est faite pour une demonstration sur une seule
-  machine, pas pour etre exposee sur un reseau. Les dossiers deposes sont de simples
-  dossiers dans `data/inbox/` (pas de SQLite/Supabase), ignores par git. Les dossiers
-  deposes depuis le site ne sont pas compares a un resultat attendu : ils n'entrent pas dans
-  les metriques.
-- **Portail.** Deux versions, deux usages : `make portal` genere `results/portal.html`
-  (page statique auto-suffisante, zero dependance, pour ouvrir un seul fichier sans rien
-  installer) et `frontend/` est le vrai Next.js + TypeScript + Tailwind de BRIEF.md (`make
-  web` pour le dev, `make web-build` pour l'export statique -- voir `docs/decisions.md`,
-  M13 et M14). Les deux lisent les memes donnees reelles (citations deja resolues vers leur
-  texte, jamais juste un id) et n'appellent aucun LLM. Le Next.js est exporte en statique ; seules les pages
-  « Deposer un dossier » et le suivi d'un dossier depose appellent l'API locale (`make api`),
-  et disent clairement comment la lancer si elle ne tourne pas.
-- **Pas d'agent audio.** Marque BONUS depuis le depart ; aucune donnee audio synthetique
-  n'existe encore dans le depot.
-- **Image : les regles d'abord, le modele de vision local ensuite (M22b).**
-  `backend/vericlaim/agents/image.py` lit les dessins SVG par un lexique de zones/couleurs
-  code en dur (les 3 SVG de demonstration : 3 sur 3). Seule une image que ce lexique ne sait
-  pas lire (vraie photo .jpg/.png, ou SVG sans zone connue) passe au modele de vision local
-  (`qwen2.5vl:3b`), actif par defaut si un serveur Ollama repond, valide contre le meme
-  vocabulaire ferme ; sans serveur, ou si sa reponse est rejetee, c'est `extraction_failed`
-  avec la raison dans la trace -- jamais un crash. BM25/dense retrieval
-  pour les clauses, le reranker, et le telechargement VehiDE/CarDD ne sont pas faits --
-  aucun gain de precision attendu sur un contrat a 5 clauses et 3 SVG (voir
-  `docs/decisions.md`, M5).
-- **Pas de held-out set separe.** Les 4 cas de `data/synthetic-dataset` sont a la fois les
-  donnees de demo et les seules donnees de test cette session (dev set). Aucune regle, aucun
-  seuil n'a ete ajuste contre un jeu different et non vu. `results/report.md` le dit en
-  premiere ligne plutot que de presenter les 100% d'exactitude comme une generalisation.
-- **Pas de precision/rappel/F1 pour la fraude.** A 4 cas labelises et 3 classes de risque, un
-  ratio precision/rappel serait un ratio de petits entiers qui parait plus rigoureux qu'il ne
-  l'est. La matrice de confusion dans `results/report.md` est la version honnete de la meme
-  information a cette echelle.
-- **Pas de presentation (slides) preparee.** `docs/demo-script.md` (ce milestone) donne le
-  script de demonstration de 5-8 minutes ; aucun support visuel separe n'a ete prepare.
+- **Local-model layer: never required.** Pictures: rules first; only pictures the rules
+  cannot read (real photos, drawings without a known damage area) go to the local vision
+  model, if it is running (M22b). `make test` and `make eval` always read pictures with the
+  rules. Without `VERICLAIM_ARBITER/LETTER=llm`, everything else is exactly as before: 5
+  clauses, a single domain, the fraud/consistency rules, all covered by deterministic code
+  (see `docs/decisions.md`, M5/M6). With a local model (Ollama, see `models/README.md`),
+  three roles exist -- arbiter, vision, letter -- each with its own deterministic safety
+  net and fallback. `eval/model_bench.py` (`/pick-model`, `make model-bench`) and
+  `config/models.yaml` are built.
+- **Minimal local API, no database.** `make api` starts a standard-library HTTP API (not
+  FastAPI: nothing to install), on 127.0.0.1 only, with no authentication: it is made for a
+  demo on a single machine, not to be exposed on a network. Submitted claims are plain
+  folders in `data/inbox/` (no SQLite/Supabase), ignored by git. Claims submitted from the
+  site are not compared with an expected result: they are not part of the metrics.
+- **Portal.** Two versions, two uses: `make portal` generates `results/portal.html` (a
+  self-contained static page with no dependency, to open a single file without installing
+  anything) and `frontend/` is the real Next.js + TypeScript + Tailwind app from BRIEF.md
+  (`make web` for development, `make web-build` for the static export -- see
+  `docs/decisions.md`, M13 and M14). Both read the same real data (citations already
+  resolved to their text, never just an id) and call no LLM. The Next.js app is exported as
+  static pages; only "Submit a claim" and the view of a submitted claim call the local API
+  (`make api`), and they say clearly how to start it when it is not running.
+- **No audio agent.** Marked BONUS from the start; no synthetic audio data exists in the
+  repository yet.
+- **Pictures: rules first, local vision model second (M22b).**
+  `backend/vericlaim/agents/image.py` reads SVG drawings with a hard-coded lexicon of
+  damage areas and colours (the 3 demo SVGs: 3 out of 3). Only a picture this lexicon
+  cannot read (a real .jpg/.png photo, or an SVG without a known area) goes to the local
+  vision model (`qwen2.5vl:3b`), on by default when an Ollama server answers, checked
+  against the same closed vocabulary; with no server, or if its answer is rejected, the
+  result is `extraction_failed` with the reason in the trace -- never a crash. BM25/dense
+  retrieval for the clauses, the reranker and the VehiDE/CarDD download are not done -- no
+  accuracy gain is expected on a 5-clause contract and 3 SVGs (see `docs/decisions.md`, M5).
+- **No separate held-out set.** The 4 cases in `data/synthetic-dataset` are both the demo
+  data and the only test data (dev set). No rule or threshold was tuned against a
+  different, unseen set. `results/report.md` says so in its first line rather than
+  presenting 100% accuracy as generalisation.
+- **No precision/recall/F1 for fraud.** With 4 labelled cases and 3 risk classes, a
+  precision/recall figure would be a ratio of small integers that looks more rigorous than
+  it is. The confusion matrix in `results/report.md` is the honest version of the same
+  information at this scale.
+- **No slide deck.** `docs/demo-script.md` gives the 5-8 minute demo script; no separate
+  slides were prepared.
 
-## Cout et latence
+## Cost and latency
 
-- **Cout** : nul -- aucune API cloud, aucune cle. Le mode par defaut est du Python local ;
-  la couche LLM optionnelle tourne sur des modeles locaux (Ollama, loopback uniquement), donc
-  0 EUR par dossier et aucune donnee ne quitte la machine. Le seul cout est le temps CPU/GPU
-  et l'espace disque des modeles (4 modeles, ~11,4 Go : 1,0 a 4,7 Go chacun, voir
-  `models/README.md`). Un cache disque par
-  prompt evite de refaire l'inference sur les reruns d'evaluation.
-- **Latence** : mesuree dans `results/metrics.json` (`latency_mean_ms`, de l'ordre du
-  milliseconde par dossier) et par etape dans `runs/<claim_id>/trace.json`. C'est du Python
-  en memoire, deterministe, sans appel reseau. Mesure sur ce poste (CPU seul) quand un
-  modele local intervient : ~23 s par vraie photo lue par le modele de vision (jamais pour
-  les dessins de demonstration, lus par les regles), ~15-45 s par appel pour l'arbitre ou
-  la lettre si on les active ; un cache disque rend les reruns instantanes.
+- **Cost**: zero -- no cloud API, no key. The default mode is local Python; the optional
+  layer runs on local models (Ollama, loopback only), so 0 EUR per claim and no data leaves
+  the machine. The only cost is CPU/GPU time and the models' disk space (4 models,
+  ~11.4 GB: 1.0 to 4.7 GB each, see `models/README.md`). An on-disk cache per prompt avoids
+  re-running inference on evaluation reruns.
+- **Latency**: measured in `results/metrics.json` (`latency_mean_ms`, around one
+  millisecond per claim) and per step in `runs/<claim_id>/trace.json`. It is in-memory,
+  deterministic Python with no network call. Measured on this machine (CPU only) when a
+  local model is involved: ~23 s per real photo read by the vision model (never for the
+  demo drawings, which the rules read), ~15-45 s per call for the arbiter or the letter if
+  switched on; the disk cache makes reruns instant.
 
-## Risques connus
+## Known risks
 
-- **Modeles locaux optionnels faibles sur les cas ambigus.** Benchmark local (M19b) : le
-  meilleur arbitre sous licence permissive (`qwen2.5:7b`, Apache-2.0) obtient 3 cas sur 4
-  et repond `not_covered` au lieu de `undetermined` pour CLM-SYN-003 (contradictions) ; ses
-  citations sont valides, donc le validateur ne le rejette pas. Le VLM local peut aussi
-  donner une zone valide mais fausse : il lit 2 dessins de demonstration sur 3 (vue
-  arriere lue "pare-chocs avant"), et pour un dommage hors des 3 zones connues (un toit) il
-  choisit quand meme l'une d'elles au lieu de "inconnue". Ces erreurs passent le
-  vocabulaire ferme ; seule la confiance plus basse (0,7) les distingue. D'ou l'ordre
-  retenu (M22b) : les regles lisent les dessins (3 sur 3), le modele ne sert que pour ce
-  qu'elles ne savent pas lire. L'arbitre et la lettre restent opt-in.
-- **Reproductibilite des modeles par machine.** Temperature 0 + graine fixe donnent les
-  memes reponses sur un meme backend, pas d'un backend a l'autre (CPU vs Vulkan) : les
-  scores du benchmark valent pour `make llm-serve` (CPU).
-- **Lexique d'images fige.** Une nouvelle zone de dommage ou un nouveau SVG hors du lexique
-  de `_ZONE_KEYWORDS` ne sera pas reconnu (erreur explicite, pas un faux resultat) tant que
-  le lexique n'est pas etendu.
-- **Jeu de clauses ferme.** `contract/retriever.py` suppose exactement 5 clauses connues ;
-  un contrat reel en contiendrait beaucoup plus et justifierait BM25/dense retrieval, deja
-  prevu en option (`rank_bm25`, `BAAI/bge-*`) mais non active.
-- **Risque de fraude jamais presente comme preuve** (regle CLAUDE.md #5) : le score reste un
-  ensemble de signaux explicables, jamais une accusation -- verifie en sortie reelle sur les
-  4 cas et par les tests (`backend/tests/test_fraud.py`, `backend/tests/test_arbiter.py`).
+- **Optional local models are weak on ambiguous cases.** Local benchmark (M19b): the best
+  permissively licensed arbiter (`qwen2.5:7b`, Apache-2.0) gets 3 cases out of 4 and answers
+  `not_covered` instead of `undetermined` for CLM-SYN-003 (contradictions); its citations
+  are valid, so the validator does not reject it. The local vision model can also give a
+  valid but wrong area: it reads 2 of the 3 demo drawings (rear view read as "front
+  bumper"), and for damage outside the 3 known areas (a roof) it still picks one of them
+  instead of "unknown". These errors pass the closed vocabulary; only the lower confidence
+  (0.7) tells them apart. Hence the order chosen (M22b): the rules read the drawings
+  (3 out of 3), the model is only used for what they cannot read. The arbiter and the
+  letter stay opt-in.
+- **Model reproducibility per machine.** Temperature 0 + a fixed seed give the same answers
+  on the same backend, not across backends (CPU vs Vulkan): the benchmark scores hold for
+  `make llm-serve` (CPU).
+- **Fixed picture lexicon.** A new damage area or a new SVG outside the `_ZONE_KEYWORDS`
+  lexicon will not be recognised by the rules (an explicit error, not a false result) until
+  the lexicon is extended.
+- **Closed clause set.** `contract/retriever.py` assumes exactly 5 known clauses; a real
+  contract would have many more and justify BM25/dense retrieval, already planned as an
+  option (`rank_bm25`, `BAAI/bge-*`) but not enabled.
+- **Synthetic input documents stay in French.** The starter kit's repair quote and drawings
+  are French documents (`Montant total TTC`, `portiere avant gauche`). The system parses
+  them as given and writes its notes in English, quoting the original values.
+- **A fraud risk is never presented as proof** (CLAUDE.md rule 5): the score stays a set of
+  explainable signals, never an accusation -- checked on real output for the 4 cases and by
+  the tests (`backend/tests/test_fraud.py`, `backend/tests/test_arbiter.py`).
 
-## Prochaines etapes, par ordre de gain
+## Next steps, by expected gain
 
-1. Held-out set reel (generer des variantes des 4 cas avec `eval/perturb.py` comme point de
-   depart, puis en creer des nouvelles jamais vues pendant le reglage des regles).
-2. Persistance (SQLite) et authentification derriere l'API locale si le portail doit
-   servir plusieurs utilisateurs ; aujourd'hui `data/inbox/` et 127.0.0.1 suffisent a la
-   demonstration.
-3. Couche LLM : etendre au mapping de clauses si le contrat grandit au-dela de 5 clauses
-   (toujours inutile sur le jeu actuel, voir `docs/decisions.md` M5/M6) ; eventuellement un
-   modele dedie par role plutot qu'un seul modele pour les trois (M17 a deja la structure
-   -- `config/models.yaml` -- pour ca).
-4. Image : lexique SVG etendu ; chemin raster deja construit (VLM, M17), YOLO-World
-   resterait une option si le volume d'images raster justifie un modele dedie.
+1. A real held-out set (generate variants of the 4 cases with `eval/perturb.py` as a
+   starting point, then create new ones never seen while tuning the rules).
+2. Persistence (SQLite) and authentication behind the local API if the portal must serve
+   several users; today `data/inbox/` and 127.0.0.1 are enough for the demo.
+3. Local-model layer: extend it to clause mapping if the contract grows beyond 5 clauses
+   (still unnecessary on the current set, see `docs/decisions.md` M5/M6).
+4. Pictures: a wider SVG lexicon; the raster path is already built (local vision model),
+   and YOLO-World would remain an option if the volume of real photos justified a
+   dedicated detector.

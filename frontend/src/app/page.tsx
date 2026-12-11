@@ -5,20 +5,20 @@ import { getAllCases, getCases, getInboxCases } from "@/lib/data";
 
 const STEPS = [
   {
-    title: "Le dossier arrive",
-    text: "Le formulaire de déclaration, les photos des dégâts et le devis du garage.",
+    title: "The claim arrives",
+    text: "The claim form, the damage photos and the garage quote.",
   },
   {
-    title: "Chaque pièce est lue séparément",
-    text: "Le système note ce que dit chaque pièce, avec l'endroit exact où il l'a lu.",
+    title: "Each document is read on its own",
+    text: "The system notes what each document says, and exactly where it read it.",
   },
   {
-    title: "Une décision est prise sur ces seules notes",
-    text: "Le décideur ne voit jamais les fichiers d'origine. Chaque phrase de sa décision doit citer une note ou un article du contrat ; une référence inconnue est rejetée.",
+    title: "A decision is made from these notes alone",
+    text: "The decision-maker never sees the original files. Every sentence of its decision must cite a note or a policy clause; an unknown reference is rejected.",
   },
   {
-    title: "Un humain reprend la main si besoin",
-    text: "Pièce manquante ou incohérences : le dossier part chez un gestionnaire ou un expert. Le système ne parle jamais de fraude, seulement de points à vérifier.",
+    title: "A human takes over when needed",
+    text: "A missing document or inconsistencies: the claim goes to a claims handler or an expert. The system never talks about fraud, only about points to check.",
   },
 ];
 
@@ -29,21 +29,21 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col gap-20">
-      <section aria-labelledby="titre" className="max-w-3xl">
-        <h1 id="titre" className="text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">
-          Un sinistre auto est déclaré. Voici comment VeriClaim l&apos;examine, et pourquoi il
-          décide ce qu&apos;il décide.
+      <section aria-labelledby="title" className="max-w-3xl">
+        <h1 id="title" className="text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">
+          A car insurance claim comes in. Here is how VeriClaim reviews it, and why it decides
+          what it decides.
         </h1>
         <p className="mt-6 max-w-[62ch] text-lg text-ink-soft">
-          Quatre dossiers fictifs ont été passés dans le système. Ouvrez-en un : vous verrez ce
-          que l&apos;assuré a envoyé, ce que le système en a retenu, sa décision et la lettre
-          préparée pour l&apos;assuré. Aucune connaissance technique n&apos;est nécessaire.
+          Four fictional claims have been run through the system. Open one to see what the
+          policyholder sent, what the system noted, its decision and the letter drafted for the
+          policyholder. No technical knowledge needed.
         </p>
       </section>
 
-      <section aria-labelledby="dossiers">
-        <h2 id="dossiers" className="sr-only">
-          Les quatre dossiers
+      <section aria-labelledby="claims">
+        <h2 id="claims" className="sr-only">
+          The four claims
         </h2>
         <ul className="grid gap-x-8 gap-y-10 md:grid-cols-2">
           {cases.map((c) => (
@@ -54,22 +54,22 @@ export default function HomePage() {
         </ul>
       </section>
 
-      <section aria-labelledby="nouveaux" className="flex flex-col gap-8">
+      <section aria-labelledby="new-claims" className="flex flex-col gap-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-[62ch]">
-            <h2 id="nouveaux" className="text-3xl font-bold">
-              Essayez avec votre propre dossier
+            <h2 id="new-claims" className="text-3xl font-bold">
+              Try it with your own claim
             </h2>
             <p className="mt-2 text-ink-soft">
-              Déclarez un sinistre fictif, joignez des photos ou un devis, et voyez la décision
-              arriver. Les dossiers déposés s&apos;affichent ici.
+              Declare a fictional claim, attach photos or a quote, and watch the decision come in.
+              Submitted claims appear here.
             </p>
           </div>
           <Link
-            href="/deposer"
+            href="/submit"
             className="rounded-md bg-ink px-5 py-3 text-lg font-bold text-white hover:bg-ink/90"
           >
-            Déposer un dossier
+            Submit a claim
           </Link>
         </div>
         {inbox.length > 0 && (
@@ -84,9 +84,9 @@ export default function HomePage() {
         <LiveClaims knownIds={knownIds} />
       </section>
 
-      <section id="fonctionnement" aria-labelledby="fonctionnement-titre" className="scroll-mt-8">
-        <h2 id="fonctionnement-titre" className="text-3xl font-bold">
-          Comment ça marche
+      <section id="how-it-works" aria-labelledby="how-it-works-title" className="scroll-mt-8">
+        <h2 id="how-it-works-title" className="text-3xl font-bold">
+          How it works
         </h2>
         <ol className="mt-8 grid gap-8 md:grid-cols-4">
           {STEPS.map((step, i) => (
@@ -100,15 +100,15 @@ export default function HomePage() {
           ))}
         </ol>
         <p className="mt-10 max-w-[70ch]">
-          Pour suivre un dossier pas à pas, de son arrivée à la lettre, voyez{" "}
-          <Link href="/fonctionnement" className="font-bold underline underline-offset-4">
-            le parcours complet
+          To follow a claim step by step, from arrival to the letter, see{" "}
+          <Link href="/how-it-works" className="font-bold underline underline-offset-4">
+            the full pipeline
           </Link>
-          . Tout fonctionne sur un ordinateur, sans connexion internet et sans service
-          d&apos;intelligence artificielle en ligne. Pour savoir à quel point les décisions sont
-          fiables, et ce qui n&apos;a pas encore été vérifié, lisez{" "}
-          <Link href="/confiance" className="font-bold underline underline-offset-4">
-            Peut-on s&apos;y fier ?
+          . Everything runs on one computer, with no internet connection and no online AI
+          service. To see how reliable the decisions are, and what has not been checked yet,
+          read{" "}
+          <Link href="/trust" className="font-bold underline underline-offset-4">
+            Can you trust it?
           </Link>
         </p>
       </section>

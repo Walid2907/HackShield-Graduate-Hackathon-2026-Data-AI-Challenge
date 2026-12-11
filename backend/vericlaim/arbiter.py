@@ -90,9 +90,9 @@ def decide(store: EvidenceStore) -> Decision:
             confidence=_confidence(citations, store),
             needs_human_review=True,
             explanation=(
-                "Une piece essentielle (devis de reparation) est manquante pour statuer "
-                "sur la couverture. L'absence de piece ne constitue pas, par elle-meme, "
-                "un signal de fraude (clause C-03). Dossier transmis pour revue humaine."
+                "An essential document (the repair quote) is missing, so coverage cannot "
+                "be decided. A missing document is not, by itself, a fraud signal "
+                "(clause C-03). Sent to a claims handler for review."
             ),
         )
     elif not is_collision_covered(incident_type, coverage):
@@ -108,8 +108,8 @@ def decide(store: EvidenceStore) -> Decision:
             confidence=_confidence(citations, store),
             needs_human_review=False,
             explanation=(
-                f"Le sinistre declare ({incident_type}) n'entre pas dans le champ des "
-                f"garanties couvertes par le contrat (clause C-02). Refus automatique."
+                f"The declared incident ({incident_type}) is outside the cover provided "
+                f"by the policy (clause C-02). Declined automatically."
             ),
         )
     elif contradiction_detected:
@@ -132,10 +132,9 @@ def decide(store: EvidenceStore) -> Decision:
             confidence=_confidence(citations, store),
             needs_human_review=True,
             explanation=(
-                "Des signaux de risque significatifs ont ete releves sur ce dossier "
-                "(contradictions entre pieces et/ou score de fraude eleve, clause C-04). "
-                "Ces signaux ne constituent pas une preuve de fraude ; le dossier est "
-                "transmis a un gestionnaire pour revue."
+                "Significant risk signals were found in this claim (contradictions "
+                "between documents and/or a high fraud score, clause C-04). These signals "
+                "are not proof of fraud; the claim is sent to an expert for review."
             ),
         )
     else:
@@ -160,15 +159,15 @@ def decide(store: EvidenceStore) -> Decision:
             route = "human_review"
             needs_human_review = True
             explanation = (
-                "Collision couverte (clause C-01), mais le montant de la franchise est "
-                "indisponible : impossible de calculer automatiquement le montant "
-                "eligible. Transmis pour revue humaine."
+                "Collision covered (clause C-01), but the deductible is unavailable, so "
+                "the eligible amount cannot be computed automatically. Sent for human "
+                "review."
             )
         else:
             eligible_amount = max(estimate_amount - deductible, 0)
             explanation = (
-                f"Collision couverte (clause C-01). Montant eligible : devis de "
-                f"{estimate_amount:g} EUR moins franchise de {deductible:g} EUR = "
+                f"Collision covered (clause C-01). Eligible amount: quote of "
+                f"{estimate_amount:g} EUR minus a deductible of {deductible:g} EUR = "
                 f"{eligible_amount:g} EUR (clause C-05)."
             )
 
@@ -176,15 +175,15 @@ def decide(store: EvidenceStore) -> Decision:
             route = "human_review"
             needs_human_review = True
             explanation += (
-                " Un element du dossier reste a clarifier avant confirmation finale ; "
-                "transmis pour revue humaine."
+                " One element of the claim still needs clarifying before final "
+                "confirmation; sent for human review."
             )
         if confidence < LOW_CONFIDENCE_THRESHOLD:
             route = "human_review"
             needs_human_review = True
             explanation += (
-                f" Confiance ({confidence}) sous le seuil de {LOW_CONFIDENCE_THRESHOLD} ; "
-                f"transmis pour revue humaine."
+                f" Confidence ({confidence}) is below the {LOW_CONFIDENCE_THRESHOLD} "
+                f"threshold; sent for human review."
             )
 
         decision = Decision(
@@ -225,9 +224,8 @@ def decide(store: EvidenceStore) -> Decision:
             confidence=0.0,
             needs_human_review=True,
             explanation=(
-                f"Des identifiants cites ({', '.join(invalid)}) n'existent pas dans "
-                f"l'EvidenceStore. Sortie rejetee explicitement ; dossier transmis pour "
-                f"revue humaine."
+                f"Cited ids ({', '.join(invalid)}) do not exist in the EvidenceStore. "
+                f"Output explicitly rejected; claim sent for human review."
             ),
             error_states=[ErrorState.CITATION_INVALID],
         )

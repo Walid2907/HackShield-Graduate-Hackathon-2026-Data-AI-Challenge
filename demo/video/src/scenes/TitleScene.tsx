@@ -1,42 +1,39 @@
-import { AbsoluteFill, Audio, Easing, interpolate, staticFile, useCurrentFrame } from "remotion";
-import { SceneCaptions } from "../components/Captions";
+import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
+
+const ease = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 export const TitleScene: React.FC = () => {
   const frame = useCurrentFrame();
-
-  const titleOpacity = interpolate(frame, [0, 20], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
+  const titleOpacity = interpolate(frame, [0, 24], [0, 1], {
+    ...ease,
     easing: Easing.bezier(0.16, 1, 0.3, 1),
   });
-  const titleScale = interpolate(frame, [0, 20], [0.9, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
+  const titleScale = interpolate(frame, [0, 24], [0.92, 1], {
+    ...ease,
     easing: Easing.bezier(0.16, 1, 0.3, 1),
   });
-  const subtitleOpacity = interpolate(frame, [15, 35], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
+  const subtitleOpacity = interpolate(frame, [18, 42], [0, 1], ease);
+  const fadeOut = interpolate(frame, [96, 120], [1, 0], ease);
 
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: "#0f172a",
+        backgroundColor: "#f5f7fb",
         justifyContent: "center",
         alignItems: "center",
         flexDirection: "column",
+        opacity: fadeOut,
       }}
     >
       <div
         style={{
           opacity: titleOpacity,
           scale: titleScale,
-          fontSize: 140,
+          fontSize: 150,
           fontWeight: 800,
-          color: "#fff",
+          color: "#15233f",
           fontFamily: "system-ui, sans-serif",
-          letterSpacing: -2,
+          letterSpacing: -3,
         }}
       >
         VeriClaim
@@ -44,18 +41,16 @@ export const TitleScene: React.FC = () => {
       <div
         style={{
           opacity: subtitleOpacity,
-          marginTop: 24,
-          fontSize: 46,
-          color: "#93c5fd",
+          marginTop: 20,
+          fontSize: 52,
+          color: "#4a5874",
           fontFamily: "system-ui, sans-serif",
           textAlign: "center",
-          maxWidth: 1200,
+          maxWidth: 1500,
         }}
       >
-        Tri des sinistres auto : un arbitre aveugle aux fichiers, des preuves vérifiées
+        A guided tour: car insurance claims, decided with proof
       </div>
-      <Audio src={staticFile("audio/title.mp3")} />
-      <SceneCaptions file="captions/title.json" />
     </AbsoluteFill>
   );
 };

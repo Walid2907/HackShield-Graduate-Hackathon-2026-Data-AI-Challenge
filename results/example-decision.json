@@ -14,6 +14,6 @@
   ],
   "confidence": 0.9,
   "needs_human_review": false,
-  "explanation": "Collision couverte (clause C-01). Montant eligible : devis de 1850 EUR moins franchise de 300 EUR = 1550 EUR (clause C-05).",
+  "explanation": "Collision covered (clause C-01). Eligible amount: quote of 1850 EUR minus a deductible of 300 EUR = 1550 EUR (clause C-05).",
   "error_states": []
 }

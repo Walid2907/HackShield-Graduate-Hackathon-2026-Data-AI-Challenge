@@ -41,6 +41,16 @@ _FIELD_SPECS = {
 }
 
 
+# The quote is a French document; its field names stay the parsing keys and the
+# source_ref anchors, and the note shows them in English.
+_FIELD_LABEL_EN = {
+    "Montant total TTC": "Total amount incl. VAT",
+    "Date du devis": "Quote date",
+    "Reference": "Reference",
+    "Zone": "Repaired area",
+}
+
+
 def _parse_lines(text: str) -> dict[str, str]:
     fields: dict[str, str] = {}
     for line in text.splitlines():
@@ -82,7 +92,7 @@ def run(path: Path) -> AgentResult:
                 evidence_id=evidence_id,
                 source_type="pdf",
                 source_ref=f"{path.name}#{key}",
-                claim=f"{key} : {raw_value}",
+                claim=f"{_FIELD_LABEL_EN.get(key, key)}: {raw_value}",
                 confidence=confidence,
                 attributes={attr_name: parsed_value},
             )

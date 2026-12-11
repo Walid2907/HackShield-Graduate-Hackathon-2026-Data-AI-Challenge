@@ -58,7 +58,7 @@ def _citation(citation_id: str, store: EvidenceStore) -> dict:
     return {
         "id": citation_id,
         "kind": "evidence" if citation_id.startswith("ev-") else "clause",
-        "text": evidence.claim if evidence is not None else "(introuvable dans l'EvidenceStore)",
+        "text": evidence.claim if evidence is not None else "(not found in the EvidenceStore)",
     }
 
 

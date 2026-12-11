@@ -1,6 +1,6 @@
 """Static review portal + eval dashboard (PLAN.md M13).
 
-BRIEF.md's Advanced level names "portail de revue et tableau de bord d'evaluation" as part
+BRIEF.md's Advanced level names a review portal and an evaluation dashboard as part
 of the target architecture (CLAUDE.md: "a human review portal and an evaluation
 dashboard"). No Next.js this session: PLAN.md's own 2-hour strategy already named this
 exact fallback -- "a single static HTML page rendering results/report.md is a cheaper
@@ -51,12 +51,12 @@ def _citation_text(citation_id: str, store: EvidenceStore) -> str:
     text a human reviewer would check it against -- never just the bare id."""
     evidence_id = citation_id if citation_id.startswith("ev-") else clause_evidence_id(citation_id)
     evidence = store.get(evidence_id)
-    return evidence.claim if evidence is not None else "(introuvable dans l'EvidenceStore)"
+    return evidence.claim if evidence is not None else "(not found in the EvidenceStore)"
 
 
 def _render_citations(decision: Decision, store: EvidenceStore) -> str:
     if not decision.citations:
-        return "<p class=\"muted\">Aucune citation.</p>"
+        return "<p class=\"muted\">No citation.</p>"
     items = "".join(
         f"<li><code>{_esc(cid)}</code> &mdash; {_esc(_citation_text(cid, store))}</li>"
         for cid in decision.citations
@@ -66,7 +66,7 @@ def _render_citations(decision: Decision, store: EvidenceStore) -> str:
 
 def _render_signals(decision: Decision) -> str:
     if not decision.fraud_signals:
-        return "<p class=\"muted\">Aucun signal de risque.</p>"
+        return "<p class=\"muted\">No risk signal.</p>"
     items = "".join(f"<li>{_esc(signal)}</li>" for signal in decision.fraud_signals)
     return f"<ul class=\"signals\">{items}</ul>"
 
@@ -81,8 +81,8 @@ def _render_trace(outcome: ClaimOutcome) -> str:
             f"<td>{_esc(step.detail or '')}</td></tr>"
         )
     return (
-        "<table class=\"trace\"><thead><tr><th>Etape</th><th>Statut</th>"
-        f"<th>Latence</th><th>Detail</th></tr></thead><tbody>{''.join(rows)}</tbody></table>"
+        "<table class=\"trace\"><thead><tr><th>Step</th><th>Status</th>"
+        f"<th>Latency</th><th>Detail</th></tr></thead><tbody>{''.join(rows)}</tbody></table>"
     )
 
 
@@ -105,13 +105,13 @@ def _render_case_card(outcome: ClaimOutcome) -> str:
         {error_badge}
       </p>
       <p class="explanation">{_esc(decision.explanation)}</p>
-      <h4>Signaux de fraude (jamais une preuve)</h4>
+      <h4>Risk signals (never proof)</h4>
       {_render_signals(decision)}
-      <h4>Citations (resolues vers leur texte)</h4>
+      <h4>Citations (resolved to their text)</h4>
       {_render_citations(decision, outcome.store)}
       <h4>Trace d'execution</h4>
       {_render_trace(outcome)}
-      <h4>Lettre generee</h4>
+      <h4>Generated letter</h4>
       <pre class="letter">{_esc(outcome.letter_text)}</pre>
     </section>
     """
@@ -126,7 +126,7 @@ def _render_confusion_matrix(matrix: dict) -> str:
         cells = "".join(f"<td>{row.get(predicted, 0)}</td>" for predicted in buckets)
         rows.append(f"<tr><th>{expected}</th>{cells}</tr>")
     return (
-        "<table class=\"confusion\"><thead><tr><th>attendu \\ predit</th>"
+        "<table class=\"confusion\"><thead><tr><th>expected \\ predicted</th>"
         f"{header}</tr></thead><tbody>{''.join(rows)}</tbody></table>"
     )
 
@@ -141,26 +141,25 @@ def _render_dashboard(metrics: dict) -> str:
     )
     return f"""
     <section class="dashboard">
-      <h2>Tableau de bord d'evaluation</h2>
-      <p class="muted">Dev set uniquement : les 4 cas ci-dessous sont les seules donnees
-      labelisees de cette session, utilisees pendant tout le developpement -- pas un
-      held-out set separe. Voir <code>results/report.md</code> et
-      <code>docs/limits.md</code>.</p>
+      <h2>Evaluation dashboard</h2>
+      <p class="muted">Dev set only: the 4 cases below are the only labeled data, used
+      throughout development -- not a separate held-out set. See
+      <code>results/report.md</code> and <code>docs/limits.md</code>.</p>
       <ul class="metrics">
-        <li>Exactitude decision : <strong>{metrics['decision_accuracy']:.0%}</strong></li>
-        <li>Exactitude routage : <strong>{metrics['route_accuracy']:.0%}</strong></li>
-        <li>Exactitude risque fraude :
+        <li>Decision accuracy: <strong>{metrics['decision_accuracy']:.0%}</strong></li>
+        <li>Route accuracy: <strong>{metrics['route_accuracy']:.0%}</strong></li>
+        <li>Fraud-risk accuracy:
         <strong>{metrics['fraud_confusion_accuracy']:.0%}</strong></li>
-        <li>Taux de citation invalide :
-        <strong>{metrics['invalid_citation_rate']:.0%}</strong> (doit etre 0%)</li>
-        <li>Latence moyenne / dossier : <strong>{metrics['latency_mean_ms']:.2f} ms</strong></li>
+        <li>Invalid-citation rate:
+        <strong>{metrics['invalid_citation_rate']:.0%}</strong> (must be 0%)</li>
+        <li>Mean latency per claim: <strong>{metrics['latency_mean_ms']:.2f} ms</strong></li>
       </ul>
-      <h3>Matrice de confusion (risque de fraude)</h3>
+      <h3>Confusion matrix (fraud risk)</h3>
       {_render_confusion_matrix(metrics['fraud_confusion_matrix'])}
-      <h3>Perturbations</h3>
+      <h3>Perturbations (trap tests)</h3>
       <table class="perturbations">
         <thead><tr><th>Perturbation</th><th>Decision</th><th>Route</th>
-        <th>Etats d'erreur</th><th>Resultat</th></tr></thead>
+        <th>Error states</th><th>Result</th></tr></thead>
         <tbody>{perturbation_rows}</tbody>
       </table>
     </section>
@@ -196,18 +195,18 @@ td.fail { color: #7a1020; font-weight: 600; }
 def _render_page(metrics: dict, outcomes: list[ClaimOutcome]) -> str:
     cards = "".join(_render_case_card(outcome) for outcome in outcomes)
     return f"""<!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>VeriClaim -- portail de revue et tableau de bord</title>
+  <title>VeriClaim -- review portal and evaluation dashboard</title>
   <style>{_STYLE}</style>
 </head>
 <body>
   <h1>VeriClaim</h1>
-  <p class="subtitle">Portail de revue humaine + tableau de bord d'evaluation (statique,
-  genere par <code>make portal</code>, aucun serveur requis).</p>
+  <p class="subtitle">Human review portal + evaluation dashboard (static, generated by
+  <code>make portal</code>, no server needed).</p>
   {_render_dashboard(metrics)}
-  <h2>Dossiers</h2>
+  <h2>Claims</h2>
   {cards}
 </body>
 </html>

@@ -1,13 +1,13 @@
-Madame, Monsieur,
+Dear policyholder,
 
-Votre dossier (CLM-SYN-003) presente des elements necessitant une verification complementaire avant toute decision de couverture. Il a ete transmis a un gestionnaire pour revue. Cette verification ne constitue pas une accusation et ne prejuge pas de la decision finale.
+Your claim (CLM-SYN-003) needs additional checks before any coverage decision. It has been sent to an expert for review. This check is not an accusation and does not prejudge the final decision.
 
-References contractuelles : C-01, C-04.
+Policy references: C-01, C-04.
 
-Des signaux de risque ont ete releves lors de l'examen automatise de ce dossier (ils ne constituent pas une preuve de fraude) : Le devis (2026-11-18) est date avant le sinistre declare (2026-11-25).; Montant declare (9800 EUR) incoherent avec le devis (1850 EUR).; Description emploie un vocabulaire vague/incertain (alleged, overnight) : "Major damage reported after an alleged overnight incident.".
+Risk signals were found during the automated review of this claim (they are not proof of fraud): The quote (2026-11-18) is dated before the declared incident (2026-11-25).; Claimed amount (9800 EUR) does not match the quote (1850 EUR).; The description uses vague or uncertain wording (alleged, overnight): "Major damage reported after an alleged overnight incident.".
 
-Des signaux de risque significatifs ont ete releves sur ce dossier (contradictions entre pieces et/ou score de fraude eleve, clause C-04). Ces signaux ne constituent pas une preuve de fraude ; le dossier est transmis a un gestionnaire pour revue.
+Significant risk signals were found in this claim (contradictions between documents and/or a high fraud score, clause C-04). These signals are not proof of fraud; the claim is sent to an expert for review.
 
-Nous restons a votre disposition pour toute question.
+Please do not hesitate to contact us with any questions.
 
-L'equipe VeriClaim Mutual
+The VeriClaim Mutual team

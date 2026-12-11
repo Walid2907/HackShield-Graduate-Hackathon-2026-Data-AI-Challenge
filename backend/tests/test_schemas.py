@@ -4,6 +4,7 @@ from pathlib import Path
 import jsonschema
 import pytest
 from pydantic import ValidationError
+
 from vericlaim.schemas import (
     AgentResult,
     Decision,
@@ -95,8 +96,8 @@ def test_decision_matches_results_expectations_shape():
         confidence=0.91,
         needs_human_review=False,
         explanation=(
-            "Collision couverte. Le montant eligible est le devis de 1850 EUR "
-            "moins la franchise de 300 EUR."
+            "Collision covered. The eligible amount is the 1850 EUR quote minus the "
+            "300 EUR deductible."
         ),
     )
     assert decision.eligible_amount_eur == 1550

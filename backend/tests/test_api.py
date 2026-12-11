@@ -126,11 +126,11 @@ def test_unknown_policy_still_comes_back_as_a_routed_decision(server):
 @pytest.mark.parametrize(
     "overrides, message",
     [
-        ({"incidentDate": "17/11/2026"}, "AAAA-MM-JJ"),
-        ({"incidentType": "earthquake"}, "Type de sinistre"),
-        ({"declaredAmountEur": -5}, "montant"),
-        ({"attachments": [{"name": "virus.exe", "contentBase64": "AAAA"}]}, "non accepté"),
-        ({"attachments": [{"name": "a.txt", "contentBase64": "%%%"}]}, "illisible"),
+        ({"incidentDate": "17/11/2026"}, "YYYY-MM-DD"),
+        ({"incidentType": "earthquake"}, "incident type"),
+        ({"declaredAmountEur": -5}, "amount"),
+        ({"attachments": [{"name": "virus.exe", "contentBase64": "AAAA"}]}, "not accepted"),
+        ({"attachments": [{"name": "a.txt", "contentBase64": "%%%"}]}, "unreadable"),
     ],
 )
 def test_bad_requests_are_refused_with_a_readable_message(server, overrides, message):

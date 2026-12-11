@@ -4,7 +4,7 @@ import { getCases } from "@/lib/data";
 export default function ClaimsPage() {
   return (
     <div>
-      <h1 className="text-4xl font-bold">Les dossiers</h1>
+      <h1 className="text-4xl font-bold">The claims</h1>
       <ul className="mt-10 grid gap-x-8 gap-y-10 md:grid-cols-2">
         {getCases().map((c) => (
           <li key={c.claimId}>

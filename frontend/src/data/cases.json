@@ -36,7 +36,7 @@
     "eligibleAmountEur": 1550.0,
     "confidence": 0.9,
     "needsHumanReview": false,
-    "explanation": "Collision couverte (clause C-01). Montant eligible : devis de 1850 EUR moins franchise de 300 EUR = 1550 EUR (clause C-05).",
+    "explanation": "Collision covered (clause C-01). Eligible amount: quote of 1850 EUR minus a deductible of 300 EUR = 1550 EUR (clause C-05).",
     "errorStates": [],
     "citations": [
       {
@@ -52,152 +52,152 @@
       {
         "id": "ev-form-incident-date",
         "kind": "evidence",
-        "text": "La date du sinistre declaree est le 2026-11-17."
+        "text": "The declared incident date is 2026-11-17."
       },
       {
         "id": "ev-pdf-estimate-amount",
         "kind": "evidence",
-        "text": "Montant total TTC : 1850 EUR"
+        "text": "Total amount incl. VAT: 1850 EUR"
       },
       {
         "id": "ev-image-left-side-damage",
         "kind": "evidence",
-        "text": "L'image montre un dommage (moderate) sur la zone : portiere avant gauche."
+        "text": "The picture shows moderate damage on: front-left door."
       }
     ],
     "trace": [
       {
         "name": "validate",
         "status": "ok",
-        "latencyMs": 0.9115799330174923,
+        "latencyMs": 0.2983030863106251,
         "detail": null
       },
       {
         "name": "form",
         "status": "ok",
-        "latencyMs": 0.1400732435286045,
+        "latencyMs": 0.4973290488123894,
         "detail": null
       },
       {
         "name": "image:damage-left-side.svg",
         "status": "ok",
-        "latencyMs": 1.7004958353936672,
+        "latencyMs": 0.1238873228430748,
         "detail": null
       },
       {
         "name": "pdf:repair-estimate.txt",
         "status": "ok",
-        "latencyMs": 0.8025853894650936,
+        "latencyMs": 0.05879811942577362,
         "detail": null
       },
       {
         "name": "fraud",
         "status": "ok",
-        "latencyMs": 0.02393638715147972,
+        "latencyMs": 0.03517698496580124,
         "detail": null
       },
       {
         "name": "consistency",
         "status": "ok",
-        "latencyMs": 0.03001885488629341,
+        "latencyMs": 0.017443206161260605,
         "detail": null
       },
       {
         "name": "clause_lookup",
         "status": "ok",
-        "latencyMs": 0.8832160383462906,
+        "latencyMs": 0.10718079283833504,
         "detail": null
       },
       {
         "name": "arbiter",
         "status": "ok",
-        "latencyMs": 0.080897007137537,
+        "latencyMs": 0.07420917972922325,
         "detail": null
       },
       {
         "name": "letter",
         "status": "ok",
-        "latencyMs": 0.012556090950965881,
+        "latencyMs": 0.012279022485017776,
         "detail": null
       }
     ],
-    "letter": "Madame, Monsieur,\n\nApres examen de votre dossier (CLM-SYN-001), nous vous confirmons la prise en charge de ce sinistre. Le montant eligible au remboursement est de 1550 EUR, deduction faite de la franchise applicable.\n\nReferences contractuelles : C-01, C-05.\n\nCollision couverte (clause C-01). Montant eligible : devis de 1850 EUR moins franchise de 300 EUR = 1550 EUR (clause C-05).\n\nNous restons a votre disposition pour toute question.\n\nL'equipe VeriClaim Mutual",
+    "letter": "Dear policyholder,\n\nAfter reviewing your claim (CLM-SYN-001), we confirm that it is covered. The eligible amount is 1550 EUR, after the applicable deductible.\n\nPolicy references: C-01, C-05.\n\nCollision covered (clause C-01). Eligible amount: quote of 1850 EUR minus a deductible of 300 EUR = 1550 EUR (clause C-05).\n\nPlease do not hesitate to contact us with any questions.\n\nThe VeriClaim Mutual team",
     "evidences": [
       {
         "id": "ev-form-incident-date",
         "sourceType": "form",
         "sourceRef": "claim.json#/incident/date",
-        "claim": "La date du sinistre declaree est le 2026-11-17.",
+        "claim": "The declared incident date is 2026-11-17.",
         "confidence": 1.0
       },
       {
         "id": "ev-form-incident-type",
         "sourceType": "form",
         "sourceRef": "claim.json#/incident/type",
-        "claim": "Le type de sinistre declare est : collision.",
+        "claim": "The declared incident type is: collision.",
         "confidence": 1.0
       },
       {
         "id": "ev-form-incident-description",
         "sourceType": "form",
         "sourceRef": "claim.json#/incident/description",
-        "claim": "Description declaree : Lateral impact while parking.",
+        "claim": "Declared description: Lateral impact while parking.",
         "confidence": 1.0
       },
       {
         "id": "ev-form-declared-amount",
         "sourceType": "form",
         "sourceRef": "claim.json#/incident/estimated_amount_eur",
-        "claim": "Le montant declare par l'assure est de 1850 EUR.",
+        "claim": "The policyholder claims 1850 EUR.",
         "confidence": 1.0
       },
       {
         "id": "ev-form-policy-coverage",
         "sourceType": "form",
         "sourceRef": "claim.json#/policy/coverage",
-        "claim": "La police couvre : collision_damage, theft, glass.",
+        "claim": "The policy covers: collision damage, theft, glass.",
         "confidence": 1.0
       },
       {
         "id": "ev-form-policy-deductible",
         "sourceType": "form",
         "sourceRef": "claim.json#/policy/deductible_eur",
-        "claim": "La franchise applicable est de 300 EUR.",
+        "claim": "The applicable deductible is 300 EUR.",
         "confidence": 1.0
       },
       {
         "id": "ev-image-left-side-damage",
         "sourceType": "image",
         "sourceRef": "damage-left-side.svg#portiere-avant-gauche",
-        "claim": "L'image montre un dommage (moderate) sur la zone : portiere avant gauche.",
+        "claim": "The picture shows moderate damage on: front-left door.",
         "confidence": 0.9
       },
       {
         "id": "ev-pdf-estimate-amount",
         "sourceType": "pdf",
         "sourceRef": "repair-estimate.txt#Montant total TTC",
-        "claim": "Montant total TTC : 1850 EUR",
+        "claim": "Total amount incl. VAT: 1850 EUR",
         "confidence": 0.99
       },
       {
         "id": "ev-pdf-estimate-date",
         "sourceType": "pdf",
         "sourceRef": "repair-estimate.txt#Date du devis",
-        "claim": "Date du devis : 2026-11-18",
+        "claim": "Quote date: 2026-11-18",
         "confidence": 0.95
       },
       {
         "id": "ev-pdf-estimate-reference",
         "sourceType": "pdf",
         "sourceRef": "repair-estimate.txt#Reference",
-        "claim": "Reference : DEV-001",
+        "claim": "Reference: DEV-001",
         "confidence": 0.95
       },
       {
         "id": "ev-pdf-estimate-zone",
         "sourceType": "pdf",
         "sourceRef": "repair-estimate.txt#Zone",
-        "claim": "Zone : aile avant gauche et portiere avant gauche",
+        "claim": "Repaired area: aile avant gauche et portiere avant gauche",
         "confidence": 0.9
       },
       {
@@ -247,7 +247,7 @@
     "eligibleAmountEur": null,
     "confidence": 1.0,
     "needsHumanReview": true,
-    "explanation": "Une piece essentielle (devis de reparation) est manquante pour statuer sur la couverture. L'absence de piece ne constitue pas, par elle-meme, un signal de fraude (clause C-03). Dossier transmis pour revue humaine.",
+    "explanation": "An essential document (the repair quote) is missing, so coverage cannot be decided. A missing document is not, by itself, a fraud signal (clause C-03). Sent to a claims handler for review.",
     "errorStates": [],
     "citations": [
       {
@@ -258,108 +258,108 @@
       {
         "id": "ev-form-incident-type",
         "kind": "evidence",
-        "text": "Le type de sinistre declare est : collision."
+        "text": "The declared incident type is: collision."
       }
     ],
     "trace": [
       {
         "name": "validate",
         "status": "ok",
-        "latencyMs": 0.5870331078767776,
+        "latencyMs": 0.4132627509534359,
         "detail": null
       },
       {
         "name": "form",
         "status": "ok",
-        "latencyMs": 0.052980147302150726,
+        "latencyMs": 0.06288988515734673,
         "detail": null
       },
       {
         "name": "image:damage-front-bumper.svg",
         "status": "ok",
-        "latencyMs": 0.6446712650358677,
+        "latencyMs": 0.13406295329332352,
         "detail": null
       },
       {
         "name": "fraud",
         "status": "ok",
-        "latencyMs": 0.015531666576862335,
+        "latencyMs": 0.022893305867910385,
         "detail": null
       },
       {
         "name": "consistency",
         "status": "ok",
-        "latencyMs": 0.022795982658863068,
+        "latencyMs": 0.022205989807844162,
         "detail": null
       },
       {
         "name": "clause_lookup",
         "status": "ok",
-        "latencyMs": 0.07031392306089401,
+        "latencyMs": 0.07428508251905441,
         "detail": null
       },
       {
         "name": "arbiter",
         "status": "ok",
-        "latencyMs": 0.03861915320158005,
+        "latencyMs": 0.0424850732088089,
         "detail": null
       },
       {
         "name": "letter",
         "status": "ok",
-        "latencyMs": 0.009605195373296738,
+        "latencyMs": 0.00927317887544632,
         "detail": null
       }
     ],
-    "letter": "Madame, Monsieur,\n\nVotre dossier (CLM-SYN-002) est en cours d'examen. Une ou plusieurs pieces manquent pour statuer sur la couverture ; il a ete transmis a un gestionnaire pour revue humaine.\n\nReferences contractuelles : C-03.\n\nUne piece essentielle (devis de reparation) est manquante pour statuer sur la couverture. L'absence de piece ne constitue pas, par elle-meme, un signal de fraude (clause C-03). Dossier transmis pour revue humaine.\n\nNous restons a votre disposition pour toute question.\n\nL'equipe VeriClaim Mutual",
+    "letter": "Dear policyholder,\n\nYour claim (CLM-SYN-002) is under review. One or more documents are missing to decide on coverage; it has been sent to a claims handler for review.\n\nPolicy references: C-03.\n\nAn essential document (the repair quote) is missing, so coverage cannot be decided. A missing document is not, by itself, a fraud signal (clause C-03). Sent to a claims handler for review.\n\nPlease do not hesitate to contact us with any questions.\n\nThe VeriClaim Mutual team",
     "evidences": [
       {
         "id": "ev-form-incident-date",
         "sourceType": "form",
         "sourceRef": "claim.json#/incident/date",
-        "claim": "La date du sinistre declaree est le 2026-11-20.",
+        "claim": "The declared incident date is 2026-11-20.",
         "confidence": 1.0
       },
       {
         "id": "ev-form-incident-type",
         "sourceType": "form",
         "sourceRef": "claim.json#/incident/type",
-        "claim": "Le type de sinistre declare est : collision.",
+        "claim": "The declared incident type is: collision.",
         "confidence": 1.0
       },
       {
         "id": "ev-form-incident-description",
         "sourceType": "form",
         "sourceRef": "claim.json#/incident/description",
-        "claim": "Description declaree : Front impact at low speed.",
+        "claim": "Declared description: Front impact at low speed.",
         "confidence": 1.0
       },
       {
         "id": "ev-form-declared-amount",
         "sourceType": "form",
         "sourceRef": "claim.json#/incident/estimated_amount_eur",
-        "claim": "Le montant declare par l'assure est de 4200 EUR.",
+        "claim": "The policyholder claims 4200 EUR.",
         "confidence": 1.0
       },
       {
         "id": "ev-form-policy-coverage",
         "sourceType": "form",
         "sourceRef": "claim.json#/policy/coverage",
-        "claim": "La police couvre : collision_damage, theft, glass.",
+        "claim": "The policy covers: collision damage, theft, glass.",
         "confidence": 1.0
       },
       {
         "id": "ev-form-policy-deductible",
         "sourceType": "form",
         "sourceRef": "claim.json#/policy/deductible_eur",
-        "claim": "La franchise applicable est de 500 EUR.",
+        "claim": "The applicable deductible is 500 EUR.",
         "confidence": 1.0
       },
       {
         "id": "ev-image-front-bumper-clear",
         "sourceType": "image",
         "sourceRef": "damage-front-bumper.svg#pare-chocs-avant",
-        "claim": "L'image ne montre pas de dommage notable sur la zone : pare-chocs avant.",
+        "claim": "The picture shows no notable damage on: front bumper.",
         "confidence": 0.86
       },
       {
@@ -403,14 +403,14 @@
     "fraudScore": 1.0,
     "fraudRisk": "high",
     "fraudSignals": [
-      "Le devis (2026-11-18) est date avant le sinistre declare (2026-11-25).",
-      "Montant declare (9800 EUR) incoherent avec le devis (1850 EUR).",
-      "Description emploie un vocabulaire vague/incertain (alleged, overnight) : \"Major damage reported after an alleged overnight incident.\""
+      "The quote (2026-11-18) is dated before the declared incident (2026-11-25).",
+      "Claimed amount (9800 EUR) does not match the quote (1850 EUR).",
+      "The description uses vague or uncertain wording (alleged, overnight): \"Major damage reported after an alleged overnight incident.\""
     ],
     "eligibleAmountEur": null,
     "confidence": 0.6,
     "needsHumanReview": true,
-    "explanation": "Des signaux de risque significatifs ont ete releves sur ce dossier (contradictions entre pieces et/ou score de fraude eleve, clause C-04). Ces signaux ne constituent pas une preuve de fraude ; le dossier est transmis a un gestionnaire pour revue.",
+    "explanation": "Significant risk signals were found in this claim (contradictions between documents and/or a high fraud score, clause C-04). These signals are not proof of fraud; the claim is sent to an expert for review.",
     "errorStates": [],
     "citations": [
       {
@@ -426,162 +426,162 @@
       {
         "id": "ev-form-incident-date",
         "kind": "evidence",
-        "text": "La date du sinistre declaree est le 2026-11-25."
+        "text": "The declared incident date is 2026-11-25."
       },
       {
         "id": "ev-pdf-estimate-date",
         "kind": "evidence",
-        "text": "Date du devis : 2026-11-18"
+        "text": "Quote date: 2026-11-18"
       },
       {
         "id": "ev-form-declared-amount",
         "kind": "evidence",
-        "text": "Le montant declare par l'assure est de 9800 EUR."
+        "text": "The policyholder claims 9800 EUR."
       },
       {
         "id": "ev-pdf-estimate-amount",
         "kind": "evidence",
-        "text": "Montant total TTC : 1850 EUR"
+        "text": "Total amount incl. VAT: 1850 EUR"
       },
       {
         "id": "ev-image-left-side-damage",
         "kind": "evidence",
-        "text": "L'image montre un dommage (moderate) sur la zone : portiere avant gauche."
+        "text": "The picture shows moderate damage on: front-left door."
       }
     ],
     "trace": [
       {
         "name": "validate",
         "status": "ok",
-        "latencyMs": 0.4061632789671421,
+        "latencyMs": 0.44766999781131744,
         "detail": null
       },
       {
         "name": "form",
         "status": "ok",
-        "latencyMs": 0.03664987161755562,
+        "latencyMs": 0.04510115832090378,
         "detail": null
       },
       {
         "name": "image:damage-left-side.svg",
         "status": "ok",
-        "latencyMs": 0.3185281530022621,
+        "latencyMs": 0.1693516969680786,
         "detail": null
       },
       {
         "name": "pdf:repair-estimate.txt",
         "status": "ok",
-        "latencyMs": 0.15981681644916534,
+        "latencyMs": 0.23276777938008308,
         "detail": null
       },
       {
         "name": "fraud",
         "status": "ok",
-        "latencyMs": 0.028347130864858627,
+        "latencyMs": 0.01859990879893303,
         "detail": null
       },
       {
         "name": "consistency",
         "status": "ok",
-        "latencyMs": 0.030365772545337677,
+        "latencyMs": 0.014502089470624924,
         "detail": null
       },
       {
         "name": "clause_lookup",
         "status": "ok",
-        "latencyMs": 0.08060084655880928,
+        "latencyMs": 0.04416797310113907,
         "detail": null
       },
       {
         "name": "arbiter",
         "status": "ok",
-        "latencyMs": 0.05943933501839638,
+        "latencyMs": 0.03458186984062195,
         "detail": null
       },
       {
         "name": "letter",
         "status": "ok",
-        "latencyMs": 0.011085066944360733,
+        "latencyMs": 0.0059478916227817535,
         "detail": null
       }
     ],
-    "letter": "Madame, Monsieur,\n\nVotre dossier (CLM-SYN-003) presente des elements necessitant une verification complementaire avant toute decision de couverture. Il a ete transmis a un gestionnaire pour revue. Cette verification ne constitue pas une accusation et ne prejuge pas de la decision finale.\n\nReferences contractuelles : C-01, C-04.\n\nDes signaux de risque ont ete releves lors de l'examen automatise de ce dossier (ils ne constituent pas une preuve de fraude) : Le devis (2026-11-18) est date avant le sinistre declare (2026-11-25).; Montant declare (9800 EUR) incoherent avec le devis (1850 EUR).; Description emploie un vocabulaire vague/incertain (alleged, overnight) : \"Major damage reported after an alleged overnight incident.\".\n\nDes signaux de risque significatifs ont ete releves sur ce dossier (contradictions entre pieces et/ou score de fraude eleve, clause C-04). Ces signaux ne constituent pas une preuve de fraude ; le dossier est transmis a un gestionnaire pour revue.\n\nNous restons a votre disposition pour toute question.\n\nL'equipe VeriClaim Mutual",
+    "letter": "Dear policyholder,\n\nYour claim (CLM-SYN-003) needs additional checks before any coverage decision. It has been sent to an expert for review. This check is not an accusation and does not prejudge the final decision.\n\nPolicy references: C-01, C-04.\n\nRisk signals were found during the automated review of this claim (they are not proof of fraud): The quote (2026-11-18) is dated before the declared incident (2026-11-25).; Claimed amount (9800 EUR) does not match the quote (1850 EUR).; The description uses vague or uncertain wording (alleged, overnight): \"Major damage reported after an alleged overnight incident.\".\n\nSignificant risk signals were found in this claim (contradictions between documents and/or a high fraud score, clause C-04). These signals are not proof of fraud; the claim is sent to an expert for review.\n\nPlease do not hesitate to contact us with any questions.\n\nThe VeriClaim Mutual team",
     "evidences": [
       {
         "id": "ev-form-incident-date",
         "sourceType": "form",
         "sourceRef": "claim.json#/incident/date",
-        "claim": "La date du sinistre declaree est le 2026-11-25.",
+        "claim": "The declared incident date is 2026-11-25.",
         "confidence": 1.0
       },
       {
         "id": "ev-form-incident-type",
         "sourceType": "form",
         "sourceRef": "claim.json#/incident/type",
-        "claim": "Le type de sinistre declare est : collision.",
+        "claim": "The declared incident type is: collision.",
         "confidence": 1.0
       },
       {
         "id": "ev-form-incident-description",
         "sourceType": "form",
         "sourceRef": "claim.json#/incident/description",
-        "claim": "Description declaree : Major damage reported after an alleged overnight incident.",
+        "claim": "Declared description: Major damage reported after an alleged overnight incident.",
         "confidence": 1.0
       },
       {
         "id": "ev-form-declared-amount",
         "sourceType": "form",
         "sourceRef": "claim.json#/incident/estimated_amount_eur",
-        "claim": "Le montant declare par l'assure est de 9800 EUR.",
+        "claim": "The policyholder claims 9800 EUR.",
         "confidence": 1.0
       },
       {
         "id": "ev-form-policy-coverage",
         "sourceType": "form",
         "sourceRef": "claim.json#/policy/coverage",
-        "claim": "La police couvre : collision_damage.",
+        "claim": "The policy covers: collision damage.",
         "confidence": 1.0
       },
       {
         "id": "ev-form-policy-deductible",
         "sourceType": "form",
         "sourceRef": "claim.json#/policy/deductible_eur",
-        "claim": "La franchise applicable est de 750 EUR.",
+        "claim": "The applicable deductible is 750 EUR.",
         "confidence": 1.0
       },
       {
         "id": "ev-image-left-side-damage",
         "sourceType": "image",
         "sourceRef": "damage-left-side.svg#portiere-avant-gauche",
-        "claim": "L'image montre un dommage (moderate) sur la zone : portiere avant gauche.",
+        "claim": "The picture shows moderate damage on: front-left door.",
         "confidence": 0.9
       },
       {
         "id": "ev-pdf-estimate-amount",
         "sourceType": "pdf",
         "sourceRef": "repair-estimate.txt#Montant total TTC",
-        "claim": "Montant total TTC : 1850 EUR",
+        "claim": "Total amount incl. VAT: 1850 EUR",
         "confidence": 0.99
       },
       {
         "id": "ev-pdf-estimate-date",
         "sourceType": "pdf",
         "sourceRef": "repair-estimate.txt#Date du devis",
-        "claim": "Date du devis : 2026-11-18",
+        "claim": "Quote date: 2026-11-18",
         "confidence": 0.95
       },
       {
         "id": "ev-pdf-estimate-reference",
         "sourceType": "pdf",
         "sourceRef": "repair-estimate.txt#Reference",
-        "claim": "Reference : DEV-001",
+        "claim": "Reference: DEV-001",
         "confidence": 0.95
       },
       {
         "id": "ev-pdf-estimate-zone",
         "sourceType": "pdf",
         "sourceRef": "repair-estimate.txt#Zone",
-        "claim": "Zone : aile avant gauche et portiere avant gauche",
+        "claim": "Repaired area: aile avant gauche et portiere avant gauche",
         "confidence": 0.9
       },
       {
@@ -629,7 +629,7 @@
     "eligibleAmountEur": null,
     "confidence": 1.0,
     "needsHumanReview": false,
-    "explanation": "Le sinistre declare (mechanical_failure) n'entre pas dans le champ des garanties couvertes par le contrat (clause C-02). Refus automatique.",
+    "explanation": "The declared incident (mechanical_failure) is outside the cover provided by the policy (clause C-02). Declined automatically.",
     "errorStates": [],
     "citations": [
       {
@@ -640,134 +640,134 @@
       {
         "id": "ev-form-incident-type",
         "kind": "evidence",
-        "text": "Le type de sinistre declare est : mechanical_failure."
+        "text": "The declared incident type is: mechanical_failure."
       },
       {
         "id": "ev-form-policy-coverage",
         "kind": "evidence",
-        "text": "La police couvre : third_party_liability."
+        "text": "The policy covers: third party liability."
       }
     ],
     "trace": [
       {
         "name": "validate",
         "status": "ok",
-        "latencyMs": 0.5882387049496174,
+        "latencyMs": 0.23836176842451096,
         "detail": null
       },
       {
         "name": "form",
         "status": "ok",
-        "latencyMs": 0.031191855669021606,
+        "latencyMs": 0.03188475966453552,
         "detail": null
       },
       {
         "name": "pdf:repair-estimate.txt",
         "status": "ok",
-        "latencyMs": 0.08891429752111435,
+        "latencyMs": 0.05390401929616928,
         "detail": null
       },
       {
         "name": "fraud",
         "status": "ok",
-        "latencyMs": 0.014523975551128387,
+        "latencyMs": 0.016036443412303925,
         "detail": null
       },
       {
         "name": "consistency",
         "status": "ok",
-        "latencyMs": 0.00792602077126503,
+        "latencyMs": 0.008391216397285461,
         "detail": null
       },
       {
         "name": "clause_lookup",
         "status": "ok",
-        "latencyMs": 0.05229376256465912,
+        "latencyMs": 0.04608696326613426,
         "detail": null
       },
       {
         "name": "arbiter",
         "status": "ok",
-        "latencyMs": 0.026653055101633072,
+        "latencyMs": 0.026941299438476562,
         "detail": null
       },
       {
         "name": "letter",
         "status": "ok",
-        "latencyMs": 0.005512963980436325,
+        "latencyMs": 0.005485024303197861,
         "detail": null
       }
     ],
-    "letter": "Madame, Monsieur,\n\nApres examen de votre dossier (CLM-SYN-004), nous ne sommes pas en mesure de prendre en charge ce sinistre au titre de votre contrat.\n\nReferences contractuelles : C-02.\n\nLe sinistre declare (mechanical_failure) n'entre pas dans le champ des garanties couvertes par le contrat (clause C-02). Refus automatique.\n\nNous restons a votre disposition pour toute question.\n\nL'equipe VeriClaim Mutual",
+    "letter": "Dear policyholder,\n\nAfter reviewing your claim (CLM-SYN-004), we are unable to cover it under your policy.\n\nPolicy references: C-02.\n\nThe declared incident (mechanical_failure) is outside the cover provided by the policy (clause C-02). Declined automatically.\n\nPlease do not hesitate to contact us with any questions.\n\nThe VeriClaim Mutual team",
     "evidences": [
       {
         "id": "ev-form-incident-date",
         "sourceType": "form",
         "sourceRef": "claim.json#/incident/date",
-        "claim": "La date du sinistre declaree est le 2026-11-28.",
+        "claim": "The declared incident date is 2026-11-28.",
         "confidence": 1.0
       },
       {
         "id": "ev-form-incident-type",
         "sourceType": "form",
         "sourceRef": "claim.json#/incident/type",
-        "claim": "Le type de sinistre declare est : mechanical_failure.",
+        "claim": "The declared incident type is: mechanical_failure.",
         "confidence": 1.0
       },
       {
         "id": "ev-form-incident-description",
         "sourceType": "form",
         "sourceRef": "claim.json#/incident/description",
-        "claim": "Description declaree : Engine failure without a collision.",
+        "claim": "Declared description: Engine failure without a collision.",
         "confidence": 1.0
       },
       {
         "id": "ev-form-declared-amount",
         "sourceType": "form",
         "sourceRef": "claim.json#/incident/estimated_amount_eur",
-        "claim": "Le montant declare par l'assure est de 3100 EUR.",
+        "claim": "The policyholder claims 3100 EUR.",
         "confidence": 1.0
       },
       {
         "id": "ev-form-policy-coverage",
         "sourceType": "form",
         "sourceRef": "claim.json#/policy/coverage",
-        "claim": "La police couvre : third_party_liability.",
+        "claim": "The policy covers: third party liability.",
         "confidence": 1.0
       },
       {
         "id": "ev-form-policy-deductible",
         "sourceType": "form",
         "sourceRef": "claim.json#/policy/deductible_eur",
-        "claim": "La franchise applicable est de 0 EUR.",
+        "claim": "The applicable deductible is 0 EUR.",
         "confidence": 1.0
       },
       {
         "id": "ev-pdf-estimate-amount",
         "sourceType": "pdf",
         "sourceRef": "repair-estimate.txt#Montant total TTC",
-        "claim": "Montant total TTC : 1850 EUR",
+        "claim": "Total amount incl. VAT: 1850 EUR",
         "confidence": 0.99
       },
       {
         "id": "ev-pdf-estimate-date",
         "sourceType": "pdf",
         "sourceRef": "repair-estimate.txt#Date du devis",
-        "claim": "Date du devis : 2026-11-18",
+        "claim": "Quote date: 2026-11-18",
         "confidence": 0.95
       },
       {
         "id": "ev-pdf-estimate-reference",
         "sourceType": "pdf",
         "sourceRef": "repair-estimate.txt#Reference",
-        "claim": "Reference : DEV-001",
+        "claim": "Reference: DEV-001",
         "confidence": 0.95
       },
       {
         "id": "ev-pdf-estimate-zone",
         "sourceType": "pdf",
         "sourceRef": "repair-estimate.txt#Zone",
-        "claim": "Zone : aile avant gauche et portiere avant gauche",
+        "claim": "Repaired area: aile avant gauche et portiere avant gauche",
         "confidence": 0.9
       },
       {

@@ -26,11 +26,11 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     response = await fetch(`${API_BASE}${path}`, init);
   } catch {
-    throw new ApiOffline("Le service d'analyse ne répond pas.");
+    throw new ApiOffline("The analysis service is not answering.");
   }
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(body.error ?? `Erreur ${response.status}`);
+    throw new Error(body.error ?? `Error ${response.status}`);
   }
   return body as T;
 }

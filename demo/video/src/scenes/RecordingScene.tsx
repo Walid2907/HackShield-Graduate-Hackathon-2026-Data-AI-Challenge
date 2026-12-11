@@ -1,13 +1,5 @@
-import {
-  AbsoluteFill,
-  Audio,
-  interpolate,
-  staticFile,
-  useCurrentFrame,
-  useVideoConfig,
-} from "remotion";
+import { AbsoluteFill, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Video } from "@remotion/media";
-import { SceneCaptions } from "../components/Captions";
 import steps from "../../public/data/steps.json";
 
 type StepHighlight = {
@@ -24,8 +16,8 @@ type StepHighlight = {
 const RECORDING_WIDTH = 1920;
 const RECORDING_HEIGHT = 1080;
 const TRANSITION_FRAMES = 15;
-const MAX_ZOOM = 1.55;
-const PADDING = 1.55;
+const MAX_ZOOM = 1.3; // a gentle push-in towards each highlighted element
+const PADDING = 1.6;
 
 function buildZoomKeyframes(highlights: StepHighlight[], fps: number) {
   // interpolate() needs >= 2 points; a scene with zero logged highlights still needs a
@@ -93,10 +85,8 @@ export const RecordingScene: React.FC<{ scene: string }> = ({ scene }) => {
           transformOrigin: "0 0",
         }}
       >
-        <Video src={staticFile(`recordings/${scene}.webm`)} />
+        <Video src={staticFile(`recordings/${scene}.webm`)} muted />
       </AbsoluteFill>
-      <Audio src={staticFile(`audio/${scene}.mp3`)} />
-      <SceneCaptions file={`captions/${scene}.json`} />
     </AbsoluteFill>
   );
 };

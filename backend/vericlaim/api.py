@@ -141,24 +141,24 @@ def _text(payload: dict, key: str, label: str, required: bool = True) -> str:
     if value is None:
         value = ""
     if not isinstance(value, str):
-        raise BadRequest(f"Le champ « {label} » doit être du texte.")
+        raise BadRequest(f"The field \"{label}\" must be text.")
     value = value.strip()
     if required and not value:
-        raise BadRequest(f"Le champ « {label} » est obligatoire.")
+        raise BadRequest(f"The field \"{label}\" is required.")
     if len(value) > MAX_TEXT_CHARS:
-        raise BadRequest(f"Le champ « {label} » dépasse {MAX_TEXT_CHARS} caractères.")
+        raise BadRequest(f"The field \"{label}\" is longer than {MAX_TEXT_CHARS} characters.")
     return value
 
 
 def _safe_file_name(raw_name: object, taken: set[str]) -> str:
     if not isinstance(raw_name, str) or not raw_name.strip():
-        raise BadRequest("Chaque pièce jointe doit avoir un nom de fichier.")
+        raise BadRequest("Every attachment needs a file name.")
     base = Path(raw_name.replace("\\", "/")).name
     stem, suffix = os.path.splitext(base)
     suffix = suffix.lower()
     if suffix not in _EXTENSION_TO_SOURCE_TYPE:
         allowed = ", ".join(sorted(_EXTENSION_TO_SOURCE_TYPE))
-        raise BadRequest(f"Type de fichier non accepté : {base}. Types acceptés : {allowed}.")
+        raise BadRequest(f"File type not accepted: {base}. Accepted types: {allowed}.")
     stem = _SAFE_NAME.sub("-", stem).strip(".-") or "piece"
     name = f"{stem[:60]}{suffix}"
     n = 2
@@ -171,42 +171,42 @@ def _safe_file_name(raw_name: object, taken: set[str]) -> str:
 
 def _validate_submission(payload: object) -> tuple[dict, list[tuple[str, bytes]]]:
     if not isinstance(payload, dict):
-        raise BadRequest("Le corps de la requête doit être un objet JSON.")
+        raise BadRequest("The request body must be a JSON object.")
 
-    incident_date = _text(payload, "incidentDate", "date de l'accident")
+    incident_date = _text(payload, "incidentDate", "incident date")
     if not _DATE.match(incident_date):
-        raise BadRequest("La date de l'accident doit être au format AAAA-MM-JJ.")
-    incident_type = _text(payload, "incidentType", "type de sinistre")
+        raise BadRequest("The incident date must use the YYYY-MM-DD format.")
+    incident_type = _text(payload, "incidentType", "incident type")
     if incident_type not in INCIDENT_TYPES:
-        raise BadRequest(f"Type de sinistre inconnu : {incident_type}.")
-    description = _text(payload, "description", "récit de l'assuré", required=False)
-    policy_id = _text(payload, "policyId", "contrat")
+        raise BadRequest(f"Unknown incident type: {incident_type}.")
+    description = _text(payload, "description", "description", required=False)
+    policy_id = _text(payload, "policyId", "policy")
 
     amount = payload.get("declaredAmountEur")
     if amount is not None and (
         isinstance(amount, bool) or not isinstance(amount, (int, float)) or amount < 0
     ):
-        raise BadRequest("Le montant demandé doit être un nombre positif.")
+        raise BadRequest("The claimed amount must be a positive number.")
 
     raw_files = payload.get("attachments") or []
     if not isinstance(raw_files, list):
-        raise BadRequest("Les pièces jointes doivent être une liste.")
+        raise BadRequest("Attachments must be a list.")
     if len(raw_files) > MAX_FILES:
-        raise BadRequest(f"{MAX_FILES} pièces jointes au maximum.")
+        raise BadRequest(f"At most {MAX_FILES} attachments.")
     files: list[tuple[str, bytes]] = []
     taken: set[str] = {"claim.json"}
     for item in raw_files:
         if not isinstance(item, dict):
-            raise BadRequest("Pièce jointe mal formée.")
+            raise BadRequest("Malformed attachment.")
         name = _safe_file_name(item.get("name"), taken)
         try:
             content = base64.b64decode(item.get("contentBase64") or "", validate=True)
         except (binascii.Error, ValueError) as exc:
-            raise BadRequest(f"Contenu illisible pour la pièce {name}.") from exc
+            raise BadRequest(f"Unreadable content for attachment {name}.") from exc
         if not content:
-            raise BadRequest(f"La pièce {name} est vide.")
+            raise BadRequest(f"Attachment {name} is empty.")
         if len(content) > MAX_FILE_BYTES:
-            raise BadRequest(f"La pièce {name} dépasse {MAX_FILE_BYTES // (1024 * 1024)} Mo.")
+            raise BadRequest(f"Attachment {name} is over {MAX_FILE_BYTES // (1024 * 1024)} MB.")
         files.append((name, content))
 
     claim = {
@@ -282,19 +282,19 @@ def make_handler(service: ClaimService) -> type[BaseHTTPRequestHandler]:
                 return self._json(HTTPStatus.OK, [v for v in views if v is not None])
             if len(parts) == 3 and parts[:2] == ["api", "claims"]:
                 if not CLAIM_ID_PATTERN.match(parts[2]):
-                    return self._error(HTTPStatus.NOT_FOUND, "Dossier introuvable.")
+                    return self._error(HTTPStatus.NOT_FOUND, "Claim not found.")
                 view = service.view(parts[2])
                 if view is None:
-                    return self._error(HTTPStatus.NOT_FOUND, "Dossier introuvable.")
+                    return self._error(HTTPStatus.NOT_FOUND, "Claim not found.")
                 return self._json(HTTPStatus.OK, view)
             if len(parts) == 5 and parts[:2] == ["api", "claims"] and parts[3] == "files":
                 if not CLAIM_ID_PATTERN.match(parts[2]):
-                    return self._error(HTTPStatus.NOT_FOUND, "Pièce introuvable.")
+                    return self._error(HTTPStatus.NOT_FOUND, "Attachment not found.")
                 path = service.attachment(parts[2], parts[4])
                 if path is None or not path.is_file():
-                    return self._error(HTTPStatus.NOT_FOUND, "Pièce introuvable.")
+                    return self._error(HTTPStatus.NOT_FOUND, "Attachment not found.")
                 return self._file(path)
-            return self._error(HTTPStatus.NOT_FOUND, "Adresse inconnue.")
+            return self._error(HTTPStatus.NOT_FOUND, "Unknown address.")
 
         def _file(self, path: Path) -> None:
             data = path.read_bytes()
@@ -310,20 +310,20 @@ def make_handler(service: ClaimService) -> type[BaseHTTPRequestHandler]:
 
         def do_POST(self) -> None:  # noqa: N802
             if urlparse(self.path).path.rstrip("/") != "/api/claims":
-                return self._error(HTTPStatus.NOT_FOUND, "Adresse inconnue.")
+                return self._error(HTTPStatus.NOT_FOUND, "Unknown address.")
             try:
                 length = int(self.headers.get("Content-Length") or 0)
             except ValueError:
-                return self._error(HTTPStatus.BAD_REQUEST, "Taille de requête invalide.")
+                return self._error(HTTPStatus.BAD_REQUEST, "Invalid request size.")
             if length <= 0:
-                return self._error(HTTPStatus.BAD_REQUEST, "Requête vide.")
+                return self._error(HTTPStatus.BAD_REQUEST, "Empty request.")
             if length > MAX_BODY_BYTES:
-                return self._error(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "Dossier trop volumineux.")
+                return self._error(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "Claim too large.")
             try:
                 payload = json.loads(self.rfile.read(length).decode("utf-8"))
                 view = service.submit(payload)
             except (UnicodeDecodeError, json.JSONDecodeError):
-                return self._error(HTTPStatus.BAD_REQUEST, "Requête illisible (JSON attendu).")
+                return self._error(HTTPStatus.BAD_REQUEST, "Unreadable request (JSON expected).")
             except BadRequest as exc:
                 return self._error(HTTPStatus.BAD_REQUEST, str(exc))
             return self._json(HTTPStatus.CREATED, view)

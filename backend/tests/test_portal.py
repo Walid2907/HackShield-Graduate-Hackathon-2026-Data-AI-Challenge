@@ -18,8 +18,8 @@ def test_portal_main_writes_html_with_all_four_cases_and_resolved_citations(tmp_
 
     # Dashboard section carries the dev-set-only disclosure and the real metrics, not just
     # a bare "it works" page.
-    assert "Dev set uniquement" in content
-    assert "Tableau de bord" in content
+    assert "Dev set only" in content
+    assert "Evaluation dashboard" in content
 
 
 def test_citation_text_resolves_both_evidence_and_clause_ids():
@@ -45,7 +45,7 @@ def test_citation_text_reports_missing_evidence_instead_of_crashing():
         fraud=FraudInfo(score=0.0, signals=[]),
         consistency=ConsistencyInfo(status="consistent", issues=[]),
     )
-    assert "introuvable" in portal._citation_text("ev-does-not-exist", empty_store)
+    assert "not found" in portal._citation_text("ev-does-not-exist", empty_store)
 
 
 def test_degraded_agent_step_is_visibly_flagged_not_silently_absent(monkeypatch, tmp_path):

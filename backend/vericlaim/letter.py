@@ -1,17 +1,17 @@
-"""French draft settlement letter. `draft_letter` is the original deterministic template,
-built from the Decision only — no LLM, no file IO (CLAUDE.md: deterministic over LLM
-wherever a rule is enough). `draft_letter_enhanced` is what the orchestrator actually calls:
-an optional rewrite by a local model (role "letter", CLAUDE.md's Stack section) when
+"""Draft settlement letter (English). `draft_letter` is the original deterministic
+template, built from the Decision only -- no LLM, no file IO (CLAUDE.md: deterministic over
+LLM wherever a rule is enough). `draft_letter_enhanced` is what the orchestrator actually
+calls: an optional rewrite by a local model (role "letter", CLAUDE.md's Stack section) when
 VERICLAIM_LETTER=llm is set and a local Ollama server is running, self-checked against the
 same rules below and discarded in favor of the deterministic template if it fails any of
-them or the call errors for any reason — so the orchestrator's letter step is never worse
+them or the call errors for any reason -- so the orchestrator's letter step is never worse
 than, only possibly better than, `draft_letter` alone, and is bit-for-bit identical to it
 by default.
 
 CLAUDE.md rule 5: a fraud score is never presented as proof. The fraud paragraph always
-says "signaux de risque" ("risk signals") and "ne constitue pas une preuve" ("not proof"),
-never "fraude detectee" ("fraud detected") — `letter_passes_rules` enforces this on an LLM
-letter the same way the deterministic template already guarantees it by construction.
+says "risk signals" and "not proof of fraud", never "fraud detected" -- `letter_passes_rules`
+enforces this on an LLM letter the same way the deterministic template already guarantees
+it by construction.
 """
 
 from __future__ import annotations
@@ -21,8 +21,8 @@ import json
 from . import llm_client
 from .schemas import Decision
 
-GREETING = "Madame, Monsieur,"
-SIGNOFF = "Nous restons a votre disposition pour toute question.\n\nL'equipe VeriClaim Mutual"
+GREETING = "Dear policyholder,"
+SIGNOFF = "Please do not hesitate to contact us with any questions.\n\nThe VeriClaim Mutual team"
 
 
 def _format_amount(amount: float) -> str:
@@ -34,36 +34,34 @@ def _format_amount(amount: float) -> str:
 def _decision_paragraph(decision: Decision) -> str:
     if decision.decision == "covered":
         paragraph = (
-            f"Apres examen de votre dossier ({decision.claim_id}), nous vous confirmons la "
-            f"prise en charge de ce sinistre. Le montant eligible au remboursement est de "
-            f"{_format_amount(decision.eligible_amount_eur)} EUR, deduction faite de la "
-            f"franchise applicable."
+            f"After reviewing your claim ({decision.claim_id}), we confirm that it is "
+            f"covered. The eligible amount is "
+            f"{_format_amount(decision.eligible_amount_eur)} EUR, after the applicable "
+            f"deductible."
         )
         if decision.needs_human_review:
             # covered + needs_human_review happens when the arbiter flags an ambiguous
             # consistency result or low confidence -- the amount above is provisional
             # until a human confirms it, not a final promise.
             paragraph += (
-                " Cette prise en charge reste provisoire : le dossier a ete transmis a un "
-                "gestionnaire pour confirmation avant tout versement."
+                " This cover is provisional: the claim has been sent to a claims handler "
+                "for confirmation before any payment."
             )
         return paragraph
     if decision.decision == "not_covered":
         return (
-            f"Apres examen de votre dossier ({decision.claim_id}), nous ne sommes pas en "
-            f"mesure de prendre en charge ce sinistre au titre de votre contrat."
+            f"After reviewing your claim ({decision.claim_id}), we are unable to cover it "
+            f"under your policy."
         )
     if decision.route == "fraud_review":
         return (
-            f"Votre dossier ({decision.claim_id}) presente des elements necessitant une "
-            f"verification complementaire avant toute decision de couverture. Il a ete "
-            f"transmis a un gestionnaire pour revue. Cette verification ne constitue pas "
-            f"une accusation et ne prejuge pas de la decision finale."
+            f"Your claim ({decision.claim_id}) needs additional checks before any coverage "
+            f"decision. It has been sent to an expert for review. This check is not an "
+            f"accusation and does not prejudge the final decision."
         )
     return (
-        f"Votre dossier ({decision.claim_id}) est en cours d'examen. Une ou plusieurs "
-        f"pieces manquent pour statuer sur la couverture ; il a ete transmis a un "
-        f"gestionnaire pour revue humaine."
+        f"Your claim ({decision.claim_id}) is under review. One or more documents are "
+        f"missing to decide on coverage; it has been sent to a claims handler for review."
     )
 
 
@@ -71,15 +69,15 @@ def _clause_paragraph(decision: Decision) -> str | None:
     clause_ids = [c for c in decision.citations if not c.startswith("ev-")]
     if not clause_ids:
         return None
-    return "References contractuelles : " + ", ".join(clause_ids) + "."
+    return "Policy references: " + ", ".join(clause_ids) + "."
 
 
 def _fraud_paragraph(decision: Decision) -> str | None:
     if not decision.fraud_signals:
         return None
     return (
-        "Des signaux de risque ont ete releves lors de l'examen automatise de ce dossier "
-        "(ils ne constituent pas une preuve de fraude) : " + "; ".join(decision.fraud_signals) + "."
+        "Risk signals were found during the automated review of this claim (they are not "
+        "proof of fraud): " + "; ".join(decision.fraud_signals) + "."
     )
 
 
@@ -93,7 +91,13 @@ def draft_letter(decision: Decision) -> str:
     return "\n\n".join(paragraphs)
 
 
-_FRAUD_PROOF_PHRASES = ("fraude detectee", "fraude confirmee", "preuve de fraude etablie")
+_FRAUD_PROOF_PHRASES = (
+    "fraud detected",
+    "fraud confirmed",
+    "proven fraud",
+    "fraude detectee",
+    "fraude confirmee",
+)
 
 
 def letter_passes_rules(text: str, decision: Decision) -> bool:
@@ -108,11 +112,12 @@ def letter_passes_rules(text: str, decision: Decision) -> bool:
     mentions_decision = any(
         kw in lowered
         for kw in (
-            "prise en charge",
-            "pris en charge",  # "le dossier est pris en charge" (adjectival, not the noun)
-            "pas en mesure de prendre en charge",
-            "en cours d'examen",
-            "gestionnaire",
+            "is covered",
+            "it is covered",
+            "unable to cover",
+            "under review",
+            "claims handler",
+            "expert",
         )
     )
     mentions_amount = (
@@ -124,14 +129,13 @@ def letter_passes_rules(text: str, decision: Decision) -> bool:
 
 
 _LETTER_LLM_PROMPT = (
-    "Ecris une courte lettre de reglement en francais pour un assure, en francais "
-    "courant et professionnel, a partir UNIQUEMENT des champs de cette Decision JSON -- "
-    "n'invente aucun fait qui n'y figure pas. Mentionne la decision, le montant eligible "
-    "s'il existe, et cite chaque identifiant de clause present dans \"citations\" "
-    "(ceux qui ne commencent pas par \"ev-\"). Si des signaux de fraude sont presents, "
-    "presente-les comme des signaux a verifier, jamais comme une preuve, et n'ecris "
-    "jamais \"fraude detectee\" ou une formule equivalente. Termine par une formule de "
-    "politesse. Reponds uniquement avec le texte de la lettre, sans commentaire."
+    "Write a short settlement letter in plain, professional English for a policyholder, "
+    "using ONLY the fields of this Decision JSON -- do not invent any fact that is not in "
+    "it. State the decision, the eligible amount if there is one, and cite every clause id "
+    "listed in \"citations\" (those that do not start with \"ev-\"). If fraud signals "
+    "are present, present them as signals to be checked, never as proof, and never write "
+    "\"fraud detected\" or any equivalent. End with a polite closing. Reply with the "
+    "letter text only, no comment."
 )
 
 

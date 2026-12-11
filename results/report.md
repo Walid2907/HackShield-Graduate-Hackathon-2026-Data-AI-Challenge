@@ -8,7 +8,7 @@
 - Route accuracy: 100%
 - Fraud-risk bucket accuracy: 100%
 - Invalid-citation rate: 0% (must be 0%)
-- Mean per-claim latency: 1.14 ms (deterministic, offline, in-process Python -- no LLM/network call in this run)
+- Mean per-claim latency: 1.07 ms (deterministic, offline, in-process Python -- no LLM/network call in this run)
 
 | claim_id | decision | route | fraud_risk | citations |
 | --- | --- | --- | --- | --- |

@@ -1,74 +1,74 @@
-# Script de demonstration (< 5 minutes)
+# Demo script (< 5 minutes)
 
-Suit le format de `SUBMISSION.md` : dossier entrant -> sorties des specialistes ->
-EvidenceStore + preuves -> decision/citations/fraude -> cas degrade. Toutes les commandes
-se lancent depuis la racine du depot, apres `make install`.
+Follows the `SUBMISSION.md` format: incoming claim -> specialist outputs -> EvidenceStore +
+evidence -> decision/citations/fraud -> degraded case. Every command runs from the
+repository root, after `make install`.
 
-Une video de ~97s suit ce meme script (titre -> architecture -> les 3 cas -> page
-« Peut-on s'y fier ? » -> resultats) : [demo/vericlaim-demo.mp4](../demo/vericlaim-demo.mp4).
-Pour la regenerer, voir [demo/video/README.md](../demo/video/README.md). Utile en
-complement de ce script pour une presentation asynchrone ; le script ci-dessous reste la
-reference pour la soutenance en direct.
+A silent guided-tour video with background music follows the same path through the portal
+(home -> a claim and its proof -> submitting a claim -> the pipeline -> "Can you trust
+it?"): [demo/vericlaim-demo.mp4](../demo/vericlaim-demo.mp4). To rebuild it, see
+[demo/video/README.md](../demo/video/README.md). It complements this script for an
+asynchronous presentation; the script below stays the reference for the live presentation.
 
-## 0. Avant de commencer (hors chrono)
+## 0. Before starting (off the clock)
 
 ```bash
 make install
 make test
 ```
 
-Dit a l'oral : "Tout tourne en local, sans cle API -- aucun appel LLM dans ce mode."
+Say: "Everything runs locally, with no API key -- no model call in this mode."
 
-## 1. Cas normal -- CLM-SYN-001 (collision couverte) — ~1 min
+## 1. Normal case -- CLM-SYN-001 (covered collision) -- ~1 min
 
 ```bash
 make run CLAIM=CLM-SYN-001
 ```
 
-A montrer dans la sortie JSON :
+Show in the JSON output:
 - `"decision": "covered"`, `"route": "automatic"`.
-- `"citations"` : clauses `C-01`/`C-05` + les `evidence_id` precis (`ev-form-incident-date`,
-  `ev-pdf-estimate-amount`, `ev-image-left-side-damage`) -- chaque citation pointe vers une
-  preuve reelle dans l'EvidenceStore, jamais un texte libre.
-- `"eligible_amount_eur": 1550.0` -- devis 1850 EUR moins franchise 300 EUR (clause C-05).
-- La lettre generee : `results/letters/CLM-SYN-001.txt`.
+- `"citations"`: clauses `C-01`/`C-05` + the exact `evidence_id`s (`ev-form-incident-date`,
+  `ev-pdf-estimate-amount`, `ev-image-left-side-damage`) -- every citation points to real
+  evidence in the EvidenceStore, never free text.
+- `"eligible_amount_eur": 1550.0` -- a 1850 EUR quote minus a 300 EUR deductible (clause C-05).
+- The generated letter: `results/letters/CLM-SYN-001.txt`.
 
-A dire : "La clause C-05 et le montant viennent tous les deux d'une piece citee par son id,
-pas d'un calcul invisible."
+Say: "Clause C-05 and the amount both come from a document cited by its id, not from a
+hidden calculation."
 
-## 2. Cas suspect -- CLM-SYN-003 (revue fraude) — ~1.5 min
+## 2. Suspicious case -- CLM-SYN-003 (fraud review) -- ~1.5 min
 
 ```bash
 make run CLAIM=CLM-SYN-003
 ```
 
-A montrer :
-- `"route": "fraud_review"`, `"fraud_score": 1.0`, `"fraud_signals"` : 3 signaux nommes
-  (devis date avant le sinistre, montant incoherent, vocabulaire vague).
-- `"citations"` inclut `C-04` (contradiction) en plus de `C-01`.
-- `"explanation"` dit explicitement "ne constituent pas une preuve de fraude" -- jamais
-  "fraude detectee" (CLAUDE.md regle 5).
-- `runs/CLM-SYN-003/trace.json` : chaque etape (form, document, image, fraud, consistency,
-  clause_lookup, arbiter, letter) avec son statut et sa latence.
+Show:
+- `"route": "fraud_review"`, `"fraud_score": 1.0`, `"fraud_signals"`: 3 named signals (quote
+  dated before the incident, mismatching amount, vague wording).
+- `"citations"` includes `C-04` (contradiction) as well as `C-01`.
+- `"explanation"` says explicitly "These signals are not proof of fraud" -- never "fraud
+  detected" (CLAUDE.md rule 5).
+- `runs/CLM-SYN-003/trace.json`: every step (form, document, image, fraud, consistency,
+  clause_lookup, arbiter, letter) with its status and latency.
 
-A dire : "Le score est un ensemble de signaux explicables ; la decision finale reste
-`undetermined`, transmise a un gestionnaire humain -- jamais une accusation automatique."
+Say: "The score is a set of explainable signals; the final decision stays `undetermined`,
+sent to an expert -- never an automatic accusation."
 
-## 3. Cas degrade -- CLM-SYN-002 (piece manquante) — ~1 min
+## 3. Degraded case -- CLM-SYN-002 (missing document) -- ~1 min
 
 ```bash
 make run CLAIM=CLM-SYN-002
 ```
 
-A montrer :
+Show:
 - `"decision": "undetermined"`, `"route": "human_review"`, `"citations": ["C-03", ...]`.
-- `"fraud_score": 0.0`, `"fraud_signals": []` -- **l'absence de piece n'est pas un signal de
-  fraude** (clause C-03, CLAUDE.md regle 5), meme si le dossier part en revue humaine.
+- `"fraud_score": 0.0`, `"fraud_signals": []` -- **a missing document is not a fraud
+  signal** (clause C-03, CLAUDE.md rule 5), even though the claim goes to human review.
 
-A dire : "Une piece manquante n'est jamais traitee comme un indice de fraude -- c'est juste
-un dossier incomplet, route vers un humain."
+Say: "A missing document is never treated as a sign of fraud -- it is just an incomplete
+claim, routed to a human."
 
-## 4. Garanties de fond (si le temps le permet, ~0.5 min) — citation inventee + arbitre aveugle
+## 4. Core guarantees (if time allows, ~0.5 min) -- invented citation + blind arbiter
 
 ```bash
 pytest backend/tests/test_arbiter.py::test_arbiter_rejects_a_citation_that_was_never_embedded_in_the_store -q
@@ -76,49 +76,47 @@ pytest backend/tests/test_orchestrator.py::test_perturbation_invented_citation_i
 pytest backend/tests/test_arbiter.py::test_arbiter_module_imports_no_file_or_io_module -q
 ```
 
-A dire : "Une citation inventee est rejetee explicitement, pas corrigee en silence, et
-l'arbitre lui-meme n'importe aucun module de fichier/IO -- il ne peut pas lire une piece
-brute meme s'il le voulait."
+Say: "An invented citation is rejected explicitly, not silently fixed, and the arbiter
+itself imports no file/IO module -- it could not read a raw document even if it wanted to."
 
-## 5. Le portail du jury (alternative visuelle aux etapes 1-3) — ~2 min
+## 5. The jury portal (visual alternative to steps 1-3) -- ~2 min
 
 ```bash
-make api    # terminal 1 : API locale (depot d'un dossier)
-make web    # terminal 2 : http://localhost:3000
+make api    # terminal 1: local API (submitting a claim)
+make web    # terminal 2: http://localhost:3000
 ```
 
-A montrer :
-- Page d'accueil : les 4 dossiers avec leur tampon (« Pris en charge », « À vérifier par un
-  expert », « À compléter », « Non couvert »).
-- Dossier 3 : les pieces envoyees, les notes retenues, puis « Voir la preuve » sur une
-  raison -- la note citee est surlignee en jaune.
-- « Comment ça marche » : le parcours complet en 11 etapes, avec la sortie de secours de
-  chaque etape.
-- « Déposer un dossier » -> « Remplir avec un exemple » -> « Analyser le dossier » : la
-  decision arrive avec la meme chaine que les 4 dossiers.
-- « Peut-on s'y fier ? » : attendu vs obtenu, les 3 pieges, les limites.
+Show:
+- Home page: the 4 claims with their stamp ("Covered", "Expert check", "Incomplete",
+  "Not covered").
+- Claim 3: the documents sent, the notes taken, then "See the proof" on a reason -- the
+  cited note is highlighted in yellow.
+- "How it works": the full pipeline in 11 steps, with each step's fallback.
+- "Submit a claim" -> "Fill with an example" -> "Analyse the claim": the decision comes back
+  through the same chain as the 4 claims.
+- "Can you trust it?": expected vs actual, the 3 traps, the limits.
 
-A dire : "Tout ce qu'on voit vient de la vraie chaine ; aucun texte d'ecran n'est ecrit a
-la main pour un dossier, sauf la phrase « Ce qu'il faut remarquer »."
+Say: "Everything on screen comes from the real chain; no screen text is hand-written for a
+claim, except the one-line 'What to notice'."
 
-## 6. Evaluation (si demande) — ~0.5 min
+## 6. Evaluation (if asked) -- ~0.5 min
 
 ```bash
 make eval
 cat results/report.md
 ```
 
-A dire en une phrase : "Ces 4 cas sont a la fois nos donnees de demo et nos seules donnees
-de test -- pas de held-out set separe cette session, dit explicitement en premiere ligne du
-rapport plutot que presente comme une generalisation."
+Say in one sentence: "These 4 cases are both our demo data and our only test data -- no
+separate held-out set, stated in the report's first line rather than presented as
+generalisation."
 
-## Questions anticipees -> ou regarder
+## Expected questions -> where to look
 
-| Question | Reponse courte | Fichier a l'appui |
+| Question | Short answer | Supporting file |
 | --- | --- | --- |
-| Deterministe vs probabiliste ? | Deterministe partout ou une regle suffit ; le modele de vision local ne lit que les images que les regles ne savent pas lire ; arbitre et lettre par modele seulement sur demande. | `docs/decisions.md` (M19, M22b), `docs/limits.md` |
-| Nouveau dossier ? | Par le site (« Déposer un dossier », `make api`) ou un dossier dans `data/inbox/` ; meme chaine, jamais dans les metriques. | `backend/vericlaim/api.py`, `docs/decisions.md` (M21) |
-| Comment l'arbitre reste aveugle ? | Un seul argument (`EvidenceStore`), aucun import fichier/IO, teste par AST. | `backend/vericlaim/arbiter.py`, `test_arbiter_module_imports_no_file_or_io_module` |
-| Citation inventee ? | Rejetee -> `citation_invalid` -> `human_review`, jamais corrigee en silence. | `backend/vericlaim/contract/citations.py`, perturbation `invented_citation` |
-| Cas obligatoirement humains ? | Piece manquante (C-03), contradiction/fraude elevee, confiance basse, consistance ambigue. | `backend/vericlaim/arbiter.py` |
-| Mesure / non mesure ? | Les 4 cas + 3 perturbations ; pas de held-out set, pas de precision/rappel/F1 a n=4. | `results/report.md`, `docs/limits.md` |
+| Deterministic vs probabilistic? | Deterministic wherever a rule is enough; the local vision model only reads pictures the rules cannot read; arbiter and letter by a model only on request. | `docs/decisions.md` (M19, M22b), `docs/limits.md` |
+| A new claim? | Through the site ("Submit a claim", `make api`) or a folder in `data/inbox/`; same chain, never in the metrics. | `backend/vericlaim/api.py`, `docs/decisions.md` (M21) |
+| How does the arbiter stay blind? | A single argument (`EvidenceStore`), no file/IO import, tested at AST level. | `backend/vericlaim/arbiter.py`, `test_arbiter_module_imports_no_file_or_io_module` |
+| An invented citation? | Rejected -> `citation_invalid` -> `human_review`, never silently fixed. | `backend/vericlaim/contract/citations.py`, perturbation `invented_citation` |
+| Cases that must go to a human? | Missing document (C-03), contradiction/high fraud risk, low confidence, ambiguous consistency. | `backend/vericlaim/arbiter.py` |
+| Measured / not measured? | The 4 cases + 3 perturbations; no held-out set, no precision/recall/F1 at n=4. | `results/report.md`, `docs/limits.md` |

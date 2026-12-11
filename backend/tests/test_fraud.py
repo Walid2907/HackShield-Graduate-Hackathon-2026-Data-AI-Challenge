@@ -48,8 +48,8 @@ def test_syn_003_is_high_risk_with_named_signals():
     info = assess(_facts_for("CLM-SYN-003"))
     assert info.score >= REVIEW_THRESHOLD
     assert len(info.signals) == 3
-    assert any("devis" in s and "avant" in s for s in info.signals)
-    assert any("incoherent" in s for s in info.signals)
+    assert any("quote" in s and "before" in s for s in info.signals)
+    assert any("does not match" in s for s in info.signals)
     assert any("vague" in s for s in info.signals)
 
 
@@ -73,7 +73,7 @@ def test_estimate_before_incident_signal_fires_for_a_covered_collision_claim():
     )
     info = assess(facts)
     assert info.score > 0
-    assert any("avant" in s for s in info.signals)
+    assert any("before" in s for s in info.signals)
 
 
 def test_estimate_before_incident_signal_does_not_fire_for_non_collision():
@@ -109,7 +109,7 @@ def test_policy_recently_started_signal_fires_within_threshold():
     )
     info = assess(facts)
     assert info.score > 0
-    assert any("pris effet" in s for s in info.signals)
+    assert any("took effect" in s for s in info.signals)
 
 
 def test_policy_started_long_ago_does_not_trigger_the_signal():

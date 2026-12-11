@@ -1,152 +1,163 @@
 # VeriClaim Hackathon
 
-VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le systeme recoit un dossier de sinistre automobile et produit une decision traceable, un score de risque de fraude et un projet de lettre.
+VeriClaim is a prototype for triaging and deciding insurance claims. The system receives a
+car insurance claim and produces a traceable decision, a fraud risk score and a draft
+settlement letter.
 
-Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre recommande, les contrats d'echange, un dossier de demonstration et la grille d'evaluation.
+This repository is the teams' starter kit. It contains the brief, the recommended scope,
+the interface contracts, a demo claim and the evaluation grid.
 
-## Notre prototype : installer et lancer (niveau Advanced)
+## Our prototype: install and run (Advanced level)
 
-Implementation de cette equipe : `backend/vericlaim/` (package Python), niveau **Advanced**
-du brief. Deterministe par defaut -- `make install`/`make test`/`make eval`/`make run`
-n'exigent ni modele ni cle API. Une couche LLM optionnelle, **uniquement avec des modeles
-locaux** (Ollama sur cette machine, aucune API cloud, aucune cle), existe pour trois roles
-(arbitre/vision/lettre). Pour les images : les regles d'abord, puis le modele de vision
-local (s'il tourne, `make llm-serve`) pour ce que les regles ne savent pas lire (vraies
-photos, dessin sans zone connue) ; `VERICLAIM_VISION=rules` le coupe. Arbitre et lettre restent a activer avec
-`VERICLAIM_<ROLE>=llm`. `make test` et `make eval` lisent les images par les regles, pour
-des resultats identiques sur toute machine -- voir `docs/decisions.md` (M17, M19, M22).
+This team's implementation: `backend/vericlaim/` (Python package), **Advanced** level of the
+brief. Deterministic by default -- `make install`/`make test`/`make eval`/`make run` need no
+model and no API key. An optional layer with **local models only** (Ollama on this machine,
+no cloud API, no key) exists for three roles (arbiter/vision/letter). For pictures: rules
+first, then the local vision model (if it is running, `make llm-serve`) for what the rules
+cannot read (real photos, drawings without a known damage area); `VERICLAIM_VISION=rules`
+switches it off. The arbiter and the letter are switched on with `VERICLAIM_<ROLE>=llm`.
+`make test` and `make eval` read pictures with the rules, for identical results on every
+machine -- see `docs/decisions.md` (M17, M19, M22).
 
 ```bash
-make install   # pip install -e .[dev] ; verifie que pydantic/jsonschema/pytest s'importent
-make test      # pytest -- 181 tests, 100% deterministes, jamais besoin de modele
+make install   # pip install -e .[dev]; checks that pydantic/jsonschema/pytest import
+make test      # pytest -- 181 tests, fully deterministic, never needs a model
 make lint      # ruff check backend eval
-make run CLAIM=CLM-SYN-001   # execute un dossier complet, affiche la Decision en JSON
-make eval      # ecrit results/metrics.json + results/report.md
-make portal    # ecrit results/portal.html -- portail de revue + tableau de bord (statique)
-make report    # ecrit docs/VeriClaim_Rapport.pdf (besoin de `pip install reportlab`)
+make run CLAIM=CLM-SYN-001   # runs one claim end to end, prints the Decision as JSON
+make eval      # writes results/metrics.json + results/report.md
+make portal    # writes results/portal.html -- static review portal + dashboard
+make report    # writes docs/VeriClaim_Report.pdf (needs `pip install reportlab`)
 
-# Couche LLM optionnelle, modeles locaux (Ollama) :
-make llm-serve                        # serveur Ollama local (127.0.0.1:11434, CPU), a laisser tourner
-make llm-pull                         # telecharge les modeles de config/models.yaml + leurs licences
-                                      # (modeles, licences et emplacement : models/README.md)
-make install-llm                      # installe pyyaml (jamais requis par make install)
+# Optional layer, local models (Ollama):
+make llm-serve     # local Ollama server (127.0.0.1:11434, CPU), leave it running
+make llm-pull      # downloads the models in config/models.yaml + their licenses
+                   # (models, licenses and storage: models/README.md)
+make install-llm   # installs pyyaml (never required by make install)
 VERICLAIM_ARBITER=llm VERICLAIM_LETTER=llm make run CLAIM=CLM-SYN-001
-make model-bench   # /pick-model : benchmarke les modeles locaux installes
-make test-llm      # pytest -m llm -- appels reels au modele local, jamais dans make test
+make model-bench   # /pick-model: benchmarks the locally installed models
+make test-llm      # pytest -m llm -- real calls to the local model, never in make test
 ```
 
-`CLAIM` accepte `sample` (le dossier `data/sample-claim/`), l'un des 4 cas synthetiques
-(`CLM-SYN-001` a `CLM-SYN-004`, voir la table dans `CLAUDE.md`) ou l'identifiant d'un
-dossier depose dans `data/inbox/` (voir plus bas). Chaque run ecrit sa decision
-a l'ecran, sa lettre dans `results/letters/<claim_id>.txt` et sa trace dans
-`runs/<claim_id>/trace.json`.
+`CLAIM` accepts `sample` (the `data/sample-claim/` folder), one of the 4 synthetic cases
+(`CLM-SYN-001` to `CLM-SYN-004`, see the table in `CLAUDE.md`) or the id of a claim folder
+in `data/inbox/` (see below). Each run prints its decision, writes its letter to
+`results/letters/<claim_id>.txt` and its trace to `runs/<claim_id>/trace.json`.
 
-Pour le script de demonstration minute par minute : [docs/demo-script.md](docs/demo-script.md).
-Pour la video de demonstration (~97s, francais, sous-titree) : [demo/vericlaim-demo.mp4](demo/vericlaim-demo.mp4) -- la regenerer : [demo/video/README.md](demo/video/README.md).
-Pour les limites, le cout et la latence : [docs/limits.md](docs/limits.md).
-Pour le detail de chaque choix technique : [docs/decisions.md](docs/decisions.md).
-Pour la presentation courte (approche/architecture/resultats) demandee par le sujet :
-[docs/VeriClaim_Rapport.pdf](docs/VeriClaim_Rapport.pdf).
+- Minute-by-minute demo script: [docs/demo-script.md](docs/demo-script.md).
+- Demo video (silent guided tour with background music): [demo/vericlaim-demo.mp4](demo/vericlaim-demo.mp4) -- to rebuild it, see [demo/video/README.md](demo/video/README.md).
+- Limits, cost and latency: [docs/limits.md](docs/limits.md).
+- Every technical choice in detail: [docs/decisions.md](docs/decisions.md).
+- Short presentation (approach/architecture/results) asked for by the brief:
+  [docs/VeriClaim_Report.pdf](docs/VeriClaim_Report.pdf).
 
-Le portail (Next.js + TypeScript + Tailwind, voir [frontend/README.md](frontend/README.md))
-montre les 4 dossiers de demonstration, le parcours complet d'un dossier, et permet de
-**deposer un nouveau dossier** ; pour ce dernier, l'API locale doit tourner :
+The portal (Next.js + TypeScript + Tailwind, see [frontend/README.md](frontend/README.md))
+shows the 4 demo claims, the full pipeline, and lets you **submit a new claim**; for that,
+the local API must be running:
 
 ```bash
-cd frontend && npm install   # une fois
-make api         # API locale, http://127.0.0.1:8000 (depot d'un dossier, lecture des resultats)
-make web         # npm run dev -- http://localhost:3000 (depuis la racine du depot)
-make web-build   # npm run build -- export statique dans frontend/out/
+cd frontend && npm install   # once
+make api         # local API, http://127.0.0.1:8000 (submit a claim, read results)
+make web         # npm run dev -- http://localhost:3000 (from the repository root)
+make web-build   # npm run build -- static export in frontend/out/
 ```
 
-Un nouveau dossier peut aussi etre ajoute a la main : un dossier `data/inbox/<ID>/` contenant
-`claim.json` (meme forme que `data/sample-claim/claim.json`, ou `policy_id` vers
-`data/synthetic-dataset/policies.json`) et ses pieces, puis `make run CLAIM=<ID>`. Le site
-l'affiche au prochain `make web`/`make web-build`. `data/inbox/` est ignore par git.
+A new claim can also be added by hand: a folder `data/inbox/<ID>/` containing `claim.json`
+(same shape as `data/sample-claim/claim.json`, or a `policy_id` pointing to
+`data/synthetic-dataset/policies.json`) and its documents, then `make run CLAIM=<ID>`. The
+site shows it at the next `make web`/`make web-build`. `data/inbox/` is ignored by git.
 
-## Demarrage rapide (sujet du hackathon)
+## Quick start (hackathon brief)
 
-1. Lire [BRIEF.md](BRIEF.md), puis choisir un niveau d'ambition.
-2. Prendre connaissance du contrat [contracts/evidence-store.schema.json](contracts/evidence-store.schema.json).
-3. Executer la chaine sur [data/sample-claim](data/sample-claim/) -- voir la section
-   ci-dessus pour les commandes reelles de cette equipe.
-4. Mesurer le resultat avec [EVALUATION.md](EVALUATION.md).
-5. Pour noter les equipes, suivre [EVALUATOR_GUIDE.md](EVALUATOR_GUIDE.md).
-6. Completer [SUBMISSION.md](SUBMISSION.md) avant la soutenance.
-7. Pour le workflow des branches et les acces directs, suivre [COLLABORATION.md](COLLABORATION.md).
-8. Pour les resultats et metriques a fournir, suivre [RESULTS_EXPECTATIONS.md](RESULTS_EXPECTATIONS.md).
+1. Read [BRIEF.md](BRIEF.md), then choose an ambition level.
+2. Read the contract [contracts/evidence-store.schema.json](contracts/evidence-store.schema.json).
+3. Run the chain on [data/sample-claim](data/sample-claim/) -- see the section above for this
+   team's actual commands.
+4. Measure the result with [EVALUATION.md](EVALUATION.md).
+5. To grade teams, follow [EVALUATOR_GUIDE.md](EVALUATOR_GUIDE.md).
+6. Complete [SUBMISSION.md](SUBMISSION.md) before the presentation.
+7. For the branch workflow and direct access, follow [COLLABORATION.md](COLLABORATION.md).
+8. For the results and metrics to provide, follow [RESULTS_EXPECTATIONS.md](RESULTS_EXPECTATIONS.md).
 
-## Travail demande aux equipes
+## What teams are asked to do
 
-Construire un prototype qui transforme un dossier de sinistre automobile en decision exploitable et verifiable.
+Build a prototype that turns a car insurance claim into a usable, verifiable decision.
 
-Le prototype doit au minimum :
+At minimum, the prototype must:
 
-- recevoir et valider un dossier de sinistre ;
-- analyser au moins deux modalites, par exemple formulaire + image ou formulaire + document ;
-- produire des conclusions structurees dans l'EvidenceStore ;
-- rechercher les clauses pertinentes du contrat et citer les preuves utilisees ;
-- calculer un score de risque de fraude avec des signaux explicables ;
-- prendre une decision ou orienter le dossier vers une revue humaine ;
-- gerer au moins un fichier manquant, une information contradictoire ou une sortie invalide ;
-- fournir une demonstration, des tests et des mesures ;
-- documenter les choix techniques, les limites, la latence et le cout estime.
+- receive and validate a claim;
+- analyse at least two modalities, for example form + image or form + document;
+- produce structured findings in the EvidenceStore;
+- look up the relevant policy clauses and cite the evidence used;
+- compute a fraud risk score with explainable signals;
+- make a decision or route the claim to human review;
+- handle at least one missing file, one contradictory piece of information or one invalid output;
+- provide a demo, tests and measurements;
+- document the technical choices, the limits, the latency and the estimated cost.
 
-Les equipes peuvent choisir le niveau de base, intermediaire ou avance decrit dans [BRIEF.md](BRIEF.md). Elles doivent privilegier une chaine complete et mesuree plutot qu'une couverture superficielle de toutes les modalites.
+Teams can choose the basic, intermediate or advanced level described in
+[BRIEF.md](BRIEF.md). They should favour a complete, measured chain over shallow coverage of
+every modality.
 
-## Dataset principal recommande
+## Recommended main dataset
 
-Le projet recommande **VehiDE** pour l'analyse des dommages automobiles. Il contient environ 13 945 photos haute resolution et plus de 32 000 instances annotees. La page du dataset indique une licence Apache 2.0. Les instructions de telechargement reproductibles sont dans [data/vehide/README.md](data/vehide/README.md).
+The project recommends **VehiDE** for car damage analysis. It contains about 13,945
+high-resolution photos and more than 32,000 annotated instances. The dataset page states an
+Apache 2.0 license. Reproducible download instructions are in
+[data/vehide/README.md](data/vehide/README.md).
 
-Les images ne sont pas incluses dans GitHub en raison de leur taille ; chaque equipe les telecharge localement.
+The images are not included in GitHub because of their size; each team downloads them
+locally.
 
-Le pack de cas synthetiques inclut aussi des declarations, polices, clauses de contrat et resultats attendus pour tester le flux complet : [data/synthetic-dataset/README.md](data/synthetic-dataset/README.md).
+The synthetic case pack also includes declarations, policies, contract clauses and expected
+results to test the full flow: [data/synthetic-dataset/README.md](data/synthetic-dataset/README.md).
 
+## Non-negotiable principles
 
-
-## Principes non negociables
-
-- Les donnees de demonstration sont synthetiques : ne jamais deposer de donnees personnelles reelles.
-- L'arbitre ne lit que l'EvidenceStore, jamais les pieces brutes.
-- Toute affirmation de decision doit citer un `evidence_id` existant.
-- Une sortie invalide doit etre rejetee explicitement et rester observable.
-- Les secrets restent dans un fichier `.env` local et ne sont jamais commites.
+- Demo data is synthetic: never commit real personal data.
+- The arbiter reads only the EvidenceStore, never the raw documents.
+- Every decision statement must cite an existing `evidence_id`.
+- An invalid output must be rejected explicitly and stay observable.
+- Secrets stay in a local `.env` file and are never committed.
 
 ## Structure
 
 ```text
-BRIEF.md                 Sujet et objectifs
-ARCHITECTURE.md          Architecture cible et flux de demo
-DATASETS.md              Donnees autorisees et regles de confidentialite
-EVALUATION.md            Mesures et grille de notation
-SUBMISSION.md            Checklist de rendu des equipes
-EVALUATOR_GUIDE.md       Procedure de notation commune
-contracts/               Contrats JSON de l'interface entre agents
-data/sample-claim/       Dossier synthetique de demonstration
-data/synthetic-dataset/  Cas, polices et contrat synthetiques
-data/vehide/             Instructions pour le dataset image principal
+BRIEF.md                 Brief and objectives
+ARCHITECTURE.md          Target architecture and demo flow
+DATASETS.md              Allowed data and privacy rules
+EVALUATION.md            Measurements and grading grid
+SUBMISSION.md            Team submission checklist
+EVALUATOR_GUIDE.md       Common grading procedure
+contracts/               JSON contracts for the interface between agents
+data/sample-claim/       Synthetic demo claim
+data/synthetic-dataset/  Synthetic cases, policies and contract
+data/vehide/             Instructions for the main image dataset
 
-backend/vericlaim/       Implementation de cette equipe (schemas, agents, orchestrateur,
-                         llm_client.py, arbiter_llm.py -- couche LLM optionnelle, M17)
-backend/tests/           Tests pytest (4 cas, perturbations, arbitre aveugle, schemas, ...)
-config/                  models.yaml -- choix de modele par role LLM (/pick-model)
-eval/                    Mini banc d'evaluation (make eval), portail statique (make portal),
-                         export des donnees pour le frontend, model_bench.py (/pick-model)
-frontend/                Next.js + TypeScript + Tailwind -- portail pour le jury, sans jargon :
-                         les 4 dossiers, leurs preuves, la lettre, et /confiance (resultats,
-                         pieges, garanties, limites). make web / make web-build
-demo/                    record.py (Playwright), generate_narration.py (edge-tts),
-                         video/ (Remotion), vericlaim-demo.mp4 -- voir docs/decisions.md M18
-docs/                    decisions.md, limits.md, demo-script.md, VeriClaim_Rapport.pdf
+backend/vericlaim/       This team's implementation (schemas, agents, orchestrator, local
+                         API, llm_client.py, arbiter_llm.py -- optional local-model layer)
+backend/tests/           pytest tests (4 cases, perturbations, blind arbiter, schemas, API...)
+config/                  models.yaml -- model per LLM role (/pick-model)
+models/                  Local model licenses and sources (weights live outside the repo)
+eval/                    Mini eval bench (make eval), static portal (make portal),
+                         frontend data export, model_bench.py (/pick-model)
+frontend/                Next.js + TypeScript + Tailwind -- jargon-free portal for the jury:
+                         the 4 claims, their evidence, the letter, submitting a claim, the
+                         full pipeline and /trust (results, traps, guarantees, limits)
+demo/                    record.py (guided tour recorder), make_music.py, video/ (Remotion),
+                         vericlaim-demo.mp4
+docs/                    decisions.md, limits.md, demo-script.md, VeriClaim_Report.pdf
 results/                 example-decision.json, metrics.json, report.md, portal.html,
                          letters/, model-benchmark.json/.md
-runs/                    Traces d'execution par dossier, cache LLM (ignore par git)
+runs/                    Per-claim execution traces, LLM cache (ignored by git)
 ```
 
-## Services optionnels
+## Optional services
 
-Une implementation locale est acceptable. Les services suivants sont facultatifs : un fournisseur LLM, Supabase pour la persistance et Langfuse pour la tracabilite. Les equipes doivent documenter leurs choix et les limites de leur prototype.
+A local implementation is acceptable. The following services are optional: an LLM
+provider, Supabase for persistence and Langfuse for tracing. Teams must document their
+choices and the limits of their prototype.
 
-## Licence des donnees
+## Data license
 
-Chaque equipe doit verifier la licence des jeux de donnees externes utilises et l'indiquer dans sa presentation. Le dossier `data/sample-claim` est synthetique et fourni uniquement pour la demonstration.
+Each team must check the license of any external dataset used and state it in its
+presentation. The `data/sample-claim` folder is synthetic and provided for the demo only.

@@ -1,112 +1,212 @@
 [
   {
-    "scene": "normal",
-    "label": "Pris en charge, traité automatiquement.",
-    "x": 438,
-    "y": 308,
-    "width": 460,
-    "height": 151,
-    "startMs": 1383,
-    "endMs": 3990
-  },
-  {
-    "scene": "normal",
-    "label": "Montant : devis de 1 850 € moins 300 € de franchise.",
-    "x": 930,
-    "y": 308,
-    "width": 552,
-    "height": 151,
-    "startMs": 5665,
-    "endMs": 8270
-  },
-  {
-    "scene": "normal",
-    "label": "Chaque raison renvoie à une preuve réelle.",
+    "scene": "home",
+    "label": "A car insurance claim comes in. VeriClaim reviews it and explains why.",
     "x": 404,
-    "y": 308,
-    "width": 635,
-    "height": 465,
-    "startMs": 9931,
-    "endMs": 12934
+    "y": 101,
+    "width": 768,
+    "height": 158,
+    "startMs": 2960,
+    "endMs": 5766
   },
   {
-    "scene": "suspicious",
-    "label": "Transmis à un expert, sans accusation.",
+    "scene": "home",
+    "label": "Four fictional claims, each with its outcome stamp.",
+    "x": 404,
+    "y": 447,
+    "width": 1112,
+    "height": 578,
+    "startMs": 7740,
+    "endMs": 10943
+  },
+  {
+    "scene": "home",
+    "label": "You can also submit your own claim.",
+    "x": 1340,
+    "y": 514,
+    "width": 176,
+    "height": 52,
+    "startMs": 12893,
+    "endMs": 15298
+  },
+  {
+    "scene": "claim",
+    "label": "Claim 3 goes to an expert, with no accusation.",
     "x": 438,
     "y": 308,
     "width": 460,
-    "height": 184,
-    "startMs": 1380,
-    "endMs": 3985
+    "height": 151,
+    "startMs": 2829,
+    "endMs": 5633
   },
   {
-    "scene": "suspicious",
-    "label": "Trois signaux de risque, nommés et expliqués.",
+    "scene": "claim",
+    "label": "Three risk signals, each named and explained.",
     "x": 1063,
-    "y": 347,
+    "y": 360,
     "width": 453,
-    "height": 387,
-    "startMs": 5664,
-    "endMs": 8666
+    "height": 361,
+    "startMs": 7578,
+    "endMs": 10580
   },
   {
-    "scene": "suspicious",
-    "label": "L'article C-04 justifie l'examen.",
+    "scene": "claim",
+    "label": "Every reason links to its proof.",
+    "x": 898,
+    "y": 689,
+    "width": 120,
+    "height": 26,
+    "startMs": 12529,
+    "endMs": 14735
+  },
+  {
+    "scene": "claim",
+    "label": "The cited note, highlighted where it was read.",
+    "x": 425,
+    "y": 96,
+    "width": 502,
+    "height": 67,
+    "startMs": 18144,
+    "endMs": 20748
+  },
+  {
+    "scene": "claim",
+    "label": "A draft letter for the policyholder.",
+    "x": 461,
+    "y": 218,
+    "width": 654,
+    "height": 644,
+    "startMs": 22694,
+    "endMs": 25300
+  },
+  {
+    "scene": "submit",
+    "label": "One click fills in a complete example claim.",
+    "x": 812,
+    "y": 333,
+    "width": 198,
+    "height": 42,
+    "startMs": 2845,
+    "endMs": 5052
+  },
+  {
+    "scene": "submit",
+    "label": "Policy, date, incident type, amount and description.",
     "x": 404,
-    "y": 347,
-    "width": 635,
-    "height": 650,
-    "startMs": 10331,
-    "endMs": 12936
+    "y": 309,
+    "width": 630,
+    "height": 639,
+    "startMs": 8562,
+    "endMs": 11168
   },
   {
-    "scene": "degraded",
-    "label": "Devis manquant : un gestionnaire décide.",
+    "scene": "submit",
+    "label": "A damage photo and the garage quote.",
+    "x": 1066,
+    "y": 309,
+    "width": 450,
+    "height": 475,
+    "startMs": 13144,
+    "endMs": 15548
+  },
+  {
+    "scene": "submit",
+    "label": "Send it: the same chain as the demo claims runs at once.",
+    "x": 1066,
+    "y": 896,
+    "width": 450,
+    "height": 52,
+    "startMs": 17528,
+    "endMs": 19734
+  },
+  {
+    "scene": "submit",
+    "label": "Covered, handled automatically.",
     "x": 438,
     "y": 308,
     "width": 460,
     "height": 151,
-    "startMs": 1375,
-    "endMs": 3981
+    "startMs": 24010,
+    "endMs": 26614
   },
   {
-    "scene": "degraded",
-    "label": "Une pièce manquante n'est pas un signe de fraude.",
+    "scene": "submit",
+    "label": "1,550 euros: the quote minus the deductible.",
     "x": 930,
     "y": 308,
     "width": 552,
     "height": 151,
-    "startMs": 5660,
-    "endMs": 8663
+    "startMs": 28560,
+    "endMs": 31365
   },
   {
-    "scene": "dashboard",
-    "label": "4 dossiers sur 4 conformes (jeu de développement).",
+    "scene": "pipeline",
+    "label": "Three ways in, one processing chain.",
+    "x": 404,
+    "y": 405,
+    "width": 1112,
+    "height": 386,
+    "startMs": 2829,
+    "endMs": 5434
+  },
+  {
+    "scene": "pipeline",
+    "label": "Each document is read by its own specialist, in parallel.",
+    "x": 404,
+    "y": 488,
+    "width": 1112,
+    "height": 592,
+    "startMs": 7410,
+    "endMs": 10212
+  },
+  {
+    "scene": "pipeline",
+    "label": "The boundary: the decision only ever sees these notes.",
+    "x": 404,
+    "y": 456,
+    "width": 1112,
+    "height": 169,
+    "startMs": 12158,
+    "endMs": 14962
+  },
+  {
+    "scene": "pipeline",
+    "label": "An unknown reference gets the decision rejected.",
+    "x": 404,
+    "y": 420,
+    "width": 1112,
+    "height": 239,
+    "startMs": 16910,
+    "endMs": 19516
+  },
+  {
+    "scene": "trust",
+    "label": "4 of 4 claims handled exactly as expected.",
     "x": 404,
     "y": 277,
     "width": 1112,
     "height": 405,
-    "startMs": 1377,
-    "endMs": 4381
+    "startMs": 2843,
+    "endMs": 5847
   },
   {
-    "scene": "dashboard",
-    "label": "Le niveau de risque, dossier par dossier.",
+    "scene": "trust",
+    "label": "3 of 3 traps caught.",
     "x": 404,
-    "y": 357,
+    "y": 667,
     "width": 1112,
-    "height": 367,
-    "startMs": 6059,
-    "endMs": 8665
+    "height": 413,
+    "startMs": 7794,
+    "endMs": 10599
   },
   {
-    "scene": "dashboard",
-    "label": "3 pièges sur 3 déjoués.",
+    "scene": "trust",
+    "label": "And what is not proven yet, said plainly.",
     "x": 404,
-    "y": 307,
-    "width": 1112,
-    "height": 467,
-    "startMs": 10342,
-    "endMs": 13346
+    "y": 715,
+    "width": 768,
+    "height": 256,
+    "startMs": 12576,
+    "endMs": 15380
   }
 ]

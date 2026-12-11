@@ -21,7 +21,7 @@ export function LiveClaims({ knownIds }: { knownIds: string[] }) {
     <ul className="grid gap-x-8 gap-y-10 md:grid-cols-2">
       {claims.map((c) => (
         <li key={c.claimId}>
-          <CaseFolder c={c} href={`/dossier?id=${encodeURIComponent(c.claimId)}`} />
+          <CaseFolder c={c} href={`/claim?id=${encodeURIComponent(c.claimId)}`} />
         </li>
       ))}
     </ul>

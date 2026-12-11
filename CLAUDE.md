@@ -4,7 +4,7 @@
 A multimodal insurance-claim triage system for auto claims. Input: a claim folder
 (form JSON, damage images, repair estimate document, optionally audio). Output: a
 traceable decision file (coverage decision, route, fraud risk score with explainable
-signals, cited evidence, confidence) and a draft settlement letter in French.
+signals, cited evidence, confidence) and a draft settlement letter.
 
 Target: the **Advanced level** from BRIEF.md — full multimodal chain, parallel
 orchestration, an arbiter that is blind to raw files, a human review portal and an
@@ -89,7 +89,7 @@ backend/vericlaim/
   fraud.py            explainable signals + score
   consistency.py      cross-modal consistency auditor
   arbiter.py          BLIND: EvidenceStore -> Decision
-  letter.py           Decision -> French draft letter
+  letter.py           Decision -> draft settlement letter (English)
   orchestrator.py     static async graph, retries, error states, traces
   presenter.py        ClaimOutcome -> portal JSON (shared by the export and the API)
   api.py              local HTTP API: submit a claim (-> data/inbox/), read results
@@ -117,4 +117,5 @@ docs/                 decisions.md, limits.md, demo-script.md
   most conservative option (route to human review), then tell me.
 - After each milestone, add 3–5 lines to `docs/decisions.md`: what was built, which part is
   deterministic vs probabilistic, and one question the jury could ask about it with the answer.
-- Code and comments in English. Letters, UI text and the demo in French.
+- Everything in English: code, comments, docs, letters, UI text and the demo video (team
+  decision, M24). Only the starter kit's synthetic input documents stay in French.

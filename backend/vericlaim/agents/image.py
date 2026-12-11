@@ -54,6 +54,14 @@ _ZONE_KEYWORDS = [
     "arriere",
 ]
 
+# English names for display; the French keywords above stay the matching vocabulary
+# (they are what the synthetic drawings and the quote contain).
+_ZONE_LABEL_EN = {
+    "portiere avant gauche": "front-left door",
+    "pare-chocs avant": "front bumper",
+    "arriere": "rear",
+}
+
 # Per-zone extraction confidence, matching the kind of view each zone implies (a close-up
 # damage shot reads more confidently than a clear/no-damage wide shot). Falls back to a
 # conservative default for any zone added later without a tuned value.
@@ -186,13 +194,13 @@ def _run_vision_llm(
 
     if severity == "none":
         claim = (
-            f"L'image ne montre pas de dommage notable sur la zone : {zone} "
-            "(lu par le modele de vision local)."
+            f"The picture shows no notable damage on: {_ZONE_LABEL_EN.get(zone, zone)} "
+            "(read by the local vision model)."
         )
     else:
         claim = (
-            f"L'image montre un dommage ({severity}) sur la zone : {zone} "
-            "(lu par le modele de vision local)."
+            f"The picture shows {severity} damage on: {_ZONE_LABEL_EN.get(zone, zone)} "
+            "(read by the local vision model)."
         )
     evidence = Evidence(
         evidence_id=_evidence_id(path, severity),
@@ -301,9 +309,9 @@ def _read_svg_by_rules(path: Path) -> AgentResult:
 
     severity = _detect_severity(text, _has_red_overlay(root))
     if severity == "none":
-        claim = f"L'image ne montre pas de dommage notable sur la zone : {zone}."
+        claim = f"The picture shows no notable damage on: {_ZONE_LABEL_EN.get(zone, zone)}."
     else:
-        claim = f"L'image montre un dommage ({severity}) sur la zone : {zone}."
+        claim = f"The picture shows {severity} damage on: {_ZONE_LABEL_EN.get(zone, zone)}."
 
     evidence = Evidence(
         evidence_id=_evidence_id(path, severity),

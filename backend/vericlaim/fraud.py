@@ -91,7 +91,7 @@ def _estimate_before_incident(facts: FraudFacts) -> _Signal | None:
         return None
     return _Signal(
         WEIGHT_ESTIMATE_BEFORE_INCIDENT,
-        f"Le devis ({facts.estimate_date}) est date avant le sinistre declare "
+        f"The quote ({facts.estimate_date}) is dated before the declared incident "
         f"({facts.incident_date}).",
     )
 
@@ -109,7 +109,7 @@ def _amount_mismatch(facts: FraudFacts) -> _Signal | None:
         return None
     return _Signal(
         WEIGHT_AMOUNT_MISMATCH,
-        f"Montant declare ({facts.declared_amount_eur:g} EUR) incoherent avec le devis "
+        f"Claimed amount ({facts.declared_amount_eur:g} EUR) does not match the quote "
         f"({facts.estimate_amount_eur:g} EUR).",
     )
 
@@ -127,8 +127,8 @@ def _policy_recently_started(facts: FraudFacts) -> _Signal | None:
         return None
     return _Signal(
         WEIGHT_POLICY_RECENTLY_STARTED,
-        f"La police a pris effet le {facts.policy_effective_from}, "
-        f"{gap_days} jour(s) avant le sinistre.",
+        f"The policy took effect on {facts.policy_effective_from}, "
+        f"{gap_days} day(s) before the incident.",
     )
 
 
@@ -139,7 +139,7 @@ def _vague_timing(facts: FraudFacts) -> _Signal | None:
         return None
     return _Signal(
         WEIGHT_VAGUE_TIMING,
-        f"Description emploie un vocabulaire vague/incertain ({', '.join(hits)}) : "
+        f"The description uses vague or uncertain wording ({', '.join(hits)}): "
         f"\"{facts.incident_description}\"",
     )
 

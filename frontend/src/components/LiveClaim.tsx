@@ -34,18 +34,18 @@ export function LiveClaim() {
   if (!id || state.kind === "error") {
     return (
       <div className="max-w-3xl">
-        <h1 className="text-3xl font-bold">Dossier introuvable</h1>
+        <h1 className="text-3xl font-bold">Claim not found</h1>
         <p className="mt-3">
-          Ce lien ne correspond à aucun dossier. Retrouvez-les tous sur la{" "}
+          This link does not match any claim. Find them all on the{" "}
           <Link href="/" className="font-bold underline underline-offset-4">
-            page d&apos;accueil
+            home page
           </Link>
           .
         </p>
       </div>
     );
   }
-  if (state.kind === "offline") return <ApiOfflineNotice what="Pour afficher un dossier déposé," />;
-  if (state.kind === "loading") return <p>Chargement du dossier…</p>;
+  if (state.kind === "offline") return <ApiOfflineNotice what="To show a submitted claim," />;
+  if (state.kind === "loading") return <p>Loading the claim…</p>;
   return <ClaimView c={state.claim} />;
 }

@@ -25,7 +25,7 @@ def test_run_claim_matches_expected_results_end_to_end(claim_id):
     assert outcome.decision.route == expected["route"]
     assert set(expected["required_citations"]) <= set(outcome.decision.citations)
     assert outcome.decision.error_states == []
-    assert outcome.letter_text.startswith("Madame, Monsieur,")
+    assert outcome.letter_text.startswith("Dear policyholder,")
     assert all(step.status == "ok" for step in outcome.trace)
 
 
@@ -175,7 +175,7 @@ def test_perturbation_shifted_incident_date_adds_a_fraud_signal_and_flips_route(
     assert outcome.decision.route == "human_review"
     assert outcome.decision.needs_human_review is True
     assert outcome.decision.fraud_score == pytest.approx(0.4)
-    assert any("avant" in s for s in outcome.decision.fraud_signals)
+    assert any("before" in s for s in outcome.decision.fraud_signals)
     assert outcome.store.consistency.status == "ambiguous"
     assert outcome.decision.error_states == []
 

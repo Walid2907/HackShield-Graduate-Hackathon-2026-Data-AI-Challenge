@@ -1,11 +1,11 @@
-Madame, Monsieur,
+Dear policyholder,
 
-Apres examen de votre dossier (CLM-SYN-004), nous ne sommes pas en mesure de prendre en charge ce sinistre au titre de votre contrat.
+After reviewing your claim (CLM-SYN-004), we are unable to cover it under your policy.
 
-References contractuelles : C-02.
+Policy references: C-02.
 
-Le sinistre declare (mechanical_failure) n'entre pas dans le champ des garanties couvertes par le contrat (clause C-02). Refus automatique.
+The declared incident (mechanical_failure) is outside the cover provided by the policy (clause C-02). Declined automatically.
 
-Nous restons a votre disposition pour toute question.
+Please do not hesitate to contact us with any questions.
 
-L'equipe VeriClaim Mutual
+The VeriClaim Mutual team

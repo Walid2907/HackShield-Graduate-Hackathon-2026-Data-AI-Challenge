@@ -1,6 +1,6 @@
-// Plain-French wording for everything the pipeline outputs, so a reader without any
+// Plain-English wording for everything the pipeline outputs, so a reader without any
 // technical background never meets an internal code (covered, fraud_review, C-04...).
-// Fraud wording follows rule 5: risk signals and "requires review", never "fraud detected".
+// Fraud wording follows rule 5: risk signals and "needs checking", never "fraud detected".
 import type { CaseData, Decision, Route } from "@/types/case";
 
 export type Tone = "ok" | "no" | "wait";
@@ -11,25 +11,26 @@ export interface Verdict {
   route: string;
 }
 
+export const ROUTE_TEXT: Record<Route, string> = {
+  automatic: "Handled automatically, no human needed",
+  human_review: "Sent to a claims handler to decide",
+  fraud_review: "Sent to an expert to check",
+};
+
 export function verdictOf(decision: Decision, route: Route): Verdict {
-  const routeText: Record<Route, string> = {
-    automatic: "Traité automatiquement, sans intervention humaine",
-    human_review: "Transmis à un gestionnaire pour décision",
-    fraud_review: "Transmis à un expert pour vérification",
-  };
-  if (decision === "covered") return { stamp: "Pris en charge", tone: "ok", route: routeText[route] };
-  if (decision === "not_covered") return { stamp: "Non couvert", tone: "no", route: routeText[route] };
+  if (decision === "covered") return { stamp: "Covered", tone: "ok", route: ROUTE_TEXT[route] };
+  if (decision === "not_covered") return { stamp: "Not covered", tone: "no", route: ROUTE_TEXT[route] };
   return {
-    stamp: route === "fraud_review" ? "À vérifier par un expert" : "À compléter",
+    stamp: route === "fraud_review" ? "Expert check" : "Incomplete",
     tone: "wait",
-    route: routeText[route],
+    route: ROUTE_TEXT[route],
   };
 }
 
 export const RISK_LABEL: Record<string, string> = {
-  low: "Faible",
-  unknown: "Non évaluable",
-  high: "Élevé, à vérifier",
+  low: "Low",
+  unknown: "Cannot assess",
+  high: "High, needs checking",
 };
 
 export interface Story {
@@ -44,27 +45,27 @@ export interface Story {
 // one thing worth noticing in how the system handled it.
 const STORIES: Record<string, Story> = {
   "CLM-SYN-001": {
-    title: "Accrochage en se garant",
+    title: "A scrape while parking",
     notice:
-      "Le cas simple. Le système retrouve le montant du devis, retire la franchise et cite les deux articles du contrat qui le justifient.",
+      "The simple case. The system finds the amount on the quote, subtracts the deductible and cites the two policy clauses that justify it.",
     demo: true,
   },
   "CLM-SYN-002": {
-    title: "Choc à l'avant, mais pas de devis",
+    title: "Front impact, but no quote",
     notice:
-      "Une pièce manque. Le système ne devine pas : il transmet à un gestionnaire, et rappelle qu'une pièce manquante n'est pas un signe de fraude.",
+      "A document is missing. The system does not guess: it hands the claim to a claims handler, and notes that a missing document is not a sign of fraud.",
     demo: true,
   },
   "CLM-SYN-003": {
-    title: "Gros dégâts, dates qui ne collent pas",
+    title: "Major damage, dates that don't add up",
     notice:
-      "Le devis est daté avant l'accident et le montant déclaré est cinq fois plus élevé. Le système relève ces incohérences pour un expert, sans accuser personne.",
+      "The quote is dated before the accident and the claimed amount is five times higher. The system flags these inconsistencies for an expert, without accusing anyone.",
     demo: true,
   },
   "CLM-SYN-004": {
-    title: "Panne moteur, sans accident",
+    title: "Engine failure, no accident",
     notice:
-      "Le contrat ne couvre pas les pannes mécaniques. Le système refuse automatiquement et cite l'article qui l'exclut.",
+      "The policy does not cover mechanical failures. The system declines automatically and cites the clause that excludes them.",
     demo: true,
   },
 };
@@ -73,7 +74,7 @@ export function storyOf(c: CaseData): Story {
   const story = STORIES[c.claimId];
   if (story) return story;
   return {
-    title: c.input?.description || "Dossier de sinistre",
+    title: c.input?.description || "Car insurance claim",
     notice: c.explanation,
     demo: false,
   };
@@ -85,67 +86,67 @@ export function caseNumber(claimId: string): string {
 }
 
 export const CLAUSE_TITLE: Record<string, string> = {
-  "C-01": "Dommages causés par une collision",
-  "C-02": "Exclusion des pannes mécaniques",
-  "C-03": "Pièces justificatives à fournir",
-  "C-04": "Examen en cas d'incohérences",
-  "C-05": "Franchise",
+  "C-01": "Collision damage",
+  "C-02": "Mechanical failure exclusion",
+  "C-03": "Required documents",
+  "C-04": "Review when documents conflict",
+  "C-05": "Deductible",
 };
 
 export const INCIDENT_TYPE: Record<string, string> = {
   collision: "Collision",
-  mechanical_failure: "Panne mécanique",
-  theft: "Vol",
-  glass: "Bris de glace",
+  mechanical_failure: "Mechanical failure",
+  theft: "Theft",
+  glass: "Glass breakage",
 };
 
 export const COVERAGE: Record<string, string> = {
-  collision_damage: "dommages de collision",
-  theft: "vol",
-  glass: "bris de glace",
-  third_party_liability: "responsabilité civile seule",
+  collision_damage: "collision damage",
+  theft: "theft",
+  glass: "glass breakage",
+  third_party_liability: "third-party liability only",
 };
 
 export const SOURCE_LABEL: Record<string, string> = {
-  form: "Formulaire",
+  form: "Form",
   image: "Photo",
-  pdf: "Devis",
-  contract: "Contrat",
-  audio: "Enregistrement",
+  pdf: "Quote",
+  contract: "Policy",
+  audio: "Recording",
 };
 
 export const ATTACHMENT_LABEL: Record<string, string> = {
-  image: "Photo des dégâts",
-  pdf: "Devis du garage",
-  audio: "Enregistrement vocal",
+  image: "Damage photo",
+  pdf: "Garage quote",
+  audio: "Voice recording",
 };
 
 export const ERROR_LABEL: Record<string, string> = {
-  invalid_input: "Dossier illisible ou incomplet",
-  low_quality: "Pièce de qualité insuffisante",
-  extraction_failed: "Une pièce n'a pas pu être lue",
-  citation_invalid: "Justification rejetée : référence inconnue",
-  needs_human_review: "Revue humaine nécessaire",
+  invalid_input: "Unreadable or incomplete claim",
+  low_quality: "Document quality too low",
+  extraction_failed: "A document could not be read",
+  citation_invalid: "Reasoning rejected: unknown reference",
+  needs_human_review: "Human review needed",
 };
 
 export function stepLabel(name: string): string {
   const [kind, file] = name.split(":");
   const fixed: Record<string, string> = {
-    validate: "Vérification que le dossier est complet et lisible",
-    form: "Lecture du formulaire de déclaration",
-    fraud: "Recherche de signaux de risque",
-    consistency: "Comparaison des pièces entre elles",
-    clause_lookup: "Recherche des articles du contrat applicables",
-    arbiter: "Décision, prise sans accès aux fichiers d'origine",
-    letter: "Rédaction de la lettre",
+    validate: "Check that the claim is complete and readable",
+    form: "Read the claim form",
+    fraud: "Look for risk signals",
+    consistency: "Compare the documents with each other",
+    clause_lookup: "Find the policy clauses that apply",
+    arbiter: "Decide, without access to the original files",
+    letter: "Draft the letter",
   };
-  if (kind === "image") return `Analyse de la photo ${file}`;
-  if (kind === "pdf") return `Lecture du document ${file}`;
-  if (kind === "audio") return `Écoute de l'enregistrement ${file}`;
+  if (kind === "image") return `Analyse the photo ${file}`;
+  if (kind === "pdf") return `Read the document ${file}`;
+  if (kind === "audio") return `Listen to the recording ${file}`;
   return fixed[name] ?? name;
 }
 
-const euro = new Intl.NumberFormat("fr-FR", {
+const euro = new Intl.NumberFormat("en-GB", {
   style: "currency",
   currency: "EUR",
   maximumFractionDigits: 0,
@@ -158,7 +159,7 @@ export function formatEuro(value: number | null | undefined): string {
 export function formatDate(iso: string): string {
   const d = new Date(`${iso}T12:00:00Z`);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 }
 
 export function evidenceAnchor(citationId: string): string {
