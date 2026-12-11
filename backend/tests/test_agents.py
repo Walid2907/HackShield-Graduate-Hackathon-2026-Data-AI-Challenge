@@ -226,10 +226,21 @@ def test_image_agent_raster_uses_the_real_vlm_when_configured(tmp_path, monkeypa
     assert evidence.attributes["severity"] == "moderate"
 
 
-# --- M22: every picture, SVG included, goes to the local vision model first ------------
+# --- M22b: rules first, the local vision model only for what the rules cannot read -----
 
 _SAMPLE_DIR = Path(__file__).resolve().parents[2] / "data" / "sample-claim"
 _LEFT_SIDE_SVG = _SAMPLE_DIR / "damage-left-side.svg"
+
+
+def _unknown_zone_svg(tmp_path):
+    path = tmp_path / "damage-roof.svg"
+    path.write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200">'
+        "<title>Toit du vehicule</title><desc>Grele sur le toit</desc>"
+        '<rect width="400" height="200" fill="#dc4b4b"/></svg>',
+        encoding="utf-8",
+    )
+    return path
 
 
 def _model_on(monkeypatch, answer):
@@ -248,31 +259,41 @@ def _model_on(monkeypatch, answer):
     return calls
 
 
-def test_svg_goes_to_the_vision_model_by_default(monkeypatch):
-    calls = _model_on(monkeypatch, '{"zone": "portiere avant gauche", "severity": "moderate"}')
+def test_a_drawing_the_rules_can_read_never_goes_to_the_model(monkeypatch):
+    calls = _model_on(monkeypatch, '{"zone": "pare-chocs avant", "severity": "none"}')
     result = image.run(_LEFT_SIDE_SVG)
+
+    assert calls == []
+    assert result.error is None
+    assert result.detail is None
+    evidence = result.evidences[0]
+    assert evidence.attributes == {"zone": "portiere avant gauche", "severity": "moderate"}
+    assert evidence.confidence == 0.9
+
+
+def test_a_drawing_the_rules_cannot_read_goes_to_the_model(tmp_path, monkeypatch):
+    calls = _model_on(monkeypatch, '{"zone": "arriere", "severity": "moderate"}')
+    result = image.run(_unknown_zone_svg(tmp_path))
 
     assert calls == ["vision"]
     assert result.error is None
     evidence = result.evidences[0]
-    assert evidence.evidence_id == "ev-image-left-side-damage"
     assert evidence.attributes["reader"] == "vision-model"
     assert evidence.confidence == 0.7
-    assert "modele de vision local" in evidence.claim
+    assert "read by the vision model" in result.detail
 
 
-def test_svg_falls_back_to_the_rules_when_the_model_answer_is_rejected(monkeypatch):
-    _model_on(monkeypatch, '{"zone": "pierre avant gauche", "severity": "moderate"}')
-    result = image.run(_LEFT_SIDE_SVG)
+def test_a_rejected_model_answer_keeps_the_rules_outcome(tmp_path, monkeypatch):
+    _model_on(monkeypatch, '{"zone": "toit", "severity": "moderate"}')
+    result = image.run(_unknown_zone_svg(tmp_path))
 
-    assert result.error is None
-    evidence = result.evidences[0]
-    assert evidence.attributes == {"zone": "portiere avant gauche", "severity": "moderate"}
-    assert "read by rules" in result.detail
-    assert "pierre avant gauche" in result.detail
+    assert result.error == ErrorState.EXTRACTION_FAILED
+    assert result.evidences == []
+    assert "vision model answer rejected" in result.detail
+    assert "toit" in result.detail
 
 
-def test_svg_is_read_by_rules_when_no_model_server_answers(monkeypatch):
+def test_no_model_server_means_no_rendering_and_a_visible_reason(tmp_path, monkeypatch):
     import vericlaim.llm_client as llm_client_module
 
     monkeypatch.delenv("VERICLAIM_VISION", raising=False)
@@ -282,17 +303,17 @@ def test_svg_is_read_by_rules_when_no_model_server_answers(monkeypatch):
         raise AssertionError("no rendering without a server")
 
     monkeypatch.setattr(image, "render_svg_png", must_not_render)
-    result = image.run(_LEFT_SIDE_SVG)
-    assert result.error is None
-    assert result.evidences[0].attributes["zone"] == "portiere avant gauche"
+    result = image.run(_unknown_zone_svg(tmp_path))
+    assert result.error == ErrorState.EXTRACTION_FAILED
     assert "no local model server" in result.detail
 
 
 def test_raster_photo_goes_to_the_vision_model_by_default(tmp_path, monkeypatch):
-    _model_on(monkeypatch, '{"zone": "pare-chocs avant", "severity": "none"}')
+    calls = _model_on(monkeypatch, '{"zone": "pare-chocs avant", "severity": "none"}')
     path = tmp_path / "damage-front-bumper.jpg"
     path.write_bytes(b"\xff\xd8\xff\xe0fake jpeg bytes")
     result = image.run(path)
+    assert calls == ["vision"]
     assert result.error is None
     assert result.evidences[0].evidence_id == "ev-image-front-bumper-clear"
 
@@ -312,15 +333,13 @@ def test_svg_renders_to_png_without_running_its_scripts(tmp_path):
     assert png.startswith(b"\x89PNG")
 
 
-def test_pipeline_trace_records_why_a_picture_was_read_by_rules(monkeypatch):
+def test_pipeline_trace_records_why_a_photo_was_not_read(tmp_path, monkeypatch):
     import vericlaim.llm_client as llm_client_module
-    from vericlaim.orchestrator import run_claim
 
     monkeypatch.delenv("VERICLAIM_VISION", raising=False)
     monkeypatch.setattr(llm_client_module, "server_reachable", lambda: False)
-    outcome = run_claim("CLM-SYN-001")
-
-    step = next(t for t in outcome.trace if t.name.startswith("image:"))
-    assert step.status == "ok"
-    assert "no local model server" in step.detail
-    assert outcome.decision.decision == "covered"
+    photo = tmp_path / "photo.jpg"
+    photo.write_bytes(b"\xff\xd8\xff\xe0fake jpeg bytes")
+    result = image.run(photo)
+    assert result.error == ErrorState.EXTRACTION_FAILED
+    assert "vision model not used: no local model server answering" in result.detail

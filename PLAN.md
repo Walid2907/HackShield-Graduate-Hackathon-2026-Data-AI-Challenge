@@ -259,6 +259,11 @@ PDF report) similarly extend past the original scope. See each milestone's own e
   Done when: the 4 required cases match with the model on and with no server, and
   `make test` passes with no model.
 
+- [x] **M22b Pictures: rules first [ADV]** — drawings the rules can read never reach the
+  model; real photos and unreadable drawings go to the local vision model (default on,
+  closed vocabulary, reason in the trace). Done when: the 4 required cases make no model
+  call, the sample claim's 3 drawings are read correctly, a photo is read by the model.
+
 ## Deferred — not attempted this session [CUT-2H]
 
 Kept here, not deleted, so the next session knows where to resume (see RESULTS_EXPECTATIONS

@@ -2,9 +2,10 @@
 
 VeriClaim runs with **no model at all** if none is installed (`make test`, `make eval`
 and every fallback). The models below are a layer for three roles. Vision is on by
-default: when a local server answers, every picture (SVG included) is read by the vision
-model first, with the rules as fallback; `VERICLAIM_VISION=rules` switches it off. The
-arbiter and the letter are switched on with `VERICLAIM_<ROLE>=llm` (see `.env.example`). They run on this machine through
+default for what the rules cannot read: drawings are read by the rules, and only real
+photos (or a drawing without a known zone) go to the vision model when a local server
+answers; `VERICLAIM_VISION=rules` switches it off. The arbiter and the letter are switched
+on with `VERICLAIM_<ROLE>=llm` (see `.env.example`). They run on this machine through
 [Ollama](https://github.com/ollama/ollama) (MIT license), on loopback only, with no API key
 and no cloud call.
 

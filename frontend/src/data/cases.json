@@ -34,7 +34,7 @@
     "fraudRisk": "low",
     "fraudSignals": [],
     "eligibleAmountEur": 1550.0,
-    "confidence": 0.7,
+    "confidence": 0.9,
     "needsHumanReview": false,
     "explanation": "Collision couverte (clause C-01). Montant eligible : devis de 1850 EUR moins franchise de 300 EUR = 1550 EUR (clause C-05).",
     "errorStates": [],
@@ -62,62 +62,62 @@
       {
         "id": "ev-image-left-side-damage",
         "kind": "evidence",
-        "text": "L'image montre un dommage (moderate) sur la zone : portiere avant gauche (lu par le modele de vision local)."
+        "text": "L'image montre un dommage (moderate) sur la zone : portiere avant gauche."
       }
     ],
     "trace": [
       {
         "name": "validate",
         "status": "ok",
-        "latencyMs": 0.2730223350226879,
+        "latencyMs": 0.2788701094686985,
         "detail": null
       },
       {
         "name": "form",
         "status": "ok",
-        "latencyMs": 0.14219805598258972,
+        "latencyMs": 0.08262274786829948,
         "detail": null
       },
       {
         "name": "image:damage-left-side.svg",
         "status": "ok",
-        "latencyMs": 372.16569297015667,
+        "latencyMs": 0.18644705414772034,
         "detail": null
       },
       {
         "name": "pdf:repair-estimate.txt",
         "status": "ok",
-        "latencyMs": 0.34256791695952415,
+        "latencyMs": 0.15181535854935646,
         "detail": null
       },
       {
         "name": "fraud",
         "status": "ok",
-        "latencyMs": 0.03525475040078163,
+        "latencyMs": 0.03668712452054024,
         "detail": null
       },
       {
         "name": "consistency",
         "status": "ok",
-        "latencyMs": 0.01731002703309059,
+        "latencyMs": 0.026614870876073837,
         "detail": null
       },
       {
         "name": "clause_lookup",
         "status": "ok",
-        "latencyMs": 0.1128287985920906,
+        "latencyMs": 0.13166386634111404,
         "detail": null
       },
       {
         "name": "arbiter",
         "status": "ok",
-        "latencyMs": 0.07067807018756866,
+        "latencyMs": 0.08266512304544449,
         "detail": null
       },
       {
         "name": "letter",
         "status": "ok",
-        "latencyMs": 0.012179836630821228,
+        "latencyMs": 0.014195218682289124,
         "detail": null
       }
     ],
@@ -169,8 +169,8 @@
         "id": "ev-image-left-side-damage",
         "sourceType": "image",
         "sourceRef": "damage-left-side.svg#portiere-avant-gauche",
-        "claim": "L'image montre un dommage (moderate) sur la zone : portiere avant gauche (lu par le modele de vision local).",
-        "confidence": 0.7
+        "claim": "L'image montre un dommage (moderate) sur la zone : portiere avant gauche.",
+        "confidence": 0.9
       },
       {
         "id": "ev-pdf-estimate-amount",
@@ -265,49 +265,49 @@
       {
         "name": "validate",
         "status": "ok",
-        "latencyMs": 0.6105476059019566,
+        "latencyMs": 0.25577517226338387,
         "detail": null
       },
       {
         "name": "form",
         "status": "ok",
-        "latencyMs": 0.05335360765457153,
+        "latencyMs": 0.06429804489016533,
         "detail": null
       },
       {
         "name": "image:damage-front-bumper.svg",
         "status": "ok",
-        "latencyMs": 315.4243491590023,
+        "latencyMs": 0.14374405145645142,
         "detail": null
       },
       {
         "name": "fraud",
         "status": "ok",
-        "latencyMs": 0.02622092142701149,
+        "latencyMs": 0.019916333258152008,
         "detail": null
       },
       {
         "name": "consistency",
         "status": "ok",
-        "latencyMs": 0.023872125893831253,
+        "latencyMs": 0.023787841200828552,
         "detail": null
       },
       {
         "name": "clause_lookup",
         "status": "ok",
-        "latencyMs": 0.08267629891633987,
+        "latencyMs": 0.07317913696169853,
         "detail": null
       },
       {
         "name": "arbiter",
         "status": "ok",
-        "latencyMs": 0.05012005567550659,
+        "latencyMs": 0.0421302393078804,
         "detail": null
       },
       {
         "name": "letter",
         "status": "ok",
-        "latencyMs": 0.011865049600601196,
+        "latencyMs": 0.010064803063869476,
         "detail": null
       }
     ],
@@ -359,8 +359,8 @@
         "id": "ev-image-front-bumper-clear",
         "sourceType": "image",
         "sourceRef": "damage-front-bumper.svg#pare-chocs-avant",
-        "claim": "L'image ne montre pas de dommage notable sur la zone : pare-chocs avant (lu par le modele de vision local).",
-        "confidence": 0.7
+        "claim": "L'image ne montre pas de dommage notable sur la zone : pare-chocs avant.",
+        "confidence": 0.86
       },
       {
         "id": "ev-clause-c-03",
@@ -408,7 +408,7 @@
       "Description emploie un vocabulaire vague/incertain (alleged, overnight) : \"Major damage reported after an alleged overnight incident.\""
     ],
     "eligibleAmountEur": null,
-    "confidence": 0.4,
+    "confidence": 0.6,
     "needsHumanReview": true,
     "explanation": "Des signaux de risque significatifs ont ete releves sur ce dossier (contradictions entre pieces et/ou score de fraude eleve, clause C-04). Ces signaux ne constituent pas une preuve de fraude ; le dossier est transmis a un gestionnaire pour revue.",
     "errorStates": [],
@@ -446,62 +446,62 @@
       {
         "id": "ev-image-left-side-damage",
         "kind": "evidence",
-        "text": "L'image montre un dommage (moderate) sur la zone : portiere avant gauche (lu par le modele de vision local)."
+        "text": "L'image montre un dommage (moderate) sur la zone : portiere avant gauche."
       }
     ],
     "trace": [
       {
         "name": "validate",
         "status": "ok",
-        "latencyMs": 0.6173639558255672,
+        "latencyMs": 0.5966401658952236,
         "detail": null
       },
       {
         "name": "form",
         "status": "ok",
-        "latencyMs": 0.0566788949072361,
+        "latencyMs": 0.04189601168036461,
         "detail": null
       },
       {
         "name": "image:damage-left-side.svg",
         "status": "ok",
-        "latencyMs": 330.2160478197038,
+        "latencyMs": 0.1917090266942978,
         "detail": null
       },
       {
         "name": "pdf:repair-estimate.txt",
         "status": "ok",
-        "latencyMs": 0.2019559033215046,
+        "latencyMs": 0.2481602132320404,
         "detail": null
       },
       {
         "name": "fraud",
         "status": "ok",
-        "latencyMs": 0.05389004945755005,
+        "latencyMs": 0.028654932975769043,
         "detail": null
       },
       {
         "name": "consistency",
         "status": "ok",
-        "latencyMs": 0.03469875082373619,
+        "latencyMs": 0.029842834919691086,
         "detail": null
       },
       {
         "name": "clause_lookup",
         "status": "ok",
-        "latencyMs": 0.1088990829885006,
+        "latencyMs": 0.07904414087533951,
         "detail": null
       },
       {
         "name": "arbiter",
         "status": "ok",
-        "latencyMs": 0.07745111361145973,
+        "latencyMs": 0.05489913746714592,
         "detail": null
       },
       {
         "name": "letter",
         "status": "ok",
-        "latencyMs": 0.01550186425447464,
+        "latencyMs": 0.014662276953458786,
         "detail": null
       }
     ],
@@ -553,8 +553,8 @@
         "id": "ev-image-left-side-damage",
         "sourceType": "image",
         "sourceRef": "damage-left-side.svg#portiere-avant-gauche",
-        "claim": "L'image montre un dommage (moderate) sur la zone : portiere avant gauche (lu par le modele de vision local).",
-        "confidence": 0.7
+        "claim": "L'image montre un dommage (moderate) sur la zone : portiere avant gauche.",
+        "confidence": 0.9
       },
       {
         "id": "ev-pdf-estimate-amount",
@@ -652,49 +652,49 @@
       {
         "name": "validate",
         "status": "ok",
-        "latencyMs": 0.6007403135299683,
+        "latencyMs": 0.6237216293811798,
         "detail": null
       },
       {
         "name": "form",
         "status": "ok",
-        "latencyMs": 0.04630815237760544,
+        "latencyMs": 0.03634300082921982,
         "detail": null
       },
       {
         "name": "pdf:repair-estimate.txt",
         "status": "ok",
-        "latencyMs": 0.11150725185871124,
+        "latencyMs": 0.10765297338366508,
         "detail": null
       },
       {
         "name": "fraud",
         "status": "ok",
-        "latencyMs": 0.023410189896821976,
+        "latencyMs": 0.013993121683597565,
         "detail": null
       },
       {
         "name": "consistency",
         "status": "ok",
-        "latencyMs": 0.015093013644218445,
+        "latencyMs": 0.012423843145370483,
         "detail": null
       },
       {
         "name": "clause_lookup",
         "status": "ok",
-        "latencyMs": 0.06776116788387299,
+        "latencyMs": 0.08321832865476608,
         "detail": null
       },
       {
         "name": "arbiter",
         "status": "ok",
-        "latencyMs": 0.04152487963438034,
+        "latencyMs": 0.04579918459057808,
         "detail": null
       },
       {
         "name": "letter",
         "status": "ok",
-        "latencyMs": 0.00885501503944397,
+        "latencyMs": 0.009571202099323273,
         "detail": null
       }
     ],

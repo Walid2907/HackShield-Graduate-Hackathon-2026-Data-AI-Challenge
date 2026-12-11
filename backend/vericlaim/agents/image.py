@@ -1,12 +1,14 @@
-"""Image specialist. Every picture -- SVG drawings included -- goes to the local vision
-model first (role "vision", on by default since M22; switch off with
-VERICLAIM_VISION=rules). SVGs are rendered to PNG for it (`render_svg_png`).
+"""Image specialist: rules first, local vision model second (M22b).
 
-The model's answer is only accepted inside a closed vocabulary (zone from _ZONE_KEYWORDS,
-severity none/moderate). When the model is off, no local server answers, the SVG cannot be
-rendered, or the answer falls outside the vocabulary, the picture falls back to:
-  - SVG: the deterministic reading below, with the reason recorded in the trace;
-  - JPG/PNG: extraction_failed (there is no rule-based reader for real photos).
+1. SVG drawings are read by the deterministic rules below. When the rules can read one,
+   that is the answer: exact, instant, the same on every machine.
+2. Only a picture the rules cannot read -- a real photo (JPG/PNG), or an SVG without a known
+   zone -- goes to the local vision model (role "vision", on by default; switch off with
+   VERICLAIM_VISION=rules). SVGs are rendered to PNG for it (`render_svg_png`).
+3. The model's answer is only accepted inside a closed vocabulary (zone from
+   _ZONE_KEYWORDS, severity none/moderate). If the model is off, no local server answers,
+   or the answer is rejected, the picture keeps its rule-based outcome (for a photo:
+   extraction_failed), with the reason written to the trace.
 CLAUDE.md rule 7 holds either way: the system still runs with no model at all.
 
 The deterministic SVG reading: the repo's synthetic SVGs have no real per-element ids, so
@@ -222,45 +224,53 @@ def _with_note(result: AgentResult, note: str) -> AgentResult:
     return result.model_copy(update={"detail": detail})
 
 
+def _image_for_model(path: Path) -> tuple[bytes | None, str, str]:
+    """(image bytes, mime type, why not) for the vision model."""
+    suffix = path.suffix.lower()
+    if suffix == ".svg":
+        png = render_svg_png(path)
+        if png is None:
+            return None, "", "SVG could not be rendered for the model"
+        return png, "image/png", ""
+    try:
+        return path.read_bytes(), ("image/png" if suffix == ".png" else "image/jpeg"), ""
+    except OSError as exc:
+        return None, "", f"unreadable image: {exc}"
+
+
 def run(path: Path) -> AgentResult:
     suffix = path.suffix.lower()
-    not_ready = _model_ready()
 
-    if suffix != ".svg":
-        if suffix in _RASTER_SUFFIXES and not not_ready:
-            mime = "image/png" if suffix == ".png" else "image/jpeg"
-            try:
-                image_bytes = path.read_bytes()
-            except OSError as exc:
-                return AgentResult(
-                    agent=AGENT_NAME,
-                    error=ErrorState.LOW_QUALITY,
-                    detail=f"unreadable image {path.name}: {exc}",
-                )
-            llm_result, reason = _run_vision_llm(path, image_bytes, mime)
-            if llm_result is not None:
-                return llm_result
-            not_ready = reason
+    # 1. Rules first. A drawing the rules can read needs nothing else.
+    if suffix == ".svg":
+        rules_result = _read_svg_by_rules(path)
+        if rules_result.error is None:
+            return rules_result
+    elif suffix in _RASTER_SUFFIXES:
+        rules_result = AgentResult(
+            agent=AGENT_NAME,
+            error=ErrorState.EXTRACTION_FAILED,
+            detail=f"no rule-based reader for real photos: {path.name}",
+        )
+    else:
         return AgentResult(
             agent=AGENT_NAME,
             error=ErrorState.EXTRACTION_FAILED,
-            detail=(
-                f"photo {path.name} not read: {not_ready or 'unsupported image type'}; "
-                "no rule-based reader for real photos"
-            ),
+            detail=f"unsupported image type: {path.name}",
         )
 
+    # 2. The rules could not read it: the local vision model gets a turn.
+    not_ready = _model_ready()
     if not_ready:
-        return _with_note(_read_svg_by_rules(path), f"read by rules: {not_ready}")
-    png = render_svg_png(path)
-    if png is None:
-        return _with_note(
-            _read_svg_by_rules(path), "read by rules: SVG could not be rendered for the model"
-        )
-    llm_result, reason = _run_vision_llm(path, png, "image/png")
+        return _with_note(rules_result, f"vision model not used: {not_ready}")
+    image_bytes, mime, why_not = _image_for_model(path)
+    if image_bytes is None:
+        return _with_note(rules_result, f"vision model not used: {why_not}")
+    llm_result, reason = _run_vision_llm(path, image_bytes, mime)
     if llm_result is not None:
-        return llm_result
-    return _with_note(_read_svg_by_rules(path), f"read by rules: {reason}")
+        return _with_note(llm_result, f"read by the vision model ({rules_result.detail})")
+    # 3. Its answer was unusable: keep the rule-based outcome, say why.
+    return _with_note(rules_result, f"vision model answer rejected: {reason}")
 
 
 def _read_svg_by_rules(path: Path) -> AgentResult:

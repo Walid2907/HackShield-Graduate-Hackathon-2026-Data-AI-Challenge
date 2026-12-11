@@ -902,3 +902,27 @@ own photo needs a model. Making the model the default exercises the path real cl
 take, and the closed vocabulary, the fallback and the trace keep it honest. On the
 drawings it is less accurate than the rules (2/3 vs 3/3), which is stated in
 `docs/limits.md`, and the 4 required results do not change.
+
+## M22b — Pictures: rules first, vision model second
+
+What changed: the order in `agents/image.py`. A drawing the rules can read is answered by
+the rules and never reaches the model; only what the rules cannot read -- a real photo
+(JPG/PNG) or an SVG without a known zone -- goes to the local vision model, still on by
+default when a server answers, still inside the closed vocabulary, still with the reason
+in the trace when it is not used or its answer is rejected. Everything else from M22 stays
+(sandboxed SVG rendering, `VERICLAIM_VISION=rules`, tests and `make eval` on the rules).
+
+Why: measured in M22, the model reads 2 of the 3 demo drawings, the rules 3 of 3; and
+CLAUDE.md asks to prefer deterministic code wherever a rule is enough. With rules first
+the model can only add readings where the alternative was "unread". Checked with the
+model running: the 4 required cases are exact and instant (no model call), the sample
+claim's 3 drawings are all read correctly, a PNG photo is read by the model. Known gap:
+for a drawing of a zone outside the vocabulary (a roof) the model still picks one of the 3
+zones instead of "inconnue"; its 0.7 confidence is the only signal (docs/limits.md).
+
+Deterministic vs probabilistic: deterministic for every demo file; probabilistic only for
+pictures the rules cannot read, which were `extraction_failed` before.
+
+Jury question: "So when does the AI actually look at a picture?" Answer: only when the
+rules cannot read it -- a real photo, or a drawing without a zone they know. On our test
+claims that never happens, which is why their results are exact and identical everywhere.

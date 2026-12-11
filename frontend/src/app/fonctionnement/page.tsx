@@ -68,7 +68,7 @@ const STAGES: Stage[] = [
     engine: "rules+model",
     branches: [
       { title: "Formulaire", text: "Date, type de sinistre, récit, montant demandé, garanties et franchise du contrat.", file: "form.py", engine: "rules" },
-      { title: "Photos", text: "Toutes les images, dessins SVG compris, sont lues par le modèle de vision local. S'il ne tourne pas ou répond hors des zones connues : les dessins sont lus par règles, les vraies photos signalées comme non lues.", file: "image.py", engine: "rules+model" },
+      { title: "Photos", text: "Les dessins sont lus par règles. Ce que les règles ne savent pas lire (vraies photos, dessin inconnu) passe au modèle de vision local ; sans lui, la photo est signalée comme non lue.", file: "image.py", engine: "rules+model" },
       { title: "Devis", text: "Montant, date, référence et zone réparée.", file: "document.py", engine: "rules" },
       { title: "Enregistrement vocal", text: "Reconnu et signalé comme non lu : jamais confondu avec une photo.", file: "audio.py", engine: "none" },
     ],
@@ -173,9 +173,9 @@ export default function PipelinePage() {
         </h1>
         <p className="mt-6 max-w-[62ch] text-lg text-ink-soft">
           Voici, dans l&apos;ordre, tout ce qui arrive à un dossier. Chaque étape est du code
-          aux règles fixes ; la lecture des photos passe par un modèle d&apos;IA installé sur
-          l&apos;ordinateur, et deux autres étapes peuvent faire de même, toujours sous les
-          mêmes contrôles. Le nom de
+          aux règles fixes ; un modèle d&apos;IA installé sur l&apos;ordinateur ne lit que les
+          photos que les règles ne savent pas lire, et deux autres étapes peuvent lui être
+          confiées, toujours sous les mêmes contrôles. Le nom de
           fichier en petit renvoie au code, pour qui veut vérifier.
         </p>
       </header>
@@ -249,8 +249,10 @@ export default function PipelinePage() {
           Et l&apos;intelligence artificielle ?
         </h2>
         <p className="mt-3">
-          Les photos sont lues par un modèle d&apos;IA installé sur l&apos;ordinateur, sans
-          internet, dès qu&apos;il tourne ; sans lui, les règles prennent le relais. La décision
+          Les règles d&apos;abord, le modèle ensuite. Les dessins des dossiers de test sont lus
+          par des règles fixes, exactes et instantanées. Seules les photos que les règles ne
+          savent pas lire passent à un modèle d&apos;IA installé sur l&apos;ordinateur, sans
+          internet ; sa réponse doit nommer une zone connue, sinon elle est écartée. La décision
           et la lettre restent écrites par des règles fixes : un modèle peut les rédiger si on
           l&apos;active, mais sur nos dossiers de test les règles font mieux. Tout ce que
           produit un modèle passe les mêmes contrôles. Le détail est dans{" "}

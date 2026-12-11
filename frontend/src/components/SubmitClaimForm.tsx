@@ -253,10 +253,10 @@ export function SubmitClaimForm() {
               </ul>
             )}
             <p className="mt-4 text-sm text-ink-soft">
-              Les images sont lues par le modèle de vision installé sur l&apos;ordinateur
-              (environ 25 secondes par image). S&apos;il ne tourne pas, les vraies photos et les
-              PDF scannés sont signalés comme non lus et le dossier part chez un gestionnaire,
-              sans rien inventer.
+              Les dessins sont lus aussitôt par des règles fixes. Les vraies photos (JPG, PNG)
+              passent au modèle de vision installé sur l&apos;ordinateur, environ 25 secondes
+              chacune. S&apos;il ne tourne pas, elles sont signalées comme non lues, comme les PDF
+              scannés, et le dossier part chez un gestionnaire, sans rien inventer.
             </p>
           </fieldset>
 
@@ -277,7 +277,7 @@ export function SubmitClaimForm() {
             disabled={busy || offline || !policies}
             className="rounded-md bg-ink px-5 py-3 text-lg font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {busy ? "Analyse en cours, environ 25 secondes par image…" : "Analyser le dossier"}
+            {busy ? "Analyse en cours…" : "Analyser le dossier"}
           </button>
         </div>
       </form>
