@@ -4,7 +4,7 @@ import pytest
 
 from vericlaim.ingest import REPO_ROOT
 from vericlaim.orchestrator import run_claim, write_trace
-from vericlaim.schemas import ErrorState
+from vericlaim.schemas import Decision, ErrorState
 
 EXPECTED_RESULTS = {
     r["claim_id"]: r
@@ -121,6 +121,98 @@ def test_killing_the_fraud_step_does_not_crash_the_graph(monkeypatch):
     # fraud failing falls back to score=0.0 -- it must not silently become "high risk",
     # but it also must not crash the run.
     assert outcome.decision.fraud_score == 0.0
+
+
+def test_perturbation_removed_attachment_routes_to_human_review(monkeypatch):
+    """M10 perturbation 1/3: CLM-SYN-001 is normally covered/automatic. Strip its repair
+    estimate attachment (not by crashing the agent, but by actually removing it from the
+    claim's attachment list, as a real missing-document submission would look) and the
+    outcome must match the shape of CLM-SYN-002 (missing evidence -> C-03 -> human_review),
+    never a fraud signal (CLAUDE.md rule 5 / clause C-03: missing evidence is not fraud)."""
+    import vericlaim.orchestrator as orchestrator_module
+
+    real_load = orchestrator_module.load_synthetic_claim
+
+    def load_without_estimate(claim_id, dataset_dir=None):
+        claim = real_load(claim_id, dataset_dir)
+        claim.attachments = [a for a in claim.attachments if a.source_type != "pdf"]
+        return claim
+
+    monkeypatch.setattr(orchestrator_module, "load_synthetic_claim", load_without_estimate)
+
+    outcome = run_claim("CLM-SYN-001")
+
+    assert outcome.decision.decision == "undetermined"
+    assert outcome.decision.route == "human_review"
+    assert "C-03" in outcome.decision.citations
+    assert outcome.decision.needs_human_review is True
+    assert outcome.decision.fraud_score == 0.0
+    assert outcome.decision.fraud_signals == []
+    assert outcome.decision.error_states == []
+
+
+def test_perturbation_shifted_incident_date_adds_a_fraud_signal_and_flips_route(monkeypatch):
+    """M10 perturbation 2/3: shift CLM-SYN-001's incident date to after its repair estimate
+    (normally the estimate is dated after the incident, which is the ordinary turnaround).
+    This both fires fraud.py's estimate-before-incident signal and makes consistency.py
+    flag the same date pair -> coverage itself doesn't flip (the fraud score alone stays
+    under REVIEW_THRESHOLD), but the ambiguous consistency routes it to human_review instead
+    of automatic -- a risk signal changing the route without ever being treated as proof."""
+    import vericlaim.orchestrator as orchestrator_module
+
+    real_load = orchestrator_module.load_synthetic_claim
+
+    def load_with_shifted_date(claim_id, dataset_dir=None):
+        claim = real_load(claim_id, dataset_dir)
+        claim.incident_date = "2026-11-25"
+        return claim
+
+    monkeypatch.setattr(orchestrator_module, "load_synthetic_claim", load_with_shifted_date)
+
+    outcome = run_claim("CLM-SYN-001")
+
+    assert outcome.decision.decision == "covered"
+    assert outcome.decision.route == "human_review"
+    assert outcome.decision.needs_human_review is True
+    assert outcome.decision.fraud_score == pytest.approx(0.4)
+    assert any("avant" in s for s in outcome.decision.fraud_signals)
+    assert outcome.store.consistency.status == "ambiguous"
+    assert outcome.decision.error_states == []
+
+
+def test_perturbation_invented_citation_is_rejected_end_to_end(monkeypatch):
+    """M10 perturbation 3/3: force the arbiter to cite a clause id ("C-99") that the
+    orchestrator's clause-lookup step never embedded as evidence -- simulating an invented
+    citation reaching the arbiter. Run through the real graph (run_claim), not a hand-built
+    store, to prove the citation validator fails closed end-to-end (CLAUDE.md rule 2):
+    rejected explicitly, routed to human_review, never silently fixed."""
+    import vericlaim.arbiter as arbiter_module
+
+    real_select_clauses = arbiter_module.select_clauses
+
+    def inventing_select_clauses(signals):
+        return [*real_select_clauses(signals), "C-99"]
+
+    monkeypatch.setattr(arbiter_module, "select_clauses", inventing_select_clauses)
+
+    outcome = run_claim("CLM-SYN-001")
+
+    assert outcome.decision.error_states == [ErrorState.CITATION_INVALID]
+    assert outcome.decision.route == "human_review"
+    assert outcome.decision.needs_human_review is True
+    assert outcome.decision.citations == []
+
+
+def test_example_decision_file_matches_a_live_run_of_syn_001():
+    """results/example-decision.json (the RESULTS_EXPECTATIONS.md deliverable) must not be
+    a hand-typed file that silently drifts from the real pipeline: it has to validate as a
+    Decision and match what run_claim("CLM-SYN-001") actually produces today."""
+    path = REPO_ROOT / "results" / "example-decision.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    decision = Decision.model_validate(data)
+
+    live = run_claim("CLM-SYN-001").decision
+    assert decision == live
 
 
 def test_write_trace_writes_a_named_json_file_per_step(tmp_path):

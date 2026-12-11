@@ -355,3 +355,49 @@ demonstrated, not asserted — `test_killing_the_document_agent_still_yields_a_d
 routed_to_human_review` monkeypatches `document.run` to raise, runs the full graph on a
 normally-`covered`/`automatic` case, and asserts the result is `human_review` with the
 trace naming the exact failed step and exception message, not a crash.
+
+## M10 — The 4 cases end-to-end
+
+What was built: no new business logic — M0-M9 already produced the right decision for
+every required case (verified by re-running `make run` on all 4 and diffing by hand against
+CLAUDE.md's table; `test_run_claim_matches_expected_results_end_to_end`, added back in M4,
+already covered this parametrically). M10's own work is regression-proofing that result:
+
+1. `results/example-decision.json` — the literal output of `python -m vericlaim.cli
+   CLM-SYN-001`, in the field shape RESULTS_EXPECTATIONS.md specifies.
+2. `test_example_decision_file_matches_a_live_run_of_syn_001` (`backend/tests/
+   test_orchestrator.py`) — loads that file, validates it as a `Decision`, and asserts it
+   equals a *fresh* `run_claim("CLM-SYN-001").decision`. Without this, the committed JSON
+   could drift silently the next time arbiter.py or fraud.py changes; with it, drift is a
+   failing test, not a stale example nobody notices.
+3. Three end-to-end perturbation tests, run through the real `run_claim` graph (not a
+   hand-built `EvidenceStore`, which M5/M8's unit tests already cover at the module level):
+   - **removed attachment** — strip CLM-SYN-001's repair-estimate attachment; must reach
+     the same shape as CLM-SYN-002 (`C-03`, `human_review`, zero fraud signals — CLAUDE.md
+     rule 5: missing evidence is explicitly not a fraud signal).
+   - **shifted date** — move CLM-SYN-001's incident date to *after* its repair estimate's
+     date (normally the estimate follows the incident). This fires fraud.py's
+     estimate-before-incident signal (score 0.4, under `REVIEW_THRESHOLD`) *and*
+     consistency.py's own date check (status "ambiguous") independently — the coverage
+     decision itself doesn't flip (0.4 < 0.5, status isn't "inconsistent"), but the
+     ambiguous consistency alone routes it to `human_review` instead of `automatic`. A risk
+     signal changing the route without ever being treated as proof.
+   - **invented citation** — monkeypatch `arbiter.select_clauses` (arbiter's own imported
+     name, not orchestrator's separate one) to append a fake `"C-99"`, so the arbiter cites
+     a clause the orchestrator's clause-lookup step never embedded as evidence. Run through
+     `run_claim`, not `decide()` directly, to prove the citation validator fails closed at
+     the actual entry point: `error_states == [citation_invalid]`, `citations == []`,
+     `human_review` — rejected explicitly, not silently dropped (CLAUDE.md rules 2 and 3).
+
+Deterministic vs probabilistic: entirely deterministic; this milestone adds tests and a
+fixture file, no new runtime logic.
+
+Jury question this invites: "Your fraud score and your consistency check both looked at the
+same two dates — isn't that redundant?" — Answer: no, they answer different questions on
+purpose. `fraud.py`'s signal says "this specific pattern (estimate predates incident) is
+individually worth 0.4 points of suspicion, named and explained." `consistency.py`'s check
+says "these two pieces of evidence don't agree with each other, independent of any fraud
+weighting." The shifted-date perturbation test is the proof that they're wired separately
+yet reach a coherent outcome together: a single date shift produces one fraud signal *and*
+one consistency issue, and it's the consistency side — not the fraud score — that ends up
+flipping the route here, which is itself worth being able to show.

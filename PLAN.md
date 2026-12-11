@@ -102,7 +102,7 @@ nothing and would confuse a grader skimming the repo.
   (no LLM rewrite this session). Neutral "risk signals / requires review" wording, never
   "fraud detected". Done when: letters for the 4 cases land in `results/letters/`.
 
-- [ ] **M10 The 4 cases end-to-end [MUST]** (~15 min) — all 4 match CLAUDE.md's table and
+- [x] **M10 The 4 cases end-to-end [MUST]** (~15 min) — all 4 match CLAUDE.md's table and
   `expected-results.json`; `results/example-decision.json` for SYN-001 in the
   RESULTS_EXPECTATIONS format; pytest for the 4 cases + 3 perturbations (removed attachment,
   shifted date, invented citation). Done when: `make test` green, `make run CLAIM=...` prints
