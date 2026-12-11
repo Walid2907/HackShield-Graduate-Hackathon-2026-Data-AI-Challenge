@@ -45,14 +45,14 @@ export const TitleScene: React.FC = () => {
         style={{
           opacity: subtitleOpacity,
           marginTop: 24,
-          fontSize: 38,
+          fontSize: 46,
           color: "#93c5fd",
           fontFamily: "system-ui, sans-serif",
           textAlign: "center",
           maxWidth: 1200,
         }}
       >
-        Triage multimodal de sinistres auto -- arbitre aveugle, citations verifiees
+        Tri des sinistres auto : un arbitre aveugle aux fichiers, des preuves vérifiées
       </div>
       <Audio src={staticFile("audio/title.mp3")} />
       <SceneCaptions file="captions/title.json" />

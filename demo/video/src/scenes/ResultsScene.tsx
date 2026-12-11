@@ -3,15 +3,15 @@ import { SceneCaptions } from "../components/Captions";
 import metrics from "../data/metrics.json";
 
 const STATS: { label: string; value: string }[] = [
-  { label: "Exactitude decision", value: `${Math.round(metrics.decision_accuracy * 100)}%` },
-  { label: "Exactitude routage", value: `${Math.round(metrics.route_accuracy * 100)}%` },
+  { label: "Décisions exactes", value: `${Math.round(metrics.decision_accuracy * 100)} %` },
+  { label: "Orientations exactes", value: `${Math.round(metrics.route_accuracy * 100)} %` },
   {
-    label: "Exactitude risque fraude",
-    value: `${Math.round(metrics.fraud_confusion_accuracy * 100)}%`,
+    label: "Niveaux de risque exacts",
+    value: `${Math.round(metrics.fraud_confusion_accuracy * 100)} %`,
   },
   {
-    label: "Citation invalide",
-    value: `${Math.round(metrics.invalid_citation_rate * 100)}%`,
+    label: "Références inventées",
+    value: `${Math.round(metrics.invalid_citation_rate * 100)} %`,
   },
 ];
 
@@ -35,19 +35,19 @@ export const ResultsScene: React.FC = () => {
       <div
         style={{
           opacity: headerOpacity,
-          fontSize: 48,
+          fontSize: 64,
           fontWeight: 700,
           color: "#fff",
           fontFamily: "system-ui, sans-serif",
           marginBottom: 12,
         }}
       >
-        Resultats -- dev set uniquement
+        Résultats sur le jeu de développement
       </div>
       <div
         style={{
           opacity: headerOpacity,
-          fontSize: 24,
+          fontSize: 34,
           color: "#93c5fd",
           fontFamily: "system-ui, sans-serif",
           marginBottom: 48,
@@ -55,7 +55,7 @@ export const ResultsScene: React.FC = () => {
           textAlign: "center",
         }}
       >
-        4 cas labelises utilises pendant tout le developpement, pas un held-out set separe
+        4 dossiers étiquetés, utilisés pendant tout le développement : pas un jeu de test séparé
       </div>
       <div style={{ display: "flex", gap: 32 }}>
         {STATS.map((stat, i) => {
@@ -79,18 +79,25 @@ export const ResultsScene: React.FC = () => {
                 border: "2px solid #334155",
                 borderRadius: 16,
                 padding: "28px 32px",
-                minWidth: 220,
+                minWidth: 300,
                 textAlign: "center",
                 background: "rgba(255,255,255,0.04)",
               }}
             >
-              <div style={{ fontSize: 56, fontWeight: 800, color: "#fbbf24" }}>
+              <div
+                style={{
+                  fontSize: 72,
+                  fontWeight: 800,
+                  color: "#fbbf24",
+                  fontFamily: "system-ui, sans-serif",
+                }}
+              >
                 {stat.value}
               </div>
               <div
                 style={{
-                  fontSize: 18,
-                  color: "#94a3b8",
+                  fontSize: 28,
+                  color: "#cbd5e1",
                   fontFamily: "system-ui, sans-serif",
                   marginTop: 8,
                 }}

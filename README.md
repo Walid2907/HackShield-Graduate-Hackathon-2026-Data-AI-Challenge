@@ -42,7 +42,7 @@ a l'ecran, sa lettre dans `results/letters/<claim_id>.txt` et sa trace dans
 `runs/<claim_id>/trace.json`.
 
 Pour le script de demonstration minute par minute : [docs/demo-script.md](docs/demo-script.md).
-Pour la video de demonstration (~94s, francais) : [demo/vericlaim-demo.mp4](demo/vericlaim-demo.mp4).
+Pour la video de demonstration (~97s, francais, sous-titree) : [demo/vericlaim-demo.mp4](demo/vericlaim-demo.mp4) -- la regenerer : [demo/video/README.md](demo/video/README.md).
 Pour les limites, le cout et la latence : [docs/limits.md](docs/limits.md).
 Pour le detail de chaque choix technique : [docs/decisions.md](docs/decisions.md).
 Pour la presentation courte (approche/architecture/resultats) demandee par le sujet :

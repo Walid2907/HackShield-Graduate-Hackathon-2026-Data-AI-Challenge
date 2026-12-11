@@ -69,55 +69,55 @@
       {
         "name": "validate",
         "status": "ok",
-        "latencyMs": 0.28937216848134995,
+        "latencyMs": 0.9115799330174923,
         "detail": null
       },
       {
         "name": "form",
         "status": "ok",
-        "latencyMs": 0.078525859862566,
+        "latencyMs": 0.1400732435286045,
         "detail": null
       },
       {
         "name": "image:damage-left-side.svg",
         "status": "ok",
-        "latencyMs": 0.8309045806527138,
+        "latencyMs": 1.7004958353936672,
         "detail": null
       },
       {
         "name": "pdf:repair-estimate.txt",
         "status": "ok",
-        "latencyMs": 0.23248931393027306,
+        "latencyMs": 0.8025853894650936,
         "detail": null
       },
       {
         "name": "fraud",
         "status": "ok",
-        "latencyMs": 0.015820376574993134,
+        "latencyMs": 0.02393638715147972,
         "detail": null
       },
       {
         "name": "consistency",
         "status": "ok",
-        "latencyMs": 0.013642944395542145,
+        "latencyMs": 0.03001885488629341,
         "detail": null
       },
       {
         "name": "clause_lookup",
         "status": "ok",
-        "latencyMs": 0.07113488391041756,
+        "latencyMs": 0.8832160383462906,
         "detail": null
       },
       {
         "name": "arbiter",
         "status": "ok",
-        "latencyMs": 0.05101831629872322,
+        "latencyMs": 0.080897007137537,
         "detail": null
       },
       {
         "name": "letter",
         "status": "ok",
-        "latencyMs": 0.006857328116893768,
+        "latencyMs": 0.012556090950965881,
         "detail": null
       }
     ],
@@ -265,49 +265,49 @@
       {
         "name": "validate",
         "status": "ok",
-        "latencyMs": 0.2730200067162514,
+        "latencyMs": 0.5870331078767776,
         "detail": null
       },
       {
         "name": "form",
         "status": "ok",
-        "latencyMs": 0.05936715751886368,
+        "latencyMs": 0.052980147302150726,
         "detail": null
       },
       {
         "name": "image:damage-front-bumper.svg",
         "status": "ok",
-        "latencyMs": 0.14505768194794655,
+        "latencyMs": 0.6446712650358677,
         "detail": null
       },
       {
         "name": "fraud",
         "status": "ok",
-        "latencyMs": 0.018701888620853424,
+        "latencyMs": 0.015531666576862335,
         "detail": null
       },
       {
         "name": "consistency",
         "status": "ok",
-        "latencyMs": 0.01987675204873085,
+        "latencyMs": 0.022795982658863068,
         "detail": null
       },
       {
         "name": "clause_lookup",
         "status": "ok",
-        "latencyMs": 0.07403874769806862,
+        "latencyMs": 0.07031392306089401,
         "detail": null
       },
       {
         "name": "arbiter",
         "status": "ok",
-        "latencyMs": 0.04307786002755165,
+        "latencyMs": 0.03861915320158005,
         "detail": null
       },
       {
         "name": "letter",
         "status": "ok",
-        "latencyMs": 0.009276904165744781,
+        "latencyMs": 0.009605195373296738,
         "detail": null
       }
     ],
@@ -453,55 +453,55 @@
       {
         "name": "validate",
         "status": "ok",
-        "latencyMs": 0.5870610475540161,
+        "latencyMs": 0.4061632789671421,
         "detail": null
       },
       {
         "name": "form",
         "status": "ok",
-        "latencyMs": 0.04222337156534195,
+        "latencyMs": 0.03664987161755562,
         "detail": null
       },
       {
         "name": "image:damage-left-side.svg",
         "status": "ok",
-        "latencyMs": 0.2923188731074333,
+        "latencyMs": 0.3185281530022621,
         "detail": null
       },
       {
         "name": "pdf:repair-estimate.txt",
         "status": "ok",
-        "latencyMs": 0.333146657794714,
+        "latencyMs": 0.15981681644916534,
         "detail": null
       },
       {
         "name": "fraud",
         "status": "ok",
-        "latencyMs": 0.026999041438102722,
+        "latencyMs": 0.028347130864858627,
         "detail": null
       },
       {
         "name": "consistency",
         "status": "ok",
-        "latencyMs": 0.03097904846072197,
+        "latencyMs": 0.030365772545337677,
         "detail": null
       },
       {
         "name": "clause_lookup",
         "status": "ok",
-        "latencyMs": 0.0814688391983509,
+        "latencyMs": 0.08060084655880928,
         "detail": null
       },
       {
         "name": "arbiter",
         "status": "ok",
-        "latencyMs": 0.05986588075757027,
+        "latencyMs": 0.05943933501839638,
         "detail": null
       },
       {
         "name": "letter",
         "status": "ok",
-        "latencyMs": 0.01071905717253685,
+        "latencyMs": 0.011085066944360733,
         "detail": null
       }
     ],
@@ -652,49 +652,49 @@
       {
         "name": "validate",
         "status": "ok",
-        "latencyMs": 0.5846698768436909,
+        "latencyMs": 0.5882387049496174,
         "detail": null
       },
       {
         "name": "form",
         "status": "ok",
-        "latencyMs": 0.04508905112743378,
+        "latencyMs": 0.031191855669021606,
         "detail": null
       },
       {
         "name": "pdf:repair-estimate.txt",
         "status": "ok",
-        "latencyMs": 0.07863575592637062,
+        "latencyMs": 0.08891429752111435,
         "detail": null
       },
       {
         "name": "fraud",
         "status": "ok",
-        "latencyMs": 0.0135800801217556,
+        "latencyMs": 0.014523975551128387,
         "detail": null
       },
       {
         "name": "consistency",
         "status": "ok",
-        "latencyMs": 0.011395663022994995,
+        "latencyMs": 0.00792602077126503,
         "detail": null
       },
       {
         "name": "clause_lookup",
         "status": "ok",
-        "latencyMs": 0.07095420733094215,
+        "latencyMs": 0.05229376256465912,
         "detail": null
       },
       {
         "name": "arbiter",
         "status": "ok",
-        "latencyMs": 0.04506763070821762,
+        "latencyMs": 0.026653055101633072,
         "detail": null
       },
       {
         "name": "letter",
         "status": "ok",
-        "latencyMs": 0.009142793715000153,
+        "latencyMs": 0.005512963980436325,
         "detail": null
       }
     ],

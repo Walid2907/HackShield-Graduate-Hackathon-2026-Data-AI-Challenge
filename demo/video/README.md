@@ -1,54 +1,35 @@
-# Remotion video
+# VeriClaim demo video (Remotion)
 
-<p align="center">
-  <a href="https://github.com/remotion-dev/logo">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-dark.apng">
-      <img alt="Animated Remotion Logo" src="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-light.gif">
-    </picture>
-  </a>
-</p>
+Builds `demo/vericlaim-demo.mp4` (about 97 s, 1920x1080, French narration and captions):
+title, architecture, three claims and the trust page recorded from the real portal,
+results.
 
-Welcome to your Remotion project!
+## Inputs (all in `public/`)
 
-## Commands
+| Folder | Written by | In git |
+| --- | --- | --- |
+| `recordings/<scene>.webm` | `python3 demo/record.py` (needs `make web-build` first) | no, regenerable |
+| `data/steps.json` | `python3 demo/record.py` (highlight boxes and timings) | yes |
+| `audio/<scene>.mp3`, `captions/<scene>.json` | `python3 demo/generate_narration.py` | yes |
 
-**Install Dependencies**
+`src/data/metrics.json` is a copy of `results/metrics.json` for the results slide.
 
-```console
-npm i --loglevel=error
+`generate_narration.py` uses `edge-tts`, which sends the (synthetic) narration text to
+Microsoft's online voice service. Everything else runs offline.
+
+## Rebuild the video
+
+From the repository root:
+
+```bash
+make web-build
+python3 demo/record.py
+python3 demo/generate_narration.py          # only if the narration text changed
+cp results/metrics.json demo/video/src/data/metrics.json
+cd demo/video && npx remotion render DemoVideo ../vericlaim-demo.mp4
 ```
 
-**Start Preview**
+If a recording or narration changes length, update `SCENE_DURATIONS` in
+`src/DemoVideo.tsx` (max of recording and narration, plus half a second).
 
-```console
-npm run dev
-```
-
-**Render video**
-
-```console
-npx remotion render
-```
-
-**Upgrade Remotion**
-
-```console
-npx remotion upgrade
-```
-
-## Docs
-
-Get started with Remotion by reading the [fundamentals page](https://www.remotion.dev/docs/the-fundamentals).
-
-## Help
-
-We provide help on our [Discord server](https://discord.gg/6VzzNDwUwV).
-
-## Issues
-
-Found an issue with Remotion? [File an issue here](https://github.com/remotion-dev/remotion/issues/new).
-
-## License
-
-Note that for some entities a company license is needed. [Read the terms here](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md).
+Preview while editing: `cd demo/video && npm run dev`.

@@ -24,3 +24,6 @@ data/inbox/
 frontend/src/data/inbox-cases.json
 frontend/public/pieces/*
 !frontend/public/pieces/CLM-SYN-*/
+# Old raw demo recordings and Remotion preview frames: regenerable, never committed.
+demo/recordings/
+demo/video/out/

@@ -10,159 +10,207 @@
   {
     "text": "Un ",
     "startMs": 1638,
-    "endMs": 1800,
+    "endMs": 1812,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "systeme ",
-    "startMs": 1812,
+    "text": "système ",
+    "startMs": 1825,
     "endMs": 2250,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "multimodal ",
+    "text": "de ",
     "startMs": 2262,
-    "endMs": 3000,
+    "endMs": 2362,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "de ",
-    "startMs": 3012,
-    "endMs": 3125,
+    "text": "tri ",
+    "startMs": 2375,
+    "endMs": 2575,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": true
   },
   {
-    "text": "triage ",
-    "startMs": 3138,
-    "endMs": 3588,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "de ",
-    "startMs": 3600,
-    "endMs": 3725,
+    "text": "des ",
+    "startMs": 2588,
+    "endMs": 2688,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
     "text": "sinistres ",
-    "startMs": 3738,
-    "endMs": 4162,
+    "startMs": 2700,
+    "endMs": 3162,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "automobile ",
-    "startMs": 4175,
-    "endMs": 4762,
+    "text": "automobiles ",
+    "startMs": 3175,
+    "endMs": 3812,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "avec ",
-    "startMs": 5125,
-    "endMs": 5362,
+    "text": "qui ",
+    "startMs": 3825,
+    "endMs": 3962,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "lit ",
+    "startMs": 3975,
+    "endMs": 4100,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": true
   },
   {
-    "text": "un ",
-    "startMs": 5375,
-    "endMs": 5425,
+    "text": "chaque ",
+    "startMs": 4112,
+    "endMs": 4362,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "arbitre ",
-    "startMs": 5438,
-    "endMs": 5925,
+    "text": "pièce ",
+    "startMs": 4375,
+    "endMs": 4775,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "aveugle ",
-    "startMs": 5938,
-    "endMs": 6300,
+    "text": "décide ",
+    "startMs": 5138,
+    "endMs": 5550,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "aux ",
-    "startMs": 6312,
-    "endMs": 6388,
+    "text": "sans ",
+    "startMs": 5562,
+    "endMs": 5712,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "pieces ",
-    "startMs": 6400,
-    "endMs": 6662,
+    "text": "jamais ",
+    "startMs": 5725,
+    "endMs": 5988,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": true
   },
   {
-    "text": "brutes ",
-    "startMs": 6675,
-    "endMs": 7025,
+    "text": "voir ",
+    "startMs": 6000,
+    "endMs": 6200,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "les ",
+    "startMs": 6212,
+    "endMs": 6325,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "fichiers ",
+    "startMs": 6338,
+    "endMs": 6650,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "bruts ",
+    "startMs": 6662,
+    "endMs": 7012,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
     "text": "et ",
-    "startMs": 7038,
-    "endMs": 7100,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "des ",
-    "startMs": 7112,
-    "endMs": 7212,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "citations ",
-    "startMs": 7225,
-    "endMs": 7762,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "toujours ",
-    "startMs": 7775,
-    "endMs": 8075,
+    "startMs": 7388,
+    "endMs": 7438,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": true
   },
   {
-    "text": "verifiees ",
-    "startMs": 8088,
-    "endMs": 8700,
+    "text": "justifie ",
+    "startMs": 7450,
+    "endMs": 7938,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "chaque ",
+    "startMs": 7950,
+    "endMs": 8175,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "phrase ",
+    "startMs": 8188,
+    "endMs": 8562,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "par ",
+    "startMs": 8575,
+    "endMs": 8725,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "une ",
+    "startMs": 8738,
+    "endMs": 8838,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "preuve ",
+    "startMs": 8850,
+    "endMs": 9088,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "vérifiée ",
+    "startMs": 9100,
+    "endMs": 9712,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false

@@ -1,216 +1,208 @@
 [
   {
-    "text": "Troisieme ",
+    "text": "Troisième ",
     "startMs": 100,
-    "endMs": 588,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "cas ",
-    "startMs": 600,
-    "endMs": 875,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "un ",
-    "startMs": 1200,
-    "endMs": 1312,
+    "endMs": 600,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
     "text": "dossier ",
-    "startMs": 1325,
-    "endMs": 1662,
+    "startMs": 612,
+    "endMs": 1088,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "degrade ",
-    "startMs": 1675,
-    "endMs": 2275,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": true
-  },
-  {
-    "text": "Une ",
-    "startMs": 3138,
-    "endMs": 3350,
+    "text": "le ",
+    "startMs": 1350,
+    "endMs": 1438,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "piece ",
-    "startMs": 3362,
-    "endMs": 3662,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "essentielle ",
-    "startMs": 3675,
-    "endMs": 4188,
+    "text": "devis ",
+    "startMs": 1450,
+    "endMs": 1738,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
     "text": "manque ",
-    "startMs": 4200,
-    "endMs": 4600,
+    "startMs": 1750,
+    "endMs": 2175,
     "timestampMs": null,
     "confidence": null,
-    "pageBreakAfter": false
+    "pageBreakAfter": true
   },
   {
     "text": "Le ",
-    "startMs": 5462,
-    "endMs": 5662,
+    "startMs": 3038,
+    "endMs": 3250,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "système ",
+    "startMs": 3262,
+    "endMs": 3725,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "ne ",
+    "startMs": 3738,
+    "endMs": 3850,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "devine ",
+    "startMs": 3862,
+    "endMs": 4175,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "pas ",
+    "startMs": 4188,
+    "endMs": 4350,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": true
+  },
+  {
+    "text": "il ",
+    "startMs": 4725,
+    "endMs": 4850,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "confie ",
+    "startMs": 4862,
+    "endMs": 5188,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "le ",
+    "startMs": 5200,
+    "endMs": 5312,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
   },
   {
     "text": "dossier ",
-    "startMs": 5675,
-    "endMs": 6038,
+    "startMs": 5325,
+    "endMs": 5750,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "part ",
-    "startMs": 6050,
-    "endMs": 6238,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "en ",
-    "startMs": 6250,
-    "endMs": 6312,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "revue ",
-    "startMs": 6325,
-    "endMs": 6612,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "humaine ",
-    "startMs": 6625,
-    "endMs": 7025,
+    "text": "à ",
+    "startMs": 5762,
+    "endMs": 5875,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": true
   },
   {
-    "text": "mais ",
-    "startMs": 7400,
-    "endMs": 7525,
+    "text": "un ",
+    "startMs": 5888,
+    "endMs": 5950,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "l'absence ",
-    "startMs": 7538,
-    "endMs": 7962,
+    "text": "gestionnaire ",
+    "startMs": 5962,
+    "endMs": 6738,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "de ",
-    "startMs": 7975,
-    "endMs": 8100,
+    "text": "Une ",
+    "startMs": 7612,
+    "endMs": 7788,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "piece ",
-    "startMs": 8112,
-    "endMs": 8400,
+    "text": "pièce ",
+    "startMs": 7800,
+    "endMs": 8088,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
+  },
+  {
+    "text": "manquante ",
+    "startMs": 8100,
+    "endMs": 8612,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
   },
   {
     "text": "n'est ",
-    "startMs": 8412,
-    "endMs": 8550,
+    "startMs": 8625,
+    "endMs": 8775,
     "timestampMs": null,
     "confidence": null,
-    "pageBreakAfter": true
+    "pageBreakAfter": false
   },
   {
     "text": "jamais ",
-    "startMs": 8562,
-    "endMs": 8812,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "traitee ",
-    "startMs": 8825,
-    "endMs": 9200,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "comme ",
-    "startMs": 9212,
-    "endMs": 9412,
+    "startMs": 8788,
+    "endMs": 9062,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
     "text": "un ",
-    "startMs": 9425,
-    "endMs": 9488,
+    "startMs": 9075,
+    "endMs": 9188,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "signal ",
-    "startMs": 9500,
-    "endMs": 9850,
+    "text": "signe ",
+    "startMs": 9200,
+    "endMs": 9512,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "de ",
+    "startMs": 9525,
+    "endMs": 9650,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": true
   },
   {
-    "text": "de ",
-    "startMs": 9862,
-    "endMs": 9975,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
     "text": "fraude ",
-    "startMs": 9988,
-    "endMs": 10475,
+    "startMs": 9662,
+    "endMs": 10150,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false

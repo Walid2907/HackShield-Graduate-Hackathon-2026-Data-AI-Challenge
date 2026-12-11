@@ -8,12 +8,12 @@ type Stage = {
 };
 
 const STAGES: Stage[] = [
-  { title: "Validation", items: ["Dossier"] },
-  { title: "Specialistes (parallele)", items: ["Formulaire", "Document", "Image"] },
-  { title: "Analyse (parallele)", items: ["Fraude", "Coherence"] },
-  { title: "Clauses", items: ["Recherche contrat"] },
-  { title: "Arbitre aveugle", items: ["EvidenceStore seul"], accent: "#fbbf24" },
-  { title: "Lettre", items: ["Projet FR"] },
+  { title: "Contrôle", items: ["Dossier"] },
+  { title: "Lecteurs (en parallèle)", items: ["Formulaire", "Devis", "Photos", "Audio"] },
+  { title: "Contrôles (en parallèle)", items: ["Risque", "Cohérence"] },
+  { title: "Contrat", items: ["Articles"] },
+  { title: "Arbitre aveugle", items: ["Carnet de preuves"], accent: "#fbbf24" },
+  { title: "Sortie", items: ["Lettre"] },
 ];
 
 const STAGE_APPEAR_EVERY = 55; // frames between each stage fading in
@@ -28,8 +28,8 @@ const Box: React.FC<{ children: React.ReactNode; accent?: string }> = ({
       border: `2px solid ${accent ?? "#334155"}`,
       background: accent ? "rgba(251,191,36,0.12)" : "rgba(255,255,255,0.04)",
       borderRadius: 10,
-      padding: "10px 16px",
-      fontSize: 24,
+      padding: "12px 20px",
+      fontSize: 32,
       color: "#e2e8f0",
       fontFamily: "system-ui, sans-serif",
       whiteSpace: "nowrap",
@@ -57,8 +57,10 @@ export const ArchitectureScene: React.FC = () => {
     >
       <div
         style={{
-          fontSize: 48,
+          fontSize: 46,
           fontWeight: 700,
+          maxWidth: 1760,
+          textAlign: "center",
           color: "#fff",
           fontFamily: "system-ui, sans-serif",
           marginBottom: 56,
@@ -68,7 +70,7 @@ export const ArchitectureScene: React.FC = () => {
           }),
         }}
       >
-        Le coordinateur est du code, jamais un modele de langage
+        Le coordinateur est du code, jamais un modèle de langage
       </div>
       <div style={{ display: "flex", alignItems: "center" }}>
         {STAGES.map((stage, i) => {
@@ -116,7 +118,7 @@ export const ArchitectureScene: React.FC = () => {
               >
                 <div
                   style={{
-                    fontSize: 18,
+                    fontSize: 24,
                     color: "#94a3b8",
                     fontFamily: "system-ui, sans-serif",
                   }}

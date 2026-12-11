@@ -1,242 +1,250 @@
 [
   {
-    "text": "Deuxieme ",
+    "text": "Deuxième ",
     "startMs": 100,
-    "endMs": 575,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "cas ",
-    "startMs": 588,
-    "endMs": 850,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "un ",
-    "startMs": 1175,
-    "endMs": 1275,
+    "endMs": 462,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
     "text": "dossier ",
-    "startMs": 1288,
-    "endMs": 1638,
+    "startMs": 475,
+    "endMs": 925,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "suspect ",
-    "startMs": 1650,
-    "endMs": 2150,
+    "text": "des ",
+    "startMs": 1250,
+    "endMs": 1388,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "dates ",
+    "startMs": 1400,
+    "endMs": 1700,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "qui ",
+    "startMs": 1712,
+    "endMs": 1850,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": true
   },
   {
+    "text": "ne ",
+    "startMs": 1862,
+    "endMs": 1950,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "collent ",
+    "startMs": 1962,
+    "endMs": 2175,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "pas. ",
+    "startMs": 2188,
+    "endMs": 2412,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "Il ",
+    "startMs": 3275,
+    "endMs": 3462,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "part ",
+    "startMs": 3475,
+    "endMs": 3675,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "chez ",
+    "startMs": 3688,
+    "endMs": 3812,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "un ",
+    "startMs": 3825,
+    "endMs": 3938,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "expert ",
+    "startMs": 3950,
+    "endMs": 4525,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "sans ",
+    "startMs": 4688,
+    "endMs": 4862,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "aucune ",
+    "startMs": 4875,
+    "endMs": 5188,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "accusation ",
+    "startMs": 5200,
+    "endMs": 5888,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
     "text": "Trois ",
-    "startMs": 3012,
-    "endMs": 3275,
+    "startMs": 6750,
+    "endMs": 7012,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
     "text": "signaux ",
-    "startMs": 3288,
-    "endMs": 3612,
+    "startMs": 7025,
+    "endMs": 7400,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
     "text": "de ",
-    "startMs": 3625,
-    "endMs": 3738,
+    "startMs": 7412,
+    "endMs": 7538,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
     "text": "risque ",
-    "startMs": 3750,
-    "endMs": 4075,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "sont ",
-    "startMs": 4088,
-    "endMs": 4250,
+    "startMs": 7550,
+    "endMs": 7862,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": true
   },
   {
-    "text": "releves ",
-    "startMs": 4262,
-    "endMs": 4712,
+    "text": "sont ",
+    "startMs": 7875,
+    "endMs": 8038,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "nommés ",
+    "startMs": 8050,
+    "endMs": 8500,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
     "text": "et ",
-    "startMs": 4725,
-    "endMs": 4825,
+    "startMs": 8512,
+    "endMs": 8638,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "expliques ",
-    "startMs": 4838,
-    "endMs": 5388,
+    "text": "expliqués ",
+    "startMs": 8650,
+    "endMs": 9325,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "mais ",
-    "startMs": 5800,
-    "endMs": 5900,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "ne ",
-    "startMs": 5912,
-    "endMs": 6025,
+    "text": "L'article ",
+    "startMs": 10200,
+    "endMs": 10838,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": true
   },
   {
-    "text": "constituent ",
-    "startMs": 6038,
-    "endMs": 6562,
+    "text": "C-04 ",
+    "startMs": 10850,
+    "endMs": 11912,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "jamais ",
-    "startMs": 6575,
-    "endMs": 6875,
+    "text": "du ",
+    "startMs": 11925,
+    "endMs": 12025,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "une ",
-    "startMs": 6888,
-    "endMs": 7000,
+    "text": "contrat ",
+    "startMs": 12038,
+    "endMs": 12412,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "preuve ",
-    "startMs": 7012,
-    "endMs": 7262,
+    "text": "justifie ",
+    "startMs": 12425,
+    "endMs": 12925,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "de ",
-    "startMs": 7275,
-    "endMs": 7388,
+    "text": "cet ",
+    "startMs": 12938,
+    "endMs": 13150,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": true
   },
   {
-    "text": "fraude ",
-    "startMs": 7400,
-    "endMs": 7888,
+    "text": "examen ",
+    "startMs": 13162,
+    "endMs": 13675,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
-  },
-  {
-    "text": "Le ",
-    "startMs": 8762,
-    "endMs": 8950,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "dossier ",
-    "startMs": 8962,
-    "endMs": 9362,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "est ",
-    "startMs": 9375,
-    "endMs": 9450,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "transmis ",
-    "startMs": 9462,
-    "endMs": 10000,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": true
-  },
-  {
-    "text": "a ",
-    "startMs": 10012,
-    "endMs": 10125,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "un ",
-    "startMs": 10138,
-    "endMs": 10200,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "gestionnaire ",
-    "startMs": 10212,
-    "endMs": 10862,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "pour ",
-    "startMs": 10875,
-    "endMs": 11088,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "revue ",
-    "startMs": 11100,
-    "endMs": 11538,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": true
   }
 ]

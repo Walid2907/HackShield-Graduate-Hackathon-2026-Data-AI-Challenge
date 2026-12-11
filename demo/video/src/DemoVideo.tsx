@@ -5,15 +5,16 @@ import { RecordingScene } from "./scenes/RecordingScene";
 import { ResultsScene } from "./scenes/ResultsScene";
 
 // Frame counts (fps=30) sized from the real recordings/narration durations measured via
-// ffprobe after demo/record.py and demo/generate_narration.py ran -- not guessed.
+// ffprobe after demo/record.py and demo/generate_narration.py ran -- not guessed:
+// max(recording, narration) + 0.5 s for recorded scenes, narration + 1 s for the others.
 export const SCENE_DURATIONS = {
-  title: 300, // 10s
-  architecture: 450, // 15s
-  normal: 470, // ~15.7s (video 457f / audio 438f)
-  suspicious: 465, // ~15.5s (video 455f / audio 373f)
-  degraded: 350, // ~11.7s (video 326f / audio 341f)
-  dashboard: 478, // ~15.9s (video 468f / audio 292f)
-  results: 300, // 10s
+  title: 349, // narration 10.6s
+  architecture: 486, // narration 15.2s
+  normal: 470, // video 15.2s / narration 14.8s
+  suspicious: 469, // video 15.1s / narration 14.6s
+  degraded: 347, // video 10.8s / narration 11.0s
+  dashboard: 481, // video 15.5s / narration 13.7s
+  results: 300, // 10s (narration 8.6s)
 } as const;
 
 export const TOTAL_DURATION = Object.values(SCENE_DURATIONS).reduce((a, b) => a + b, 0);

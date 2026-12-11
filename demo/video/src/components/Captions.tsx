@@ -22,11 +22,16 @@ const CaptionPage: React.FC<{ page: TikTokPage }> = ({ page }) => {
         style={{
           maxWidth: "80%",
           textAlign: "center",
-          fontSize: 44,
+          fontSize: 46,
           fontWeight: 700,
+          lineHeight: 1.25,
           fontFamily: "system-ui, sans-serif",
           whiteSpace: "pre-wrap",
-          textShadow: "0 2px 10px rgba(0,0,0,0.65)",
+          // A solid backing box: the recorded portal pages are white, so text alone
+          // (even with a shadow) was unreadable over them.
+          backgroundColor: "rgba(15, 23, 42, 0.88)",
+          padding: "14px 30px",
+          borderRadius: 14,
         }}
       >
         {page.tokens.map((token, i) => {

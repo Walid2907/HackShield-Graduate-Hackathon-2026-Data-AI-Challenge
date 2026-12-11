@@ -3,9 +3,11 @@ plus word-level captions in the @remotion/captions `Caption` shape (text/startMs
 built from edge-tts's own WordBoundary events -- never estimated from word count, so
 captions are genuinely in sync with the spoken audio.
 
-Writes demo/audio/<scene>.mp3 and demo/captions/<scene>.json for each scene in SCRIPTS.
+Writes demo/video/public/audio/<scene>.mp3 and demo/video/public/captions/<scene>.json,
+where the Remotion project reads them. The scripts are synthetic demo text only.
 
-Run: python3 demo/generate_narration.py  (needs `pip install edge-tts`, network access).
+Run: python3 demo/generate_narration.py  (needs `pip install edge-tts` and network access:
+edge-tts sends the script text below to Microsoft's online voice service).
 """
 
 from __future__ import annotations
@@ -16,9 +18,10 @@ from pathlib import Path
 
 import edge_tts
 
-REPO_ROOT = Path(__file__).resolve().parent
-AUDIO_DIR = REPO_ROOT / "audio"
-CAPTIONS_DIR = REPO_ROOT / "captions"
+DEMO_DIR = Path(__file__).resolve().parent
+PUBLIC_DIR = DEMO_DIR / "video" / "public"
+AUDIO_DIR = PUBLIC_DIR / "audio"
+CAPTIONS_DIR = PUBLIC_DIR / "captions"
 
 VOICE = "fr-FR-YvetteNeural"
 
@@ -27,37 +30,37 @@ VOICE = "fr-FR-YvetteNeural"
 # scenes are static/animated, not a screen capture.
 SCRIPTS: dict[str, str] = {
     "title": (
-        "VeriClaim. Un systeme multimodal de triage de sinistres automobile, avec un "
-        "arbitre aveugle aux pieces brutes et des citations toujours verifiees."
+        "VeriClaim. Un système de tri des sinistres automobiles qui lit chaque pièce, "
+        "décide sans jamais voir les fichiers bruts, et justifie chaque phrase par une "
+        "preuve vérifiée."
     ),
     "architecture": (
-        "Un dossier passe par des agents specialistes en parallele, puis un arbitre qui "
-        "ne lit que les preuves structurees, jamais les fichiers bruts. Toute citation "
-        "inventee est rejetee, et le dossier part en revue humaine."
+        "Les pièces du dossier sont lues en parallèle par des agents spécialisés. Leurs "
+        "notes forment un carnet de preuves. L'arbitre ne lit que ce carnet, jamais les "
+        "fichiers. Une référence inventée est rejetée, et le dossier part chez un humain."
     ),
     "normal": (
-        "Premier cas : un dossier normal. La couverture est confirmee automatiquement. "
-        "Le montant eligible est calcule a partir du devis cite. Chaque citation pointe "
-        "vers une preuve reelle, jamais un texte invente."
+        "Premier dossier : un accrochage en se garant. La prise en charge est confirmée "
+        "automatiquement. Le montant vient du devis, moins la franchise. Chaque raison "
+        "renvoie à une preuve réelle, jamais à un texte inventé."
     ),
     "suspicious": (
-        "Deuxieme cas : un dossier suspect. Trois signaux de risque sont releves et "
-        "expliques, mais ne constituent jamais une preuve de fraude. Le dossier est "
-        "transmis a un gestionnaire pour revue."
+        "Deuxième dossier : des dates qui ne collent pas. Il part chez un expert, sans "
+        "aucune accusation. Trois signaux de risque sont nommés et expliqués. L'article "
+        "C-04 du contrat justifie cet examen."
     ),
     "degraded": (
-        "Troisieme cas : un dossier degrade. Une piece essentielle manque. Le dossier "
-        "part en revue humaine, mais l'absence de piece n'est jamais traitee comme un "
-        "signal de fraude."
+        "Troisième dossier : le devis manque. Le système ne devine pas, il confie le "
+        "dossier à un gestionnaire. Une pièce manquante n'est jamais un signe de fraude."
     ),
     "dashboard": (
-        "Le tableau de bord d'evaluation : cent pour cent d'exactitude sur les quatre "
-        "cas de developpement, aucune citation invalide, et trois perturbations "
-        "verifiees automatiquement."
+        "Peut-on s'y fier ? Les quatre dossiers du sujet sont traités comme attendu, sans "
+        "aucune référence inventée. Le niveau de risque est juste pour chacun. Et les "
+        "trois pièges tendus au système sont tous déjoués."
     ),
     "results": (
-        "Ces resultats viennent du jeu de developpement, pas d'un jeu de test separe -- "
-        "une limite assumee et documentee, pas cachee."
+        "Ces résultats portent sur les quatre dossiers de développement, pas sur un jeu "
+        "de test séparé : une limite assumée, et écrite noir sur blanc."
     ),
 }
 

@@ -1,280 +1,320 @@
 [
   {
-    "text": "Un ",
+    "text": "Les ",
     "startMs": 100,
-    "endMs": 250,
+    "endMs": 312,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "pièces ",
+    "startMs": 325,
+    "endMs": 625,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "du ",
+    "startMs": 638,
+    "endMs": 762,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
     "text": "dossier ",
-    "startMs": 262,
-    "endMs": 638,
+    "startMs": 775,
+    "endMs": 1200,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "passe ",
-    "startMs": 650,
-    "endMs": 912,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "par ",
-    "startMs": 925,
-    "endMs": 1100,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "des ",
-    "startMs": 1112,
-    "endMs": 1225,
+    "text": "sont ",
+    "startMs": 1212,
+    "endMs": 1388,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": true
   },
   {
-    "text": "agents ",
-    "startMs": 1238,
+    "text": "lues ",
+    "startMs": 1400,
     "endMs": 1538,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "specialistes ",
-    "startMs": 1550,
-    "endMs": 2225,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
     "text": "en ",
-    "startMs": 2238,
-    "endMs": 2300,
+    "startMs": 1550,
+    "endMs": 1625,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "parallele ",
-    "startMs": 2312,
+    "text": "parallèle ",
+    "startMs": 1638,
+    "endMs": 2200,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "par ",
+    "startMs": 2212,
+    "endMs": 2425,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "des ",
+    "startMs": 2438,
+    "endMs": 2550,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "agents ",
+    "startMs": 2562,
     "endMs": 2862,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "puis ",
-    "startMs": 3250,
-    "endMs": 3388,
+    "text": "spécialisés ",
+    "startMs": 2875,
+    "endMs": 3650,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "Leurs ",
+    "startMs": 4512,
+    "endMs": 4738,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "notes ",
+    "startMs": 4750,
+    "endMs": 4975,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "forment ",
+    "startMs": 4988,
+    "endMs": 5325,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": true
   },
   {
     "text": "un ",
-    "startMs": 3400,
-    "endMs": 3462,
+    "startMs": 5338,
+    "endMs": 5412,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "arbitre ",
-    "startMs": 3475,
-    "endMs": 4000,
+    "text": "carnet ",
+    "startMs": 5425,
+    "endMs": 5750,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "qui ",
-    "startMs": 4012,
-    "endMs": 4150,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "ne ",
-    "startMs": 4162,
-    "endMs": 4275,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "lit ",
-    "startMs": 4288,
-    "endMs": 4412,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": true
-  },
-  {
-    "text": "que ",
-    "startMs": 4425,
-    "endMs": 4538,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "les ",
-    "startMs": 4550,
-    "endMs": 4650,
+    "text": "de ",
+    "startMs": 5762,
+    "endMs": 5875,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
     "text": "preuves ",
-    "startMs": 4662,
-    "endMs": 4938,
+    "startMs": 5888,
+    "endMs": 6400,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "structurees ",
-    "startMs": 4950,
-    "endMs": 5562,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "jamais ",
-    "startMs": 5862,
-    "endMs": 6175,
+    "text": "L'arbitre ",
+    "startMs": 7275,
+    "endMs": 7875,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": true
   },
   {
+    "text": "ne ",
+    "startMs": 7888,
+    "endMs": 8012,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "lit ",
+    "startMs": 8025,
+    "endMs": 8175,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "que ",
+    "startMs": 8188,
+    "endMs": 8300,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "ce ",
+    "startMs": 8312,
+    "endMs": 8425,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "carnet ",
+    "startMs": 8438,
+    "endMs": 8825,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "jamais ",
+    "startMs": 9075,
+    "endMs": 9362,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
     "text": "les ",
-    "startMs": 6188,
-    "endMs": 6288,
+    "startMs": 9375,
+    "endMs": 9462,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
     "text": "fichiers ",
-    "startMs": 6300,
-    "endMs": 6625,
+    "startMs": 9475,
+    "endMs": 10012,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "bruts ",
-    "startMs": 6638,
-    "endMs": 7125,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "Toute ",
-    "startMs": 7988,
-    "endMs": 8188,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "citation ",
-    "startMs": 8200,
-    "endMs": 8650,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": true
-  },
-  {
-    "text": "inventee ",
-    "startMs": 8662,
-    "endMs": 9050,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "est ",
-    "startMs": 9062,
-    "endMs": 9125,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "rejetee ",
-    "startMs": 9138,
-    "endMs": 9575,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "et ",
-    "startMs": 9938,
-    "endMs": 9988,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "le ",
-    "startMs": 10000,
-    "endMs": 10112,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": true
-  },
-  {
-    "text": "dossier ",
-    "startMs": 10125,
-    "endMs": 10512,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "part ",
-    "startMs": 10525,
-    "endMs": 10700,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "en ",
-    "startMs": 10712,
-    "endMs": 10762,
-    "timestampMs": null,
-    "confidence": null,
-    "pageBreakAfter": false
-  },
-  {
-    "text": "revue ",
-    "startMs": 10775,
+    "text": "Une ",
+    "startMs": 10875,
     "endMs": 11062,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": false
   },
   {
-    "text": "humaine ",
+    "text": "référence ",
     "startMs": 11075,
-    "endMs": 11562,
+    "endMs": 11575,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "inventée ",
+    "startMs": 11588,
+    "endMs": 11962,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "est ",
+    "startMs": 11975,
+    "endMs": 12038,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "rejetée ",
+    "startMs": 12050,
+    "endMs": 12500,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "et ",
+    "startMs": 12850,
+    "endMs": 12900,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "le ",
+    "startMs": 12912,
+    "endMs": 13025,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "dossier ",
+    "startMs": 13038,
+    "endMs": 13388,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "part ",
+    "startMs": 13400,
+    "endMs": 13562,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "chez ",
+    "startMs": 13575,
+    "endMs": 13700,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "un ",
+    "startMs": 13712,
+    "endMs": 13862,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": false
+  },
+  {
+    "text": "humain ",
+    "startMs": 13875,
+    "endMs": 14288,
     "timestampMs": null,
     "confidence": null,
     "pageBreakAfter": true

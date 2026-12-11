@@ -25,8 +25,8 @@ from playwright.sync_api import Page, sync_playwright
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = REPO_ROOT / "frontend" / "out"
-RECORDINGS_DIR = REPO_ROOT / "demo" / "recordings"
-STEPS_PATH = REPO_ROOT / "demo" / "steps.json"
+RECORDINGS_DIR = REPO_ROOT / "demo" / "video" / "public" / "recordings"
+STEPS_PATH = REPO_ROOT / "demo" / "video" / "public" / "data" / "steps.json"
 
 PORT = 4321
 BASE_URL = f"http://localhost:{PORT}"
@@ -114,7 +114,11 @@ _HIGHLIGHT_JS = """(args) => {
   const callout = mk('demo-callout');
   callout.textContent = label;
   const calloutLeft = Math.max(16, Math.min(x, vw - 440));
-  const calloutTop = (y + h + 20 < vh - 100) ? (y + h + 20) : Math.max(16, y - 90);
+  // Above the element when there is room: the video's subtitles sit at the bottom of the
+  // frame, so a callout below the element would end up hidden behind them.
+  const ch = callout.offsetHeight || 70;
+  const above = y - ch - 18;
+  const calloutTop = above >= 16 ? above : Math.min(vh - ch - 16, y + h + 20);
   callout.style.left = calloutLeft + 'px';
   callout.style.top = calloutTop + 'px';
   window.__demoLayer = [top, bottom, left, right, outline, callout];
@@ -150,15 +154,15 @@ SCENES = [
         highlights=[
             Highlight(
                 "[data-demo=route-badge]",
-                "Dossier normal : couverture confirmee automatiquement.",
+                "Pris en charge, traité automatiquement.",
             ),
             Highlight(
                 "[data-demo=decision-summary]",
-                "Montant eligible calcule a partir du devis cite.",
+                "Montant : devis de 1 850 € moins 300 € de franchise.",
             ),
             Highlight(
                 "[data-demo=citations]",
-                "Chaque citation pointe vers une preuve reelle, jamais un texte invente.",
+                "Chaque raison renvoie à une preuve réelle.",
                 pause_ms=3000,
             ),
         ],
@@ -169,16 +173,16 @@ SCENES = [
         highlights=[
             Highlight(
                 "[data-demo=route-badge]",
-                "Dossier suspect : revue fraude, jamais une accusation automatique.",
+                "Transmis à un expert, sans accusation.",
             ),
             Highlight(
                 "[data-demo=fraud-signals]",
-                "Trois signaux de risque nommes et expliques, pas une boite noire.",
+                "Trois signaux de risque, nommés et expliqués.",
                 pause_ms=3000,
             ),
             Highlight(
                 "[data-demo=citations]",
-                "La clause C-04 est citee pour la contradiction detectee.",
+                "L'article C-04 justifie l'examen.",
             ),
         ],
     ),
@@ -188,11 +192,11 @@ SCENES = [
         highlights=[
             Highlight(
                 "[data-demo=route-badge]",
-                "Dossier degrade : une piece manque, revue humaine.",
+                "Devis manquant : un gestionnaire décide.",
             ),
             Highlight(
                 "[data-demo=decision-summary]",
-                "Aucun signal de fraude : une piece manquante n'est jamais une preuve.",
+                "Une pièce manquante n'est pas un signe de fraude.",
                 pause_ms=3000,
             ),
         ],
@@ -203,16 +207,16 @@ SCENES = [
         highlights=[
             Highlight(
                 "[data-demo=stat-tiles]",
-                "100% d'exactitude sur les 4 cas -- dev set, pas un held-out set.",
+                "4 dossiers sur 4 conformes (jeu de développement).",
                 pause_ms=3000,
             ),
             Highlight(
                 "[data-demo=confusion-matrix]",
-                "La matrice de confusion du risque de fraude, pas juste un pourcentage.",
+                "Le niveau de risque, dossier par dossier.",
             ),
             Highlight(
                 "[data-demo=perturbations]",
-                "Trois perturbations (piece retiree, date decalee, citation inventee).",
+                "3 pièges sur 3 déjoués.",
                 pause_ms=3000,
             ),
         ],

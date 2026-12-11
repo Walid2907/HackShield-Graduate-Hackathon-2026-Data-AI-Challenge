@@ -926,3 +926,25 @@ pictures the rules cannot read, which were `extraction_failed` before.
 Jury question: "So when does the AI actually look at a picture?" Answer: only when the
 rules cannot read it -- a real photo, or a drawing without a zone they know. On our test
 claims that never happens, which is why their results are exact and identical everywhere.
+
+## M23 — Demo video, PDF report and file cleanup
+
+What was built: the demo video was re-made from the redesigned portal. Narration, on-screen
+text and captions are now correct French with accents (the old unaccented script could be
+mispronounced by the voice), the narration matches the screen (the suspicious claim goes
+to an expert; the last recorded scene is "Peut-on s'y fier ?"), captions sit on a solid
+box so they stay readable over the white portal pages, the page callouts sit above the
+highlighted element so captions never hide them, the architecture slide shows the audio
+reader, and dead air dropped from up to 7.3 s to at most 3.5 s at scene changes. The PDF
+report is rewritten with accents, French table headers, and section 4's heading kept with
+its table. The demo pipeline writes straight into `demo/video/public/` (no more committed
+copies in `demo/audio`, `demo/captions`, `demo/steps.json`).
+
+Deterministic vs probabilistic: deterministic -- Remotion renders the same video from the
+same recordings and narration; only the narration audio comes from an online TTS service
+(`edge-tts`), run once and committed.
+
+Jury question: "Is the video the real system or a mock-up?" Answer: the four recorded
+scenes are screen captures of the actual exported portal (`demo/record.py` drives a real
+browser over `frontend/out/`), with the highlights placed from each element's measured
+position; only the title, architecture and results slides are drawn.

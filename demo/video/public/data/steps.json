@@ -1,112 +1,112 @@
 [
   {
     "scene": "normal",
-    "label": "Dossier normal : couverture confirmee automatiquement.",
+    "label": "Pris en charge, traité automatiquement.",
     "x": 438,
     "y": 308,
     "width": 460,
     "height": 151,
-    "startMs": 1374,
-    "endMs": 3979
+    "startMs": 1383,
+    "endMs": 3990
   },
   {
     "scene": "normal",
-    "label": "Montant eligible calcule a partir du devis cite.",
+    "label": "Montant : devis de 1 850 € moins 300 € de franchise.",
     "x": 930,
     "y": 308,
     "width": 552,
     "height": 151,
-    "startMs": 5641,
-    "endMs": 8245
+    "startMs": 5665,
+    "endMs": 8270
   },
   {
     "scene": "normal",
-    "label": "Chaque citation pointe vers une preuve reelle, jamais un texte invente.",
+    "label": "Chaque raison renvoie à une preuve réelle.",
     "x": 404,
     "y": 308,
     "width": 635,
     "height": 465,
-    "startMs": 9908,
-    "endMs": 12910
+    "startMs": 9931,
+    "endMs": 12934
   },
   {
     "scene": "suspicious",
-    "label": "Dossier suspect : revue fraude, jamais une accusation automatique.",
+    "label": "Transmis à un expert, sans accusation.",
     "x": 438,
     "y": 308,
     "width": 460,
     "height": 184,
-    "startMs": 1369,
-    "endMs": 3974
+    "startMs": 1380,
+    "endMs": 3985
   },
   {
     "scene": "suspicious",
-    "label": "Trois signaux de risque nommes et expliques, pas une boite noire.",
+    "label": "Trois signaux de risque, nommés et expliqués.",
     "x": 1063,
     "y": 347,
     "width": 453,
     "height": 387,
-    "startMs": 5652,
-    "endMs": 8654
+    "startMs": 5664,
+    "endMs": 8666
   },
   {
     "scene": "suspicious",
-    "label": "La clause C-04 est citee pour la contradiction detectee.",
+    "label": "L'article C-04 justifie l'examen.",
     "x": 404,
     "y": 347,
     "width": 635,
     "height": 650,
-    "startMs": 10317,
-    "endMs": 12921
+    "startMs": 10331,
+    "endMs": 12936
   },
   {
     "scene": "degraded",
-    "label": "Dossier degrade : une piece manque, revue humaine.",
+    "label": "Devis manquant : un gestionnaire décide.",
     "x": 438,
     "y": 308,
     "width": 460,
     "height": 151,
-    "startMs": 1369,
-    "endMs": 3973
+    "startMs": 1375,
+    "endMs": 3981
   },
   {
     "scene": "degraded",
-    "label": "Aucun signal de fraude : une piece manquante n'est jamais une preuve.",
+    "label": "Une pièce manquante n'est pas un signe de fraude.",
     "x": 930,
     "y": 308,
     "width": 552,
     "height": 151,
-    "startMs": 5635,
-    "endMs": 8637
+    "startMs": 5660,
+    "endMs": 8663
   },
   {
     "scene": "dashboard",
-    "label": "100% d'exactitude sur les 4 cas -- dev set, pas un held-out set.",
+    "label": "4 dossiers sur 4 conformes (jeu de développement).",
     "x": 404,
     "y": 277,
     "width": 1112,
     "height": 405,
-    "startMs": 1376,
-    "endMs": 4379
+    "startMs": 1377,
+    "endMs": 4381
   },
   {
     "scene": "dashboard",
-    "label": "La matrice de confusion du risque de fraude, pas juste un pourcentage.",
+    "label": "Le niveau de risque, dossier par dossier.",
     "x": 404,
     "y": 357,
     "width": 1112,
     "height": 367,
-    "startMs": 6056,
-    "endMs": 8660
+    "startMs": 6059,
+    "endMs": 8665
   },
   {
     "scene": "dashboard",
-    "label": "Trois perturbations (piece retiree, date decalee, citation inventee).",
+    "label": "3 pièges sur 3 déjoués.",
     "x": 404,
     "y": 307,
     "width": 1112,
     "height": 467,
-    "startMs": 10323,
-    "endMs": 13324
+    "startMs": 10342,
+    "endMs": 13346
   }
 ]
