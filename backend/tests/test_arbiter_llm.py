@@ -73,12 +73,14 @@ def test_arbiter_llm_module_imports_no_file_or_io_module():
     assert "open(" not in source
 
 
-def test_decide_with_llm_raises_llm_unavailable_without_a_key(monkeypatch):
-    """Without GEMINI_API_KEY, orchestrator._decide must be able to catch exactly this
-    and fall back to the deterministic arbiter -- never a crash, never a hang."""
+def test_decide_with_llm_raises_llm_unavailable_when_no_local_server(monkeypatch):
+    """With no local model server listening, orchestrator._decide must be able to catch
+    exactly this and fall back to the deterministic arbiter -- never a crash, never a
+    hang."""
     import vericlaim.llm_client as llm_client_module
 
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setenv("VERICLAIM_OLLAMA_URL", "http://127.0.0.1:9")
+    monkeypatch.setenv("LLM_MODEL_ARBITER", "qwen2.5:3b")
     with pytest.raises(llm_client_module.LLMUnavailable):
         decide_with_llm(_store())
 
@@ -90,7 +92,6 @@ def test_decide_with_llm_regenerates_once_then_rejects_a_persistently_invented_c
     needs_human_review with state citation_invalid -- never silently accepted."""
     import vericlaim.llm_client as llm_client_module
 
-    monkeypatch.setenv("GEMINI_API_KEY", "fake-key-for-this-test-only")
     calls = {"n": 0}
 
     def always_invents_a_citation(role, messages, **kwargs):
@@ -115,7 +116,6 @@ def test_decide_with_llm_regenerates_once_then_rejects_a_persistently_invented_c
 def test_decide_with_llm_recovers_after_one_bad_json_response(monkeypatch):
     import vericlaim.llm_client as llm_client_module
 
-    monkeypatch.setenv("GEMINI_API_KEY", "fake-key-for-this-test-only")
     responses = iter(
         [
             "not json at all",
@@ -141,7 +141,6 @@ def test_decide_with_llm_recovers_after_one_bad_json_response(monkeypatch):
 def test_decide_with_llm_rejects_an_invalid_enum_value(monkeypatch):
     import vericlaim.llm_client as llm_client_module
 
-    monkeypatch.setenv("GEMINI_API_KEY", "fake-key-for-this-test-only")
     monkeypatch.setattr(
         llm_client_module,
         "complete",
@@ -159,8 +158,8 @@ def test_decide_with_llm_rejects_an_invalid_enum_value(monkeypatch):
 
 @pytest.mark.llm
 def test_decide_with_llm_live_call_matches_the_deterministic_decision_on_syn_001():
-    """Live call: needs GEMINI_API_KEY, network, and config/models.yaml (or
-    LLM_MODEL_ARBITER) to have a model for the "arbiter" role. The LLM arbiter won't
+    """Live call: needs a local Ollama server with config/models.yaml's (or
+    LLM_MODEL_ARBITER's) "arbiter" model pulled. The LLM arbiter won't
     reproduce the deterministic one's exact wording, but on this clean-cut case it should
     reach the same decision/route and cite only ids that genuinely exist."""
     from vericlaim.arbiter import decide

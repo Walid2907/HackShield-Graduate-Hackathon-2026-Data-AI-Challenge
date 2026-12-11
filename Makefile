@@ -7,21 +7,23 @@ install:
 	-pip install -e ".[dev]"
 	@python3 -c "import vericlaim, pydantic, jsonschema, pytest" && echo "vericlaim installed OK"
 
-# Optional LLM enhancement layer (CLAUDE.md rule 7) -- never required by `install` above.
+# Optional local-model layer (CLAUDE.md rule 7) -- never required by `install` above.
+# Models are served by a local Ollama server: `ollama serve`, then pull the ids listed in
+# config/models.yaml (`ollama pull qwen2.5:3b` ...). No API key, nothing leaves the machine.
 install-llm:
 	-pip install -e ".[llm]"
-	@python3 -c "import litellm, yaml, dotenv" && echo "LLM extras installed OK"
+	@python3 -c "import yaml" && echo "LLM extras installed OK"
 
-# Fully offline/deterministic -- never requires GEMINI_API_KEY, excludes @pytest.mark.llm.
+# Fully offline/deterministic -- never needs a model, excludes @pytest.mark.llm.
 test:
 	pytest -q -m "not llm"
 
-# Live calls: needs GEMINI_API_KEY in .env and network access.
+# Live local-model calls: needs `ollama serve` running and config/models.yaml's models pulled.
 test-llm:
 	pytest -q -m llm
 
-# /pick-model: benchmarks every Gemini model this key can reach, writes
-# results/model-benchmark.json + .md. Needs GEMINI_API_KEY and network access.
+# /pick-model: benchmarks every model pulled into the local Ollama server, writes
+# results/model-benchmark.json + .md. Needs `ollama serve` running.
 model-bench:
 	python3 -m eval.model_bench
 

@@ -1,11 +1,12 @@
 """French draft settlement letter. `draft_letter` is the original deterministic template,
 built from the Decision only — no LLM, no file IO (CLAUDE.md: deterministic over LLM
 wherever a rule is enough). `draft_letter_enhanced` is what the orchestrator actually calls:
-an optional LLM rewrite (role "letter", CLAUDE.md's Stack section) when GEMINI_API_KEY is
-configured, self-checked against the same rules below and discarded in favor of the
-deterministic template if it fails any of them or the call errors for any reason — so the
-orchestrator's letter step is never worse than, only possibly better than, `draft_letter`
-alone, and is bit-for-bit identical to today's behavior with no key configured.
+an optional rewrite by a local model (role "letter", CLAUDE.md's Stack section) when
+VERICLAIM_LETTER=llm is set and a local Ollama server is running, self-checked against the
+same rules below and discarded in favor of the deterministic template if it fails any of
+them or the call errors for any reason — so the orchestrator's letter step is never worse
+than, only possibly better than, `draft_letter` alone, and is bit-for-bit identical to it
+by default.
 
 CLAUDE.md rule 5: a fraud score is never presented as proof. The fraud paragraph always
 says "signaux de risque" ("risk signals") and "ne constitue pas une preuve" ("not proof"),
@@ -135,13 +136,13 @@ _LETTER_LLM_PROMPT = (
 
 
 def draft_letter_enhanced(decision: Decision) -> str:
-    """What the orchestrator actually calls. Tries an LLM rewrite (role "letter") only
-    when explicitly opted into via VERICLAIM_LETTER=llm (not just a key being present --
-    see llm_client.role_enabled: a key sitting in .env must never silently change what
-    `make run` produces); falls back to the deterministic `draft_letter` on any failure
-    (not enabled, network error, or a letter that fails `letter_passes_rules`) -- so this
-    is bit-for-bit `draft_letter(decision)` by default, exactly preserving every existing
-    deterministic test and demo output even once a real key exists in `.env`."""
+    """What the orchestrator actually calls. Tries a local-model rewrite (role "letter")
+    only when explicitly opted into via VERICLAIM_LETTER=llm (a running Ollama server
+    alone must never silently change what `make run` produces); falls back to the
+    deterministic `draft_letter` on any failure (not enabled, local server unavailable, or
+    a letter that fails `letter_passes_rules`) -- so this is bit-for-bit
+    `draft_letter(decision)` by default, preserving every deterministic test and demo
+    output."""
     if not llm_client.role_enabled("letter"):
         return draft_letter(decision)
     try:

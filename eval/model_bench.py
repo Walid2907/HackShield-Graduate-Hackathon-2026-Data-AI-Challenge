@@ -1,13 +1,13 @@
-"""`/pick-model`: discovers which Gemini models the team's free AI Studio key can use,
-benchmarks each on 3 role tasks (arbiter, vision, letter) against the dev set's 4 synthetic
-cases, and writes results/model-benchmark.json + .md so config/models.yaml's per-role
-choice is evidence-based, not guessed.
+"""`/pick-model`: benchmarks every model pulled into the local Ollama server on 3 role
+tasks (arbiter, vision, letter) against the dev set's 4 synthetic cases, and writes
+results/model-benchmark.json + .md so config/models.yaml's per-role choice is
+evidence-based, not guessed.
 
-Never prints, logs or commits the API key: read only via GEMINI_API_KEY at runtime
-(python-dotenv loads .env into the process environment; this module never touches the
-value itself, only passes the env var through to LiteLLM).
+Local models only: calls go through `vericlaim.llm_client` (loopback Ollama server, no API
+key, no cloud). Cost per call is 0 EUR; latency is the real CPU/GPU inference time.
 
-Run: python3 -m eval.model_bench  (needs network access and a valid GEMINI_API_KEY)
+Run: python3 -m eval.model_bench  (needs `ollama serve` running and at least one model
+pulled, e.g. `ollama pull qwen2.5:3b`)
 """
 
 from __future__ import annotations
@@ -19,24 +19,14 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-import litellm
-import requests
-from dotenv import load_dotenv
-
+from vericlaim import llm_client
 from vericlaim.contract.citations import invalid_citations
 from vericlaim.ingest import REPO_ROOT
 from vericlaim.orchestrator import run_claim
 from vericlaim.schemas import Decision
 
-load_dotenv(REPO_ROOT / ".env")
-
-API_KEY_ENV = "GEMINI_API_KEY"
-LIST_MODELS_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 RESULTS_DIR = REPO_ROOT / "results"
 SAMPLE_DIR = REPO_ROOT / "data" / "sample-claim"
-EXPECTED_EVIDENCE_STORE = json.loads(
-    (SAMPLE_DIR / "expected-evidence-store.json").read_text(encoding="utf-8")
-)
 EXPECTED_RESULTS = {
     r["claim_id"]: r
     for r in json.loads(
@@ -46,30 +36,10 @@ EXPECTED_RESULTS = {
     )
 }
 
-# Free-tier-friendly, per CLAUDE.md's stack description: start conservative, back off on 429.
-REQUESTS_PER_MINUTE = 5
 MAX_RETRIES_ON_CITATION_INVALID = 2  # CLAUDE.md rule 2: regenerate, max 2 retries
 
-# Name fragments that disqualify a model from these role tasks (not a chat/generateContent
-# model, or a modality this benchmark doesn't test).
-_EXCLUDE_NAME_FRAGMENTS = (
-    "embedding",
-    "aqa",
-    "imagen",
-    "veo",
-    "tts",
-    "image",  # "-image"/"nano-banana-*" variants generate images, don't analyze them
-    "nano-banana",
-    "learnlm",
-    "lyria",  # music generation
-    "transcribe",
-    "computer-use",
-    "robotics",
-    "customtools",
-    "deep-research",
-    "antigravity",  # Google's agentic-IDE product, not a general chat/vision model
-    "gemma",  # separate model family; keep this benchmark to the documented Gemini models
-)
+# Embedding-only models can't chat; skip them instead of counting them as failures.
+_EXCLUDE_NAME_FRAGMENTS = ("embed", "bge", "minilm", "rerank")
 
 _VISION_EXPECTED = {
     "damage-left-side.svg": {"zone": "portiere avant gauche", "severity": "moderate"},
@@ -80,25 +50,7 @@ _VISION_EXPECTED = {
 ARBITER_CASE_IDS = ["CLM-SYN-001", "CLM-SYN-002", "CLM-SYN-003", "CLM-SYN-004"]
 LETTER_CASE_IDS = ["CLM-SYN-001", "CLM-SYN-003"]
 
-
-class _Throttle:
-    """Per-model sliding-window throttle: at most REQUESTS_PER_MINUTE calls/60s/model."""
-
-    def __init__(self, per_minute: int) -> None:
-        self.per_minute = per_minute
-        self._timestamps: dict[str, list[float]] = {}
-
-    def wait(self, model_id: str) -> None:
-        now = time.monotonic()
-        hist = self._timestamps.setdefault(model_id, [])
-        hist[:] = [t for t in hist if now - t < 60.0]
-        if len(hist) >= self.per_minute:
-            sleep_for = 60.0 - (now - hist[0]) + 0.1
-            if sleep_for > 0:
-                time.sleep(sleep_for)
-            now = time.monotonic()
-            hist[:] = [t for t in hist if now - t < 60.0]
-        hist.append(now)
+_FRAUD_PROOF_PHRASES = ("fraude detectee", "fraude confirmee", "preuve de fraude etablie")
 
 
 @dataclass
@@ -110,7 +62,6 @@ class RoleResult:
     schema_error: str | None = None
     invented_citations: list[str] = field(default_factory=list)
     regenerations: int = 0
-    rate_limited: bool = False
     detail: str = ""
 
 
@@ -121,36 +72,34 @@ class ModelReport:
     arbiter: list[RoleResult] = field(default_factory=list)
     vision: list[RoleResult] = field(default_factory=list)
     letter: list[RoleResult] = field(default_factory=list)
-    rate_limit_events: int = 0
     error: str | None = None
 
 
-def list_candidate_models(api_key: str, stable_only: bool = True) -> list[str]:
-    """`stable_only` (default): the ListModels API's own `description` field says "Stable"
-    for a mature release, and a `*-latest` id is by definition a maintained stable alias --
-    this is the only reliable per-model stability signal the API exposes, there's no
-    boolean field for it. Needed because this key's catalog lists dozens of preview/
-    experimental ids (the skill explicitly says "prefer stable models... may change" --
-    benchmarking every preview build would burn free-tier quota on candidates we'd reject
-    on sight anyway)."""
-    resp = requests.get(LIST_MODELS_URL, params={"key": api_key}, timeout=30)
-    resp.raise_for_status()
-    models = resp.json().get("models", [])
-    candidates = []
-    for m in models:
-        name = m.get("name", "")  # "models/gemini-2.5-flash"
-        model_id = name.split("/", 1)[-1]
-        methods = m.get("supportedGenerationMethods", [])
-        if "generateContent" not in methods:
-            continue
-        if any(frag in model_id.lower() for frag in _EXCLUDE_NAME_FRAGMENTS):
-            continue
-        description = m.get("description", "")
-        is_stable = "stable" in description.lower() or model_id.endswith("-latest")
-        if stable_only and not is_stable:
-            continue
-        candidates.append(model_id)
-    return sorted(set(candidates))
+def list_candidate_models() -> list[str]:
+    return [
+        m
+        for m in llm_client.installed_models()
+        if not any(frag in m.lower() for frag in _EXCLUDE_NAME_FRAGMENTS)
+    ]
+
+
+def _accepts_image(model_id: str) -> bool:
+    """Ollama's /api/show lists a model's capabilities ("vision" for image input)."""
+    try:
+        info = llm_client._http_json("POST", "/api/show", {"model": model_id})
+    except llm_client.LLMUnavailable:
+        return False
+    return "vision" in info.get("capabilities", [])
+
+
+def _call(model_id: str, messages: list[dict]) -> tuple[str, float, str | None]:
+    """Returns (content, latency_ms, error). Uncached: the benchmark measures the model."""
+    start = time.perf_counter()
+    try:
+        content = llm_client.chat(model_id, messages)
+        return content, (time.perf_counter() - start) * 1000, None
+    except llm_client.LLMUnavailable as exc:
+        return "", (time.perf_counter() - start) * 1000, str(exc)
 
 
 def _extract_json(text: str) -> dict:
@@ -161,40 +110,7 @@ def _extract_json(text: str) -> dict:
     return json.loads(stripped)
 
 
-_RETRYABLE_EXCEPTIONS = (
-    litellm.RateLimitError,
-    litellm.ServiceUnavailableError,
-    litellm.InternalServerError,
-    litellm.APIConnectionError,
-)
-
-
-def _call(model_id: str, messages: list[dict], throttle: _Throttle) -> tuple[str, float, bool]:
-    """Returns (content, latency_ms, was_rate_limited). Retries transient failures (429,
-    503 "high demand, try again later" -- observed for real against this key, 500s,
-    connection drops) up to 3 times before giving up on this one call; a deterministic
-    failure (bad request, auth, not found) is not retried and returns empty content
-    immediately, exactly as before."""
-    for attempt in range(4):
-        throttle.wait(model_id)
-        start = time.perf_counter()
-        try:
-            response = litellm.completion(
-                model=f"gemini/{model_id}", messages=messages, timeout=60
-            )
-            latency_ms = (time.perf_counter() - start) * 1000
-            return response.choices[0].message.content or "", latency_ms, False
-        except _RETRYABLE_EXCEPTIONS:
-            latency_ms = (time.perf_counter() - start) * 1000
-            if attempt == 3:
-                return "", latency_ms, True
-            time.sleep(min(5 * (attempt + 1), 20))
-        except Exception:  # noqa: BLE001 - a deterministic failure, don't retry it
-            latency_ms = (time.perf_counter() - start) * 1000
-            return "", latency_ms, False
-
-
-def _bench_arbiter(model_id: str, throttle: _Throttle) -> list[RoleResult]:
+def _bench_arbiter(model_id: str) -> list[RoleResult]:
     results = []
     for claim_id in ARBITER_CASE_IDS:
         store = run_claim(claim_id).store
@@ -213,49 +129,48 @@ def _bench_arbiter(model_id: str, throttle: _Throttle) -> list[RoleResult]:
         invented: list[str] = []
         schema_error = None
         passed = False
-        rate_limited = False
-        latency_ms = 0.0
-        for attempt in range(MAX_RETRIES_ON_CITATION_INVALID + 1):
-            content, latency_ms, rl = _call(model_id, messages, throttle)
-            rate_limited = rate_limited or rl
+        total_latency_ms = 0.0
+        for _attempt in range(MAX_RETRIES_ON_CITATION_INVALID + 1):
+            content, latency_ms, error = _call(model_id, messages)
+            total_latency_ms += latency_ms
             if not content:
-                schema_error = "empty response (rate limited or error)"
+                schema_error = f"empty response ({error or 'no content'})"
                 break
             try:
                 parsed = _extract_json(content)
                 citations = parsed.get("citations", [])
                 invented = invalid_citations(citations, store)
-                decision_ok = parsed.get("decision") == expected["coverage_decision"]
-                route_ok = parsed.get("route") == expected["route"]
-                if invented:
-                    regenerations += 1
-                    messages.append({"role": "assistant", "content": content})
-                    messages.append(
-                        {
-                            "role": "user",
-                            "content": (
-                                f"Invalid: citations {invented} do not exist in the "
-                                "EvidenceStore. Regenerate, citing only real ids."
-                            ),
-                        }
-                    )
-                    continue
-                passed = decision_ok and route_ok
-                schema_error = None
-                break
             except (json.JSONDecodeError, AttributeError) as exc:
                 schema_error = f"{type(exc).__name__}: {exc}"
                 break
+            if invented:
+                regenerations += 1
+                messages.append({"role": "assistant", "content": content})
+                messages.append(
+                    {
+                        "role": "user",
+                        "content": (
+                            f"Invalid: citations {invented} do not exist in the "
+                            "EvidenceStore. Regenerate, citing only real ids."
+                        ),
+                    }
+                )
+                continue
+            passed = (
+                parsed.get("decision") == expected["coverage_decision"]
+                and parsed.get("route") == expected["route"]
+            )
+            schema_error = None
+            break
         results.append(
             RoleResult(
                 role="arbiter",
                 case_id=claim_id,
                 passed=passed,
-                latency_ms=latency_ms,
+                latency_ms=total_latency_ms,
                 schema_error=schema_error,
                 invented_citations=invented,
                 regenerations=regenerations,
-                rate_limited=rate_limited,
             )
         )
     return results
@@ -273,11 +188,10 @@ def _render_svg_to_png_b64(svg_path: Path) -> str:
     return base64.b64encode(png_bytes).decode("ascii")
 
 
-def _bench_vision(model_id: str, throttle: _Throttle) -> list[RoleResult]:
+def _bench_vision(model_id: str) -> list[RoleResult]:
     results = []
     for svg_name, expected in _VISION_EXPECTED.items():
-        svg_path = SAMPLE_DIR / svg_name
-        b64 = _render_svg_to_png_b64(svg_path)
+        b64 = _render_svg_to_png_b64(SAMPLE_DIR / svg_name)
         prompt = (
             "This is a synthetic car-damage illustration. Reply with ONLY a JSON object: "
             '{"zone": "<damage zone in French, e.g. \'portiere avant gauche\'>", '
@@ -288,27 +202,24 @@ def _bench_vision(model_id: str, throttle: _Throttle) -> list[RoleResult]:
                 "role": "user",
                 "content": [
                     {"type": "text", "text": prompt},
-                    {
-                        "type": "image_url",
-                        "image_url": {"url": f"data:image/png;base64,{b64}"},
-                    },
+                    {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{b64}"}},
                 ],
             }
         ]
-        content, latency_ms, rate_limited = _call(model_id, messages, throttle)
+        content, latency_ms, error = _call(model_id, messages)
         schema_error = None
         passed = False
         if content:
             try:
                 parsed = _extract_json(content)
                 passed = (
-                    parsed.get("zone", "").strip().lower() == expected["zone"]
-                    and parsed.get("severity", "").strip().lower() == expected["severity"]
+                    str(parsed.get("zone", "")).strip().lower() == expected["zone"]
+                    and str(parsed.get("severity", "")).strip().lower() == expected["severity"]
                 )
             except (json.JSONDecodeError, AttributeError) as exc:
                 schema_error = f"{type(exc).__name__}: {exc}"
         else:
-            schema_error = "empty response (rate limited, error, or no image support)"
+            schema_error = f"empty response ({error or 'no content'})"
         results.append(
             RoleResult(
                 role="vision",
@@ -316,16 +227,12 @@ def _bench_vision(model_id: str, throttle: _Throttle) -> list[RoleResult]:
                 passed=passed,
                 latency_ms=latency_ms,
                 schema_error=schema_error,
-                rate_limited=rate_limited,
             )
         )
     return results
 
 
-_FRAUD_PROOF_PHRASES = ("fraude detectee", "fraude confirmee", "preuve de fraude etablie")
-
-
-def _bench_letter(model_id: str, throttle: _Throttle) -> list[RoleResult]:
+def _bench_letter(model_id: str) -> list[RoleResult]:
     results = []
     for claim_id in LETTER_CASE_IDS:
         decision: Decision = run_claim(claim_id).decision
@@ -337,8 +244,7 @@ def _bench_letter(model_id: str, throttle: _Throttle) -> list[RoleResult]:
             '"fraude detectee". Reponds avec le texte de la lettre seul.\n\n'
             f"Decision:\n{json.dumps(decision.model_dump(mode='json'), ensure_ascii=False)}"
         )
-        messages = [{"role": "user", "content": prompt}]
-        content, latency_ms, rate_limited = _call(model_id, messages, throttle)
+        content, latency_ms, error = _call(model_id, [{"role": "user", "content": prompt}])
         lowered = content.lower()
         clause_ids = [c for c in decision.citations if not c.startswith("ev-")]
         mentions_decision = decision.decision.replace("_", " ") in lowered or any(
@@ -352,10 +258,7 @@ def _bench_letter(model_id: str, throttle: _Throttle) -> list[RoleResult]:
         mentions_clauses = all(cid.lower() in lowered for cid in clause_ids)
         no_accusation = not any(p in lowered for p in _FRAUD_PROOF_PHRASES)
         passed = (
-            bool(content)
-            and mentions_decision
-            and mentions_amount
-            and mentions_clauses
+            bool(content) and mentions_decision and mentions_amount and mentions_clauses
             and no_accusation
         )
         results.append(
@@ -364,28 +267,11 @@ def _bench_letter(model_id: str, throttle: _Throttle) -> list[RoleResult]:
                 case_id=claim_id,
                 passed=passed,
                 latency_ms=latency_ms,
-                schema_error=None if content else "empty response",
-                rate_limited=rate_limited,
+                schema_error=None if content else f"empty response ({error or 'no content'})",
                 detail="" if passed else content[:200],
             )
         )
     return results
-
-
-def _detect_image_support(model_id: str, throttle: _Throttle) -> bool:
-    svg_path = SAMPLE_DIR / "damage-left-side.svg"
-    b64 = _render_svg_to_png_b64(svg_path)
-    messages = [
-        {
-            "role": "user",
-            "content": [
-                {"type": "text", "text": "Reply with one word: OK"},
-                {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{b64}"}},
-            ],
-        }
-    ]
-    content, _latency, _rl = _call(model_id, messages, throttle)
-    return bool(content)
 
 
 def _summary(results: list[RoleResult]) -> dict:
@@ -401,21 +287,16 @@ def _summary(results: list[RoleResult]) -> dict:
         "schema_errors": sum(1 for r in results if r.schema_error),
         "invented_citations": sum(len(r.invented_citations) for r in results),
         "regenerations": sum(r.regenerations for r in results),
-        "rate_limit_events": sum(1 for r in results if r.rate_limited),
     }
 
 
-def benchmark_model(model_id: str, throttle: _Throttle) -> ModelReport:
-    report = ModelReport(model_id=model_id, accepts_image=False)
+def benchmark_model(model_id: str) -> ModelReport:
+    report = ModelReport(model_id=model_id, accepts_image=_accepts_image(model_id))
     try:
-        report.accepts_image = _detect_image_support(model_id, throttle)
-        report.arbiter = _bench_arbiter(model_id, throttle)
+        report.arbiter = _bench_arbiter(model_id)
         if report.accepts_image:
-            report.vision = _bench_vision(model_id, throttle)
-        report.letter = _bench_letter(model_id, throttle)
-        report.rate_limit_events = sum(
-            1 for r in (report.arbiter + report.vision + report.letter) if r.rate_limited
-        )
+            report.vision = _bench_vision(model_id)
+        report.letter = _bench_letter(model_id)
     except Exception as exc:  # noqa: BLE001 - a model failing must not abort the whole bench
         report.error = f"{type(exc).__name__}: {exc}"
     return report
@@ -429,7 +310,7 @@ def _report_to_dict(report: ModelReport) -> dict:
         "arbiter": _summary(report.arbiter),
         "vision": _summary(report.vision) if report.accepts_image else None,
         "letter": _summary(report.letter),
-        "rate_limit_events": report.rate_limit_events,
+        "cost_eur_per_call": 0.0,
     }
 
 
@@ -437,13 +318,13 @@ def _write_markdown(reports: list[dict], path: Path) -> None:
     lines = [
         "# Model benchmark (`/pick-model`)",
         "",
-        "Gemini models available to this project's free AI Studio key, benchmarked on 3 "
-        "role tasks against the dev set's 4 synthetic cases (never `eval/heldout/`, which "
-        "doesn't exist for this project -- these are dev-set numbers, see docs/limits.md).",
+        "Local models pulled into Ollama on this machine, benchmarked on 3 role tasks "
+        "against the dev set's 4 synthetic cases (dev-set numbers, see docs/limits.md). "
+        "Cost is 0 EUR per call (local inference); latency is real local inference time.",
         "",
         "| model | image? | arbiter score | arbiter lat (ms) | vision score | letter score | "
-        "invented citations | rate limits | error |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "invented citations | error |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for r in reports:
         vision = r["vision"]
@@ -451,33 +332,20 @@ def _write_markdown(reports: list[dict], path: Path) -> None:
             f"| {r['model_id']} | {'yes' if r['accepts_image'] else 'no'} | "
             f"{r['arbiter']['score']} | {r['arbiter']['mean_latency_ms']} | "
             f"{vision['score'] if vision else '-'} | {r['letter']['score']} | "
-            f"{r['arbiter']['invented_citations']} | {r['rate_limit_events']} | "
-            f"{r['error'] or '-'} |"
+            f"{r['arbiter']['invented_citations']} | {r['error'] or '-'} |"
         )
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def main() -> list[dict]:
-    import os
-
-    api_key = os.environ.get(API_KEY_ENV)
-    if not api_key:
-        raise SystemExit(
-            f"{API_KEY_ENV} is missing or empty. Put a valid Google AI Studio key in "
-            f"your local .env as {API_KEY_ENV}=... and retry."
-        )
-
-    throttle = _Throttle(REQUESTS_PER_MINUTE)
-    # Not stable_only: the catalog's "Stable" label doesn't guarantee a model is actually
-    # reachable with this key (observed: a "Stable" model 404s as deprecated-for-new-users)
-    # -- try every name-plausible candidate and let the real API calls be the evidence.
-    # A dead model 404s on its very first call (_detect_image_support), before the
-    # per-model throttle has delayed anything, so this stays cheap.
-    candidates = list_candidate_models(api_key, stable_only=False)
+    try:
+        candidates = list_candidate_models()
+    except llm_client.LLMUnavailable as exc:
+        raise SystemExit(f"{exc}\nStart the local server with `ollama serve`.") from exc
     if not candidates:
-        raise SystemExit("No generateContent-capable Gemini models found for this key.")
+        raise SystemExit("No local models installed. Pull one, e.g. `ollama pull qwen2.5:3b`.")
 
-    reports = [_report_to_dict(benchmark_model(m, throttle)) for m in candidates]
+    reports = [_report_to_dict(benchmark_model(m)) for m in candidates]
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     (RESULTS_DIR / "model-benchmark.json").write_text(

@@ -218,6 +218,17 @@ PDF report) similarly extend past the original scope. See each milestone's own e
   clean, and sampled frames across the full render were visually checked (not just
   individual scene renders).
 
+- [x] **M19 Local models only [ADV]** — the project sheet asks for a local LLM provider
+  ("Un fournisseur de modele de langage : model local"), so the Gemini/LiteLLM layer from
+  M17 is replaced, not extended: `llm_client.py` now talks stdlib HTTP to an Ollama server
+  on loopback only (non-loopback URLs refused), no API key, temperature 0 + fixed seed,
+  same on-disk cache; `litellm`/`python-dotenv` removed from the `llm` extra (only `pyyaml`
+  left). Roles are opt-in with `VERICLAIM_<ROLE>=llm` alone. `config/models.yaml` holds
+  local Ollama tags; `eval/model_bench.py` benchmarks the locally pulled models. Also:
+  audio attachments get their own `agents/audio.py` (explicit `extraction_failed`) instead
+  of being misrouted to the image agent. Done when: `make test` passes with no model and
+  no key, the 4 cases match CLAUDE.md's table, and no Gemini/LiteLLM call remains in code.
+
 ## Deferred — not attempted this session [CUT-2H]
 
 Kept here, not deleted, so the next session knows where to resume (see RESULTS_EXPECTATIONS

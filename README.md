@@ -8,23 +8,28 @@ Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre re
 
 Implementation de cette equipe : `backend/vericlaim/` (package Python), niveau **Advanced**
 du brief. Deterministe par defaut -- `make install`/`make test`/`make eval`/`make run`
-n'exigent jamais de cle API. Une couche LLM optionnelle (Gemini via LiteLLM) existe pour
-trois roles (arbitre/vision/lettre) quand `GEMINI_API_KEY` est configuree -- voir
-`docs/decisions.md`, M17.
+n'exigent ni modele ni cle API. Une couche LLM optionnelle, **uniquement avec des modeles
+locaux** (Ollama sur cette machine, aucune API cloud, aucune cle), existe pour trois roles
+(arbitre/vision/lettre), activee role par role avec `VERICLAIM_<ROLE>=llm` -- voir
+`docs/decisions.md` (M17 et "Modeles locaux").
 
 ```bash
 make install   # pip install -e .[dev] ; verifie que pydantic/jsonschema/pytest s'importent
-make test      # pytest -- 124 tests, 100% deterministes, jamais besoin de cle API
+make test      # pytest -- 136 tests, 100% deterministes, jamais besoin de modele
 make lint      # ruff check backend eval
 make run CLAIM=CLM-SYN-001   # execute un dossier complet, affiche la Decision en JSON
 make eval      # ecrit results/metrics.json + results/report.md
 make portal    # ecrit results/portal.html -- portail de revue + tableau de bord (statique)
 make report    # ecrit docs/VeriClaim_Rapport.pdf (besoin de `pip install reportlab`)
 
-# Couche LLM optionnelle (GEMINI_API_KEY dans .env, pip install -e ".[llm]") :
-make install-llm   # installe litellm/pyyaml/python-dotenv (jamais requis par make install)
-make model-bench    # /pick-model : benchmarke les modeles Gemini disponibles
-make test-llm        # pytest -m llm -- appels reels, jamais dans make test
+# Couche LLM optionnelle, modeles locaux (Ollama) :
+ollama serve &                        # serveur local, ecoute sur 127.0.0.1:11434
+ollama pull qwen2.5:3b                # modeles listes dans config/models.yaml
+ollama pull qwen2.5vl:3b
+make install-llm                      # installe pyyaml (jamais requis par make install)
+VERICLAIM_ARBITER=llm VERICLAIM_LETTER=llm make run CLAIM=CLM-SYN-001
+make model-bench   # /pick-model : benchmarke les modeles locaux installes
+make test-llm      # pytest -m llm -- appels reels au modele local, jamais dans make test
 ```
 
 `CLAIM` accepte `sample` (le dossier `data/sample-claim/`) ou l'un des 4 cas synthetiques

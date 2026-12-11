@@ -1,19 +1,23 @@
-"""Single shared LiteLLM client for every optional LLM-enhanced role (arbiter, vision,
-letter -- CLAUDE.md's Stack section). CLAUDE.md rule 7: the system runs deterministically
-with no API key by default, so every call here is an opt-in enhancement a caller falls
-back from, never a hard requirement -- this module must be importable and
-`is_configured()` must return False cleanly even when `litellm`/`pyyaml` aren't installed
-(they're an optional extra, `pip install -e ".[llm]"`, not part of `make install`'s base
-set) and `GEMINI_API_KEY` isn't set.
+"""Single shared client for every optional LLM-enhanced role (arbiter, vision, letter --
+CLAUDE.md's Stack section). Local models only: calls go to an Ollama server on this
+machine (loopback), never to a cloud API, and need no API key. The project sheet asks for
+exactly this ("Un fournisseur de modele de langage : model local"), and it keeps claim
+data on the machine.
+
+CLAUDE.md rule 7: the system runs deterministically by default, so every call here is an
+opt-in enhancement a caller falls back from, never a hard requirement. This module must
+stay importable, and `complete()` must raise `LLMUnavailable` cleanly (never hang, never
+crash), when Ollama isn't running, the model isn't pulled, or `pyyaml` isn't installed.
 
 Responsibilities:
   - per-role model (+ fallback) from `config/models.yaml`, chosen by `/pick-model` from a
-    real benchmark -- never hardcode a model id anywhere else; `LLM_MODEL_<ROLE>` env var
-    overrides it for local experimentation.
-  - throttling to stay under the free tier, and exponential-backoff retry on HTTP 429.
-  - an on-disk response cache under `runs/.llm_cache/` (keyed by model + prompt hash, same
-    directory `runs/` already gitignores) so repeated `make test-llm`/eval runs cost no
-    quota on an unchanged prompt.
+    benchmark of the locally installed models -- never hardcode a model id anywhere else;
+    `LLM_MODEL_<ROLE>` env var overrides it for local experimentation.
+  - refuse any server URL that is not loopback, so a misconfiguration can never send
+    claim data off the machine.
+  - deterministic sampling (temperature 0, fixed seed) and an on-disk response cache under
+    `runs/.llm_cache/` (keyed by model + prompt hash, `runs/` is gitignored) so reruns are
+    reproducible and don't pay the CPU inference cost twice.
 """
 
 from __future__ import annotations
@@ -21,38 +25,55 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import time
+import urllib.error
+import urllib.request
+from urllib.parse import urlparse
 
 from .ingest import REPO_ROOT
 
 CONFIG_PATH = REPO_ROOT / "config" / "models.yaml"
 CACHE_DIR = REPO_ROOT / "runs" / ".llm_cache"
-API_KEY_ENV = "GEMINI_API_KEY"
 
-REQUESTS_PER_MINUTE = 10
-MAX_RETRIES_ON_429 = 4
+SERVER_URL_ENV = "VERICLAIM_OLLAMA_URL"
+DEFAULT_SERVER_URL = "http://127.0.0.1:11434"
+TIMEOUT_ENV = "VERICLAIM_LLM_TIMEOUT"
+DEFAULT_TIMEOUT_S = 300.0
+_LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1"}
+SEED = 0
 
 
 class LLMUnavailable(Exception):
-    """No API key configured, no model configured for this role, or every attempt (every
-    configured model, every retry) failed. Callers must catch this and use their
-    deterministic fallback path -- never let it propagate as a crash (CLAUDE.md: a failing
-    step becomes an observable error state, not a crash)."""
-
-
-def is_configured() -> bool:
-    return bool(os.environ.get(API_KEY_ENV))
+    """Local server unreachable, non-loopback URL, no model configured for this role, or
+    every configured model failed. Callers must catch this and use their deterministic
+    fallback path -- never let it propagate as a crash (CLAUDE.md: a failing step becomes
+    an observable error state, not a crash)."""
 
 
 def role_enabled(role: str) -> bool:
-    """A role is only ever attempted when BOTH a key is configured AND it was explicitly
-    opted into via `VERICLAIM_<ROLE>=llm` -- just having GEMINI_API_KEY sitting in `.env`
-    must never silently change behavior. Without this second check, `cli.py` loading
-    `.env` (so `make run` can use the enhancement when the team wants it) would make
-    *every* `make run` call -- and the committed `results/example-decision.json`/
-    `results/letters/*.txt` -- implicitly network-dependent and non-reproducible the
-    moment a real key exists, which is exactly what CLAUDE.md rule 7 rules out."""
-    return is_configured() and os.environ.get(f"VERICLAIM_{role.upper()}") == "llm"
+    """A role is only attempted when explicitly opted into via `VERICLAIM_<ROLE>=llm`. A
+    running Ollama server alone must never silently change what `make run`, `make eval`
+    or the committed `results/` produce (CLAUDE.md rule 7)."""
+    return os.environ.get(f"VERICLAIM_{role.upper()}") == "llm"
+
+
+def server_url() -> str:
+    """Base URL of the local Ollama server. Raises LLMUnavailable for anything that is not
+    http(s) on a loopback host."""
+    url = os.environ.get(SERVER_URL_ENV, DEFAULT_SERVER_URL).rstrip("/")
+    parsed = urlparse(url)
+    if parsed.scheme not in {"http", "https"} or parsed.hostname not in _LOOPBACK_HOSTS:
+        raise LLMUnavailable(
+            f"{SERVER_URL_ENV}={url!r} is not a local (loopback) server; "
+            "only local models are allowed"
+        )
+    return url
+
+
+def _timeout_s() -> float:
+    try:
+        return float(os.environ.get(TIMEOUT_ENV, DEFAULT_TIMEOUT_S))
+    except ValueError:
+        return DEFAULT_TIMEOUT_S
 
 
 _model_config_cache: dict | None = None
@@ -61,19 +82,22 @@ _model_config_cache: dict | None = None
 def _load_model_config() -> dict:
     global _model_config_cache
     if _model_config_cache is None:
-        if CONFIG_PATH.exists():
-            import yaml
-
-            _model_config_cache = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8")) or {}
-        else:
+        if not CONFIG_PATH.exists():
             _model_config_cache = {}
+        else:
+            try:
+                import yaml
+            except ImportError as exc:
+                raise LLMUnavailable(
+                    'pyyaml is not installed (pip install -e ".[llm]")'
+                ) from exc
+            _model_config_cache = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8")) or {}
     return _model_config_cache
 
 
 def model_ids_for_role(role: str) -> list[str]:
-    """[primary, fallback] model ids for a role. `LLM_MODEL_<ROLE>` env var, if set,
-    overrides config/models.yaml entirely (for local experimentation, per the /pick-model
-    skill's own spec)."""
+    """[primary, fallback] local model ids for a role. `LLM_MODEL_<ROLE>` env var, if set,
+    overrides config/models.yaml entirely."""
     override = os.environ.get(f"LLM_MODEL_{role.upper()}")
     if override:
         return [override]
@@ -84,96 +108,80 @@ def model_ids_for_role(role: str) -> list[str]:
     return [m for m in ids if m]
 
 
-class _Throttle:
-    """Sliding-window limiter: at most REQUESTS_PER_MINUTE calls per 60s, per model id."""
-
-    def __init__(self, per_minute: int) -> None:
-        self.per_minute = per_minute
-        self._timestamps: dict[str, list[float]] = {}
-
-    def wait(self, model_id: str) -> None:
-        now = time.monotonic()
-        hist = self._timestamps.setdefault(model_id, [])
-        hist[:] = [t for t in hist if now - t < 60.0]
-        if len(hist) >= self.per_minute:
-            sleep_for = 60.0 - (now - hist[0]) + 0.1
-            if sleep_for > 0:
-                time.sleep(sleep_for)
-            now = time.monotonic()
-            hist[:] = [t for t in hist if now - t < 60.0]
-        hist.append(now)
-
-
-_throttle = _Throttle(REQUESTS_PER_MINUTE)
-
-
 def _cache_key(model_id: str, messages: list[dict]) -> str:
     digest = hashlib.sha256()
-    digest.update(model_id.encode("utf-8"))
+    digest.update(f"ollama:{model_id}:seed={SEED}".encode("utf-8"))
     digest.update(json.dumps(messages, sort_keys=True, ensure_ascii=False).encode("utf-8"))
     return digest.hexdigest()
 
 
-def complete(
-    role: str,
-    messages: list[dict],
-    *,
-    use_cache: bool = True,
-    max_retries_on_429: int = MAX_RETRIES_ON_429,
-) -> str:
-    """Returns the text content from the first model (primary, then fallback) that
-    succeeds for this role. Raises LLMUnavailable otherwise -- never raises litellm's own
-    exception types, so callers only need to catch one thing."""
-    if not is_configured():
-        raise LLMUnavailable(f"{API_KEY_ENV} is not set")
+def _http_json(method: str, path: str, payload: dict | None = None) -> dict:
+    """One request to the local server. Raises LLMUnavailable on any transport, HTTP or
+    JSON error, so callers only ever have one exception type to handle."""
+    data = json.dumps(payload).encode("utf-8") if payload is not None else None
+    request = urllib.request.Request(
+        server_url() + path,
+        data=data,
+        method=method,
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=_timeout_s()) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        body = exc.read().decode("utf-8", errors="replace")[:200]
+        raise LLMUnavailable(f"local server returned HTTP {exc.code}: {body}") from exc
+    except (urllib.error.URLError, OSError, ValueError) as exc:
+        raise LLMUnavailable(f"local server unreachable at {server_url()}: {exc}") from exc
 
+
+def chat(model_id: str, messages: list[dict]) -> str:
+    """One uncached completion from one local model. `messages` use the OpenAI chat shape
+    (including `image_url` data URIs for vision), which Ollama's /v1 endpoint accepts."""
+    response = _http_json(
+        "POST",
+        "/v1/chat/completions",
+        {
+            "model": model_id,
+            "messages": messages,
+            "temperature": 0,
+            "seed": SEED,
+            "stream": False,
+        },
+    )
+    try:
+        return response["choices"][0]["message"]["content"] or ""
+    except (KeyError, IndexError, TypeError) as exc:
+        raise LLMUnavailable(f"unexpected response shape from {model_id}: {exc}") from exc
+
+
+def installed_models() -> list[str]:
+    """Model ids pulled into the local Ollama server (`ollama list`)."""
+    return sorted(m["name"] for m in _http_json("GET", "/api/tags").get("models", []))
+
+
+def complete(role: str, messages: list[dict], *, use_cache: bool = True) -> str:
+    """Returns the text content from the first local model (primary, then fallback) that
+    succeeds for this role. Raises LLMUnavailable otherwise."""
     model_ids = model_ids_for_role(role)
     if not model_ids:
         raise LLMUnavailable(f"no model configured for role {role!r} (config/models.yaml)")
-
-    try:
-        import litellm
-    except ImportError as exc:
-        raise LLMUnavailable("litellm is not installed (pip install -e \".[llm]\")") from exc
+    server_url()
 
     last_error: Exception | None = None
     for model_id in model_ids:
         cache_path = CACHE_DIR / f"{_cache_key(model_id, messages)}.json"
         if use_cache and cache_path.exists():
             return json.loads(cache_path.read_text(encoding="utf-8"))["content"]
-
-        attempt = 0
-        while attempt <= max_retries_on_429:
-            _throttle.wait(model_id)
-            try:
-                response = litellm.completion(
-                    model=f"gemini/{model_id}", messages=messages, timeout=60
-                )
-                content = response.choices[0].message.content or ""
-                if use_cache:
-                    CACHE_DIR.mkdir(parents=True, exist_ok=True)
-                    cache_path.write_text(
-                        json.dumps({"content": content}, ensure_ascii=False), encoding="utf-8"
-                    )
-                return content
-            except (
-                litellm.RateLimitError,
-                litellm.ServiceUnavailableError,
-                litellm.InternalServerError,
-                litellm.APIConnectionError,
-            ) as exc:
-                # All transient/retryable: 429 (quota), 503 ("high demand... try again
-                # later" -- observed for real against this key), 500s, and connection
-                # drops. Never retried: AuthenticationError, NotFoundError,
-                # BadRequestError and friends -- those are deterministic failures a retry
-                # can't fix, so they fall through to the `except Exception` below and move
-                # straight to the fallback model instead of wasting retries.
-                last_error = exc
-                attempt += 1
-                time.sleep(min(2**attempt, 30))
-                continue
-            except Exception as exc:  # noqa: BLE001 - try the next model, don't crash
-                last_error = exc
-                break
-        # This model exhausted its retries or raised a non-429 error -- try the fallback.
-    raise LLMUnavailable(f"every model failed for role {role!r}: {last_error}")
+        try:
+            content = chat(model_id, messages)
+        except LLMUnavailable as exc:
+            last_error = exc
+            continue
+        if use_cache:
+            CACHE_DIR.mkdir(parents=True, exist_ok=True)
+            cache_path.write_text(
+                json.dumps({"content": content}, ensure_ascii=False), encoding="utf-8"
+            )
+        return content
+    raise LLMUnavailable(f"every local model failed for role {role!r}: {last_error}")

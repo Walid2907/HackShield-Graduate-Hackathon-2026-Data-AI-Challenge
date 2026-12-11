@@ -239,11 +239,10 @@ def _with_extra_error_states(decision: Decision, extra: list[ErrorState]) -> Dec
 def _decide(store: EvidenceStore) -> Decision:
     """The coordinator decides, in code, which arbiter runs (CLAUDE.md rule 4: that choice
     is never an LLM's own judgment) -- the deterministic `decide()` always, unless
-    `VERICLAIM_ARBITER=llm` is explicitly set (`llm_client.role_enabled`, which also
-    requires a configured key), and even then falls back to `decide()` on any failure (not
-    enabled, network error, citation validation exhausted its retries). CLAUDE.md rule 7:
-    `make test`/`make run`/`make eval` never need an API key, and a key alone sitting in
-    `.env` is deliberately not enough to change this -- see `role_enabled`'s docstring."""
+    `VERICLAIM_ARBITER=llm` is explicitly set (`llm_client.role_enabled`), and even then
+    falls back to `decide()` when the local model is unavailable (Ollama not running,
+    model not pulled). CLAUDE.md rule 7: `make test`/`make run`/`make eval` never need a
+    model, and a running local server alone is deliberately not enough to change this."""
     if llm_client.role_enabled("arbiter"):
         try:
             return arbiter_llm.decide_with_llm(store)

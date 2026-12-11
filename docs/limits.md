@@ -7,9 +7,9 @@ ci-dessous n'est cache : chaque limite est un choix documente, pas un oubli.
 ## Ce qui n'est pas fait, et pourquoi
 
 - **Couche LLM : optionnelle, jamais requise par defaut.** `make test`, `make eval` et
-  `make run` sans `GEMINI_API_KEY` restent exactement ce qu'ils etaient : 5 clauses, un
+  `make run` sans opt-in `VERICLAIM_<ROLE>=llm` restent exactement ce qu'ils etaient : 5 clauses, un
   domaine unique, les regles de fraude/coherence, tout couvert par du code deterministe
-  (voir `docs/decisions.md`, M5/M6). Avec une cle configuree (voir M17), trois roles
+  (voir `docs/decisions.md`, M5/M6). Avec un modele local (Ollama, voir "Modeles locaux"), trois roles
   optionnels existent -- arbitre, vision, lettre -- chacun avec son propre filet de
   securite deterministe et sa propre regression de repli. `eval/model_bench.py`
   (`/pick-model`, `make model-bench`) et `config/models.yaml` sont construits.
@@ -49,11 +49,11 @@ ci-dessous n'est cache : chaque limite est un choix documente, pas un oubli.
 
 ## Cout et latence
 
-- **Cout** : nul en mode actuel -- aucun appel LLM/API, tout tourne en Python local. Si la
-  couche LLM optionnelle (LiteLLM + Gemini, cle `GEMINI_API_KEY`) etait activee, le cout
-  resterait dans le tier gratuit d'AI Studio pour le volume de ce jeu de donnees, avec un
-  cache disque par prompt pour eviter de repayer les reruns d'evaluation (voir CLAUDE.md,
-  section Stack).
+- **Cout** : nul -- aucune API cloud, aucune cle. Le mode par defaut est du Python local ;
+  la couche LLM optionnelle tourne sur des modeles locaux (Ollama, loopback uniquement), donc
+  0 EUR par dossier et aucune donnee ne quitte la machine. Le seul cout est le temps CPU/GPU
+  et l'espace disque des modeles (~2-3 Go par modele 3B quantifie). Un cache disque par
+  prompt evite de refaire l'inference sur les reruns d'evaluation.
 - **Latence** : mesuree dans `results/metrics.json` (`latency_mean_ms`, de l'ordre du
   milliseconde par dossier) et par etape dans `runs/<claim_id>/trace.json`. C'est du Python
   en memoire, deterministe, sans appel reseau -- **non representatif** d'un futur pipeline

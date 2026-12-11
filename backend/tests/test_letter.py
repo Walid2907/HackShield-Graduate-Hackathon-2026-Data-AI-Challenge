@@ -108,10 +108,10 @@ def test_no_fraud_signals_means_no_fraud_paragraph_at_all():
     assert "signaux de risque" not in letter.lower()
 
 
-def test_enhanced_letter_matches_the_deterministic_one_without_a_key(monkeypatch):
-    """CLAUDE.md rule 7: no GEMINI_API_KEY -> bit-for-bit draft_letter, not a degraded or
-    different output."""
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+def test_enhanced_letter_matches_the_deterministic_one_without_opt_in(monkeypatch):
+    """CLAUDE.md rule 7: no VERICLAIM_LETTER=llm opt-in -> bit-for-bit draft_letter, not a
+    degraded or different output."""
+    monkeypatch.delenv("VERICLAIM_LETTER", raising=False)
     decision = _decision()
     assert draft_letter_enhanced(decision) == draft_letter(decision)
 
@@ -119,7 +119,6 @@ def test_enhanced_letter_matches_the_deterministic_one_without_a_key(monkeypatch
 def test_enhanced_letter_falls_back_when_the_llm_call_fails(monkeypatch):
     import vericlaim.llm_client as llm_client_module
 
-    monkeypatch.setenv("GEMINI_API_KEY", "fake-key-for-this-test-only")
     monkeypatch.setenv("VERICLAIM_LETTER", "llm")
 
     def exploding_complete(role, messages, **kwargs):
@@ -136,7 +135,6 @@ def test_enhanced_letter_falls_back_when_the_llm_output_fails_the_rules(monkeypa
     discarded in favor of the deterministic template, not patched or trimmed."""
     import vericlaim.llm_client as llm_client_module
 
-    monkeypatch.setenv("GEMINI_API_KEY", "fake-key-for-this-test-only")
     monkeypatch.setenv("VERICLAIM_LETTER", "llm")
     monkeypatch.setattr(
         llm_client_module,
@@ -151,7 +149,6 @@ def test_enhanced_letter_falls_back_when_the_llm_output_fails_the_rules(monkeypa
 def test_enhanced_letter_uses_the_llm_output_when_it_passes_the_rules(monkeypatch):
     import vericlaim.llm_client as llm_client_module
 
-    monkeypatch.setenv("GEMINI_API_KEY", "fake-key-for-this-test-only")
     monkeypatch.setenv("VERICLAIM_LETTER", "llm")
     acceptable_letter = (
         "Madame, Monsieur,\n\nVotre dossier est pris en charge pour un montant de "
@@ -180,8 +177,9 @@ def test_letter_passes_rules_requires_every_cited_clause_id_to_appear():
 
 @pytest.mark.llm
 def test_enhanced_letter_live_call_passes_its_own_rules(monkeypatch):
-    """Live call: needs GEMINI_API_KEY and network. The LLM-written letter must satisfy
-    letter_passes_rules on its own merits, not because it happens to equal the fallback."""
+    """Live call: needs a local Ollama server with the "letter" model pulled. The
+    local-model letter must satisfy letter_passes_rules on its own merits, not because it
+    happens to equal the fallback."""
     monkeypatch.setenv("VERICLAIM_LETTER", "llm")
     decision = _decision(
         fraud_signals=["Le devis est date avant le sinistre declare."],

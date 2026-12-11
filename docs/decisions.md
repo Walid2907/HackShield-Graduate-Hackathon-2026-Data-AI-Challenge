@@ -751,3 +751,29 @@ every screen recording is Playwright actually driving the real Next.js static ex
 against the real pipeline's real output for the real 4 synthetic cases; the only
 "production" layer is the narration voice, the cursor/highlight overlay, and the Remotion
 composition around genuine screen captures.
+
+## M19 — Local models only (Gemini/LiteLLM removed)
+
+Built: the optional LLM layer (arbiter, vision, letter) now runs only on local models
+served by Ollama. `llm_client.py` is ~180 lines of stdlib HTTP to `VERICLAIM_OLLAMA_URL`
+(default `http://127.0.0.1:11434`, OpenAI-compatible `/v1/chat/completions`, so the vision
+role's `image_url` messages are unchanged); any non-loopback URL is refused before a request
+is made. No API key exists anywhere, `.env` is no longer read, `litellm` and `python-dotenv`
+are gone. Why: the project sheet's "Cles d'API et services" section names the LLM provider
+as "model local", and local inference keeps every claim on the machine (no free-tier data
+sharing, no rate limits). Free-tier throttling/429 backoff were deleted rather than kept:
+they solved a cloud problem we no longer have. `config/models.yaml` defaults
+(`qwen2.5:3b` text, `qwen2.5vl:3b` vision) are sized for a 16 GB CPU-only laptop and are
+not yet benchmarked here; `make model-bench` ranks whatever is pulled locally.
+
+Deterministic vs probabilistic: unchanged boundary. The default path is fully
+deterministic; a local model only runs when `VERICLAIM_<ROLE>=llm` is set, with temperature
+0 and a fixed seed, and every model output still goes through the same validators
+(citation check with 2 regenerations, closed vision vocabulary, `letter_passes_rules`).
+
+Jury question this invites: "Can a misconfiguration send claim data to a cloud model?" --
+Answer: no. `llm_client.server_url()` rejects any URL whose host is not loopback
+(`localhost`, `127.0.0.1`, `::1`) and raises `LLMUnavailable`, which every caller turns into
+its deterministic fallback; `test_llm_client.py` asserts no request is even attempted for a
+remote URL.
+

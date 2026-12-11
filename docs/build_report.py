@@ -282,13 +282,13 @@ def build(output_path: Path | None = None) -> Path:
     )
     story.append(
         Paragraph(
-            "<b>Couche LLM optionnelle</b> (Gemini via LiteLLM, <font face='Courier'>/"
+            "<b>Couche LLM optionnelle</b> (modeles locaux via Ollama, <font face='Courier'>/"
             "pick-model</font>) : un arbitre, une analyse d'image raster et une lettre "
             "alternatifs, chacun avec son propre filet de securite deterministe -- "
             "citations verifiees et regenerees (max 2 essais, <font face='Courier'>"
             "citation_invalid</font> sinon), lettre rejetee si elle echoue une regle "
             "(preuve de fraude, clause non citee), vocabulaire d'image ferme identique au "
-            "chemin SVG. Jamais actif sans cle, et <font face='Courier'>make test</font>/"
+            "chemin SVG. Jamais actif sans opt-in, aucune API cloud, et <font face='Courier'>make test</font>/"
             "<font face='Courier'>make eval</font> ne la chargent jamais.",
             styles["VCBody"],
         )
@@ -351,12 +351,12 @@ def build(output_path: Path | None = None) -> Path:
         _bullets(
             [
                 "Pas de held-out set separe cette session (prochaine etape prioritaire).",
-                "Couche LLM optionnelle (Gemini via LiteLLM, roles arbitre/vision/lettre) : "
+                "Couche LLM optionnelle (modeles locaux Ollama, roles arbitre/vision/lettre) : "
                 "jamais requise, <font face='Courier'>make test</font>/"
-                "<font face='Courier'>make run</font> restent 100% deterministes sans cle. "
+                "<font face='Courier'>make run</font> restent 100% deterministes sans modele. "
                 "Pas d'agent audio (BONUS, aucune donnee encore disponible).",
                 "Image : SVG toujours par lexique ferme ; une image raster (.jpg/.png) "
-                "peut passer par le VLM optionnel si une cle est configuree, sinon "
+                "peut passer par le VLM local optionnel si active, sinon "
                 "<font face='Courier'>extraction_failed</font> comme avant.",
                 "Portail : deux versions statiques, pas de serveur/API -- "
                 "<font face='Courier'>results/portal.html</font> (une page) et "

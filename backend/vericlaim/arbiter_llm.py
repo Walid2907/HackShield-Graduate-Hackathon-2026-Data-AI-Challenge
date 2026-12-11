@@ -3,7 +3,7 @@ the project's own fiche de projet describes ("Arbitre: Modele de langage a sorti
 structuree et citations imposees"). NOT the default: `orchestrator.py` calls the
 deterministic `arbiter.decide()` unless `VERICLAIM_ARBITER=llm` is set AND a model is
 actually configured, and even then falls back to `arbiter.decide()` on any failure here
-(CLAUDE.md rule 7: the system must run with no API key; rule 4: the coordinator -- which
+(CLAUDE.md rule 7: the system must run with no model at all; rule 4: the coordinator -- which
 step runs -- stays code, never an LLM's own choice).
 
 Same blindness contract as the deterministic arbiter: `decide_with_llm`'s only parameter
@@ -82,8 +82,9 @@ def _citation_invalid_decision(store: EvidenceStore, detail: str) -> Decision:
 
 
 def decide_with_llm(store: EvidenceStore) -> Decision:
-    """Raises llm_client.LLMUnavailable if no key/model is configured or every call fails
-    -- callers (orchestrator.py) must catch this and fall back to arbiter.decide()."""
+    """Raises llm_client.LLMUnavailable if no local model is configured/reachable or every
+    call fails -- callers (orchestrator.py) must catch this and fall back to
+    arbiter.decide()."""
     prompt = _build_prompt(store)
     messages = [{"role": "user", "content": prompt}]
 

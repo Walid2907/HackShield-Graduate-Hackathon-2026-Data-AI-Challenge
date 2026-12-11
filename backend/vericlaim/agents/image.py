@@ -1,7 +1,8 @@
 """Image specialist: SVG demo images, deterministic always; raster images (.jpg/.png) via
-an optional VLM enhancement layer (role "vision", CLAUDE.md's Stack section) when
-GEMINI_API_KEY is configured, falling back to extraction_failed when it isn't or the call
-fails for any reason -- CLAUDE.md rule 7: the deterministic path never requires a key.
+an optional local VLM (role "vision", CLAUDE.md's Stack section, served by Ollama on this
+machine) when VERICLAIM_VISION=llm is set, falling back to extraction_failed when it isn't
+or the call fails for any reason -- CLAUDE.md rule 7: the deterministic path never
+requires a model.
 
 The repo's synthetic SVGs have no real per-element ids (CLAUDE.md's "title/desc/element
 ids" description is aspirational for this dataset), so zone detection works off a small,
@@ -109,11 +110,10 @@ def _vlm_prompt() -> str:
 
 def _run_vision_llm(path: Path) -> AgentResult | None:
     """Optional VLM path (role "vision") for a raster image -- only attempted when
-    VERICLAIM_VISION=llm is explicitly set (not just a key being present, see
-    llm_client.role_enabled). Returns None (never raises) on any failure -- not enabled,
-    network error, invalid JSON, or a zone/severity outside the closed vocabulary -- so
-    `run()` can fall back to `extraction_failed` exactly as it already did before this
-    enhancement existed."""
+    VERICLAIM_VISION=llm is explicitly set (see llm_client.role_enabled). Returns None
+    (never raises) on any failure -- not enabled, local server unavailable, invalid JSON,
+    or a zone/severity outside the closed vocabulary -- so `run()` can fall back to
+    `extraction_failed` exactly as it already did before this enhancement existed."""
     if not llm_client.role_enabled("vision"):
         return None
     try:

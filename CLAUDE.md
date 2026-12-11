@@ -34,8 +34,9 @@ evaluation dashboard.
    review". Never "fraud detected". Missing evidence is not a fraud signal (clause C-03).
 6. **Synthetic data only.** No real personal data. No secrets in git: `.env` stays local,
    only `.env.example` is committed. Never commit VehiDE/CarDD images.
-7. **The system must run with no API key** (deterministic offline mode) so the demo and
-   tests are reproducible. LLM calls (via LiteLLM) are an optional enhancement layer.
+7. **The system must run with no model and no API key** (deterministic offline mode) so the
+   demo and tests are reproducible. Local-model calls (Ollama on loopback) are an optional
+   enhancement layer. No cloud LLM API is used anywhere.
 
 ## Error states (exact names, from ARCHITECTURE.md)
 `invalid_input`, `low_quality`, `extraction_failed`, `citation_invalid`, `needs_human_review`.
@@ -54,18 +55,19 @@ that is never used to tune rules, thresholds or prompts.
 
 ## Stack
 - Backend: Python 3.11+, Pydantic v2, asyncio, FastAPI, pytest, ruff. Package in `backend/vericlaim/`.
-- LLM: LiteLLM with Google AI Studio (`gemini/<model>`, key `GEMINI_API_KEY` in `.env`, free tier).
+- LLM: local models only, served by Ollama on this machine (project sheet: "model local").
+  `backend/vericlaim/llm_client.py` is the one client: stdlib HTTP to a loopback URL
+  (`VERICLAIM_OLLAMA_URL`, default `http://127.0.0.1:11434`; non-loopback URLs are refused),
+  no API key, temperature 0 + fixed seed, on-disk response cache (model + prompt hash).
   Model per role (arbiter, vision, letter) comes from `config/models.yaml`, chosen by `/pick-model`
-  from a benchmark — never hardcode a model name elsewhere. Optional everywhere: offline
-  deterministic mode is the default for `make test`; LLM tests are `@pytest.mark.llm` (`make test-llm`).
-  Free tier: low rate limits per project, so every LLM call goes through one client with
-  throttling, 429 backoff, and an on-disk response cache (keyed by model + prompt hash) so
-  reruns of the eval cost no quota. Free-tier data may be used by Google: only synthetic data.
+  from a benchmark of the locally pulled models — never hardcode a model name elsewhere.
+  Opt-in per role with `VERICLAIM_<ROLE>=llm`; offline deterministic mode is the default for
+  `make test`; LLM tests are `@pytest.mark.llm` (`make test-llm`).
 - Retrieval: section-aware clause chunking + `rank_bm25`; dense `BAAI/bge-large-en-v1.5`
   and reranker `BAAI/bge-reranker-v2-m3` are optional (fall back to BM25 if not installed).
 - Classification: `facebook/bart-large-mnli` zero-shot, with a keyword fallback.
 - Vision: SVG demo images parsed directly (title/desc/element ids/red regions); raster
-  images via a VLM (LiteLLM) or YOLO-World; evaluated on a small VehiDE subset if downloaded.
+  images via a local VLM (Ollama) or YOLO-World; evaluated on a small VehiDE subset if downloaded.
 - Persistence: SQLite by default (Supabase optional). Tracing: local JSON traces always,
   Langfuse optional.
 - Frontend: Next.js + TypeScript + Tailwind in `frontend/` (review portal + eval dashboard).
