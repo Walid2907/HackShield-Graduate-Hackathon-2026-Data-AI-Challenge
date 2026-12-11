@@ -1,4 +1,4 @@
-.PHONY: install test run eval portal lint api web
+.PHONY: install test run eval portal report lint api web web-build
 
 # The leading "-" ignores this environment's pyenv-pip-rehash post-install hook, which
 # exits 1 ("cannot rehash: /opt/pyenv/shims isn't writable") after a successful install.
@@ -23,11 +23,23 @@ eval:
 portal:
 	python -m eval.portal
 
+# docs/build_report.py: the short PDF presentation BRIEF.md's livrables ask for.
+# Needs `pip install reportlab` once (not a vericlaim runtime dependency, not installed by
+# `make install`) and `make eval` to have run at least once (reads results/metrics.json).
+report:
+	python3 docs/build_report.py
+
 lint:
 	ruff check backend eval
 
 api:
 	@echo "API not built this session (see PLAN.md Deferred)."
 
+# frontend/ (M14): Next.js + TypeScript + Tailwind, static export (no server/API needed).
+# First run needs `npm install` once inside frontend/. predev/prebuild regenerate
+# frontend/src/data/*.json from the real pipeline (eval/export_frontend_data.py).
 web:
-	@echo "Frontend not built this session (see PLAN.md Deferred)."
+	cd frontend && npm run dev
+
+web-build:
+	cd frontend && npm run build

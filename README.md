@@ -11,10 +11,12 @@ du brief. Entierement deterministe cette session -- aucune cle API requise.
 
 ```bash
 make install   # pip install -e .[dev] ; verifie que pydantic/jsonschema/pytest s'importent
-make test      # pytest -- 104 tests (4 cas synthetiques, perturbations, arbitre aveugle, ...)
+make test      # pytest -- 110 tests (4 cas synthetiques, perturbations, arbitre aveugle, ...)
 make lint      # ruff check backend eval
 make run CLAIM=CLM-SYN-001   # execute un dossier complet, affiche la Decision en JSON
 make eval      # ecrit results/metrics.json + results/report.md
+make portal    # ecrit results/portal.html -- portail de revue + tableau de bord (statique)
+make report    # ecrit docs/VeriClaim_Rapport.pdf (besoin de `pip install reportlab`)
 ```
 
 `CLAIM` accepte `sample` (le dossier `data/sample-claim/`) ou l'un des 4 cas synthetiques
@@ -25,10 +27,19 @@ a l'ecran, sa lettre dans `results/letters/<claim_id>.txt` et sa trace dans
 Pour le script de demonstration minute par minute : [docs/demo-script.md](docs/demo-script.md).
 Pour les limites, le cout et la latence : [docs/limits.md](docs/limits.md).
 Pour le detail de chaque choix technique : [docs/decisions.md](docs/decisions.md).
+Pour la presentation courte (approche/architecture/resultats) demandee par le sujet :
+[docs/VeriClaim_Rapport.pdf](docs/VeriClaim_Rapport.pdf).
 
-`make api` / `make web` affichent volontairement un message "non construit cette session"
-(voir `docs/limits.md`) -- la commande de lancement de ce prototype est `make run`/`make eval`,
-pas un serveur HTTP.
+`make api` affiche volontairement un message "non construit cette session" (voir
+`docs/limits.md`) -- la commande de lancement de ce prototype est `make run`/`make eval`,
+pas une API HTTP. Le frontend, lui, est construit (Next.js + TypeScript + Tailwind, voir
+[frontend/README.md](frontend/README.md)) :
+
+```bash
+cd frontend && npm install   # une fois
+make web         # npm run dev -- http://localhost:3000 (depuis la racine du depot)
+make web-build   # npm run build -- export statique dans frontend/out/, aucun serveur requis
+```
 
 ## Demarrage rapide (sujet du hackathon)
 
@@ -94,9 +105,12 @@ data/vehide/             Instructions pour le dataset image principal
 
 backend/vericlaim/       Implementation de cette equipe (schemas, agents, orchestrateur, ...)
 backend/tests/           Tests pytest (4 cas, perturbations, arbitre aveugle, schemas)
-eval/                    Mini banc d'evaluation (make eval)
-docs/                    decisions.md, limits.md, demo-script.md de cette equipe
-results/                 example-decision.json, metrics.json, report.md, letters/
+eval/                    Mini banc d'evaluation (make eval), portail statique (make portal),
+                         export des donnees pour le frontend
+frontend/                Next.js + TypeScript + Tailwind -- portail de revue + tableau de
+                         bord (make web / make web-build), lit frontend/src/data/*.json
+docs/                    decisions.md, limits.md, demo-script.md, VeriClaim_Rapport.pdf
+results/                 example-decision.json, metrics.json, report.md, portal.html, letters/
 runs/                    Traces d'execution par dossier (ignore par git)
 ```
 

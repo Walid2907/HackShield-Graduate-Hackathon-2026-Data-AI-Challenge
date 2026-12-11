@@ -546,3 +546,79 @@ be inspectable, not for a specific framework; a server adds a failure mode and a
 for zero additional traceability over a static file a reviewer opens directly, for the scope
 of this session (see `docs/limits.md`'s "prochaines etapes" for a real Next.js app as a
 later, not-yet-needed step).
+
+## M15 — Short PDF report
+
+What was built: `docs/build_report.py` (`make report`) -> `docs/VeriClaim_Rapport.pdf`,
+closing the one BRIEF.md "Livrables attendus" item (#5: "une courte presentation de
+l'approche, de l'architecture et des resultats") that had no standalone file yet --
+`docs/demo-script.md` is a live-demo walkthrough, not a shareable report. Uses `reportlab`
+(`pip install reportlab`), a one-off documentation-generation dependency deliberately kept
+out of `pyproject.toml`: it is not a `vericlaim` runtime dependency, is not needed by
+`make install`/`make test`, and the script itself is not covered by `make lint` through the
+Makefile's `ruff check backend eval` (ruff was still run on it manually while writing it, via
+the project's `PreToolUse`/`PostToolUse` hooks, which check every file on every edit
+regardless of what `make lint` itself scopes to).
+
+Content pulls live numbers from `results/metrics.json` (the 4-case table, decision/route/
+fraud-bucket accuracy, the confusion matrix, the 3 perturbations) rather than hardcoding
+them, so the report cannot silently drift from what the pipeline actually produces the next
+time something changes upstream -- the same discipline `eval/portal.py` (M13) already
+established. 2 pages after trimming spacing to avoid a near-empty trailing page: 1)
+presentation generale, 2) architecture (the static graph, EvidenceStore, blind arbiter,
+citation validator, the 5 named error states, the portal), 3) deterministic-vs-probabilistic
+choices and why, 4) the 4-case results table, 5) eval metrics (with the dev-set-only
+disclosure as the very first sentence of that section, not buried), 6) known limits and
+next steps. One early bug caught by actually rendering the PDF to images and reading them,
+not just trusting the script ran without error: a Unicode "∥" (parallel) character in the
+pipeline-diagram text rendered as a solid glyph box in reportlab's default font -- replaced
+with plain "/" rather than relying on an exotic character the built-in font doesn't cover.
+
+Deterministic vs probabilistic: entirely deterministic -- PDF templating over already-
+computed metrics, no new decision logic.
+
+Jury question this invites: "How do we know these numbers in the PDF match what the code
+actually does?" -- Answer: they're read from `results/metrics.json` at generation time, the
+same file `make eval` writes from a real run of the pipeline and that
+`backend/tests/test_orchestrator.py::test_example_decision_file_matches_a_live_run_of_syn_001`
+and the eval test suite already check for drift -- the PDF has no separate source of truth
+to fall out of sync with.
+
+## M14 — Next.js frontend
+
+What was built: `frontend/` -- Next.js (App Router), TypeScript, Tailwind CSS v4, the exact
+stack BRIEF.md's tech section names. Added after M13, not instead of it: M13's static
+`results/portal.html` already closed the Advanced-level grading requirement, so this is an
+enhancement built once the team chose to spend more time, not a gap being filled.
+
+Static export (`next.config.ts`: `output: "export"`) -- no server, no API, no network call
+at runtime, consistent with the rest of the project. Data comes from
+`eval/export_frontend_data.py` (`frontend/src/data/cases.json` + `metrics.json`), wired as
+`predev`/`prebuild` in `frontend/package.json` so `npm run dev`/`npm run build` always
+regenerate fresh case data from the real pipeline first -- falling back to whatever's
+already committed (with a warning, not a failure) if Python/vericlaim isn't set up, so the
+frontend still builds for someone who only has Node. Citation resolution
+(`_citation_text()`/`clause_evidence_id()`) is the exact same logic `eval/portal.py` already
+uses, not a second hand-written copy that could silently diverge from what a clause
+citation actually resolves to.
+
+Two routes: `/` (eval dashboard -- accuracy, confusion matrix, perturbations, with the
+dev-set-only disclosure as the first thing on the page) and `/claims` + `/claims/[id]`
+(review portal -- per-claim decision, fraud signals, every citation resolved to its real
+evidence/clause text, the execution trace with an "error" row visibly styled, not hidden,
+and the generated letter). `generateStaticParams()` on `/claims/[id]` statically exports all
+4 real claim pages at build time, verified: `make web-build` produces
+`/claims/CLM-SYN-00{1..4}.html` for real, `npm run lint` is clean, and the pages were opened
+and visually checked in the browser (dashboard numbers, route badges, resolved citation
+text, and the `fraud_review` case's trace table all render correctly).
+
+Deterministic vs probabilistic: entirely deterministic -- a presentation layer over the real
+pipeline's own outputs (via the JSON export), no new decision logic. The only thing that
+could "diverge" is the JSON export's own shape drifting from what the Python side actually
+produces, which the committed `backend/tests/test_export_frontend_data.py` checks against a
+live `run_claim()` call, not a fixture.
+
+Jury question this invites: "Does the frontend call an LLM or make any network request?" --
+Answer: no -- `next.config.ts` forces a static export, the two pages read local JSON bundled
+at build time, and there is no `fetch()` to anything in the app. The entire frontend can be
+inspected and rebuilt with zero network access once `npm install` has completed once.

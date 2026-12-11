@@ -14,12 +14,15 @@ ci-dessous n'est cache : chaque limite est un choix documente, pas un oubli.
   construits cette session.
 - **Pas d'API FastAPI, pas de persistance SQLite/Supabase.** `make run` / `make eval`
   servent de commande de lancement ; rien dans la grille de notation n'exige une API HTTP.
-- **Pas de portail Next.js.** `make portal` genere `results/portal.html` -- une page
-  statique auto-suffisante (pas de serveur, pas de framework JS) qui sert de portail de
-  revue humaine et de tableau de bord d'evaluation (voir `docs/decisions.md`, M13) : chaque
-  citation y est deja resolue vers son texte reel, pas juste un id. Un vrai Next.js
-  (navigation, filtrage, mise a jour live) reste une etape ulterieure, pas un besoin non
-  couvert pour la soutenance.
+- **Portail.** Deux versions, deux usages : `make portal` genere `results/portal.html`
+  (page statique auto-suffisante, zero dependance, pour ouvrir un seul fichier sans rien
+  installer) et `frontend/` est le vrai Next.js + TypeScript + Tailwind de BRIEF.md (`make
+  web` pour le dev, `make web-build` pour l'export statique -- voir `docs/decisions.md`,
+  M13 et M14). Les deux lisent les memes donnees reelles (citations deja resolues vers leur
+  texte, jamais juste un id) et n'appellent ni API ni LLM. Le Next.js reste statique cette
+  session (pas de serveur, pas de filtrage/recherche live) -- suffisant pour la soutenance,
+  une vraie API/backend derriere restant une etape ulterieure si le volume de dossiers
+  grandit.
 - **Pas d'agent audio.** Marque BONUS depuis le depart ; aucune donnee audio synthetique
   n'existe encore dans le depot.
 - **Image : SVG uniquement, sur un jeu ferme de mots-cles.** `backend/vericlaim/agents/image.py`
@@ -69,9 +72,9 @@ ci-dessous n'est cache : chaque limite est un choix documente, pas un oubli.
 
 1. Held-out set reel (generer des variantes des 4 cas avec `eval/perturb.py` comme point de
    depart, puis en creer des nouvelles jamais vues pendant le reglage des regles).
-2. Un vrai portail Next.js (navigation, filtrage, mise a jour live) si le volume de dossiers
-   depasse ce qu'une page statique peut montrer confortablement -- `results/portal.html`
-   (M13) couvre le besoin actuel.
+2. Backend reel (FastAPI) derriere le frontend Next.js si le volume de dossiers depasse ce
+   qu'un export statique regenere a chaque build peut montrer -- navigation/filtrage/mise a
+   jour live deviendraient alors utiles ; le statique (M13/M14) couvre le besoin actuel.
 3. Couche LLM optionnelle (`/pick-model`, `config/models.yaml`) pour la lettre et le mapping
    de clauses sur un contrat plus riche que 5 clauses.
 4. Image : lexique etendu, puis chemin VLM/YOLO pour les images raster.
