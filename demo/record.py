@@ -199,7 +199,7 @@ SCENES = [
     ),
     Scene(
         name="dashboard",
-        path="/index.html",
+        path="/confiance.html",
         highlights=[
             Highlight(
                 "[data-demo=stat-tiles]",

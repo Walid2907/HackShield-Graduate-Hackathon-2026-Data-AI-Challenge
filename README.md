@@ -123,8 +123,9 @@ backend/tests/           Tests pytest (4 cas, perturbations, arbitre aveugle, sc
 config/                  models.yaml -- choix de modele par role LLM (/pick-model)
 eval/                    Mini banc d'evaluation (make eval), portail statique (make portal),
                          export des donnees pour le frontend, model_bench.py (/pick-model)
-frontend/                Next.js + TypeScript + Tailwind -- portail de revue + tableau de
-                         bord (make web / make web-build), lit frontend/src/data/*.json
+frontend/                Next.js + TypeScript + Tailwind -- portail pour le jury, sans jargon :
+                         les 4 dossiers, leurs preuves, la lettre, et /confiance (resultats,
+                         pieges, garanties, limites). make web / make web-build
 demo/                    record.py (Playwright), generate_narration.py (edge-tts),
                          video/ (Remotion), vericlaim-demo.mp4 -- voir docs/decisions.md M18
 docs/                    decisions.md, limits.md, demo-script.md, VeriClaim_Rapport.pdf

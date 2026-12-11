@@ -31,3 +31,22 @@ def test_export_writes_metrics_and_cases_matching_the_real_pipeline(tmp_path):
     assert evidence_citation["text"] == next(
         e["claim"] for e in syn001["evidences"] if e["id"] == "ev-form-incident-date"
     )
+
+
+def test_export_includes_what_the_policyholder_sent_and_copies_the_files(tmp_path):
+    files_dir = tmp_path / "pieces"
+    output_dir = export_main(output_dir=tmp_path / "data", files_dir=files_dir)
+    cases = json.loads((output_dir / "cases.json").read_text(encoding="utf-8"))
+
+    syn001 = next(c for c in cases if c["claimId"] == "CLM-SYN-001")
+    sent = syn001["input"]
+    assert sent["declaredAmountEur"] == 1850
+    assert sent["deductibleEur"] == 300
+    names = [a["name"] for a in sent["attachments"]]
+    assert names == ["damage-left-side.svg", "repair-estimate.txt"]
+    quote = next(a for a in sent["attachments"] if a["name"] == "repair-estimate.txt")
+    assert "1850 EUR" in quote["text"]
+    assert all((files_dir / name).exists() for name in names)
+
+    syn002 = next(c for c in cases if c["claimId"] == "CLM-SYN-002")
+    assert [a["kind"] for a in syn002["input"]["attachments"]] == ["image"]

@@ -229,6 +229,14 @@ PDF report) similarly extend past the original scope. See each milestone's own e
   of being misrouted to the image agent. Done when: `make test` passes with no model and
   no key, the 4 cases match CLAUDE.md's table, and no Gemini/LiteLLM call remains in code.
 
+- [x] **M20 Judge-friendly portal [ADV]** — the Next.js frontend rewritten for jurors with
+  no technical background: the 4 claims as stories with a verdict stamp, each claim page
+  in processing order (sent → noted → decided with "Voir la preuve" links → letter), a
+  plain-French `/confiance` page (expected vs obtained, trap tests, guarantees, limits).
+  All wording in `frontend/src/lib/labels.ts`; no internal code shown untranslated; fraud
+  only as "points à vérifier". Done when: `npm run build` exports every page, eslint and
+  tsc are clean, and the demo recorder's `data-demo` hooks still resolve.
+
 ## Deferred — not attempted this session [CUT-2H]
 
 Kept here, not deleted, so the next session knows where to resume (see RESULTS_EXPECTATIONS

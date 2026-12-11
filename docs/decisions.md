@@ -777,3 +777,29 @@ Answer: no. `llm_client.server_url()` rejects any URL whose host is not loopback
 its deterministic fallback; `test_llm_client.py` asserts no request is even attempted for a
 remote URL.
 
+## M20 — Judge-friendly portal (frontend redesign)
+
+What was built: the Next.js frontend is rewritten for a reader with no technical
+background. The home page tells the four demo claims as short stories (one sentence on what
+to notice in each) with the outcome as a verdict stamp. Each claim page follows the real
+order of processing: what the policyholder sent (form, drawings, quote, shown as-is), what
+the system noted, the decision with its reasons, and the draft letter. Every reason has a
+"Voir la preuve" link that jumps to the note it cites and highlights it (plain `:target`
+CSS, no JavaScript). A new `/confiance` page lays out expected vs obtained results, the
+three trap tests, the five guarantees and the honest limits in plain French; the execution
+trace is kept behind a "Détails techniques" disclosure. Internal codes (`fraud_review`,
+`C-04`...) never reach the screen untranslated: `frontend/src/lib/labels.ts` holds every
+wording, and fraud is only ever "points à vérifier", never "fraude détectée" (rule 5).
+
+Deterministic vs probabilistic: entirely deterministic. The pages render the pipeline's
+own output (`eval/export_frontend_data.py`, which now also exports each claim's submitted
+form fields and copies the synthetic attachments to `frontend/public/pieces/`); the
+per-claim stories are fixed copy keyed by claim id, with a fallback to the claim's own
+description for any other claim.
+
+Jury question: "Are the stories on the home page written by an LLM, and could they
+disagree with the actual decision?" Answer: no LLM is involved; they are four fixed
+sentences written by the team. The stamp, amount, route and risk level next to each story
+come from the pipeline's exported output, so a change in behaviour shows up on the page
+even if the story text is stale, and `/confiance` compares every result to the expected
+one from the subject.

@@ -14,16 +14,20 @@ hand-edited, never stale).
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
 from vericlaim.contract.retriever import clause_evidence_id
-from vericlaim.ingest import REPO_ROOT
+from vericlaim.ingest import REPO_ROOT, RawClaim, load_synthetic_claim
 from vericlaim.orchestrator import ClaimOutcome, run_claim
 from vericlaim.schemas import Decision, EvidenceStore
 
 from .portal import _load_metrics
 
 FRONTEND_DATA_DIR = REPO_ROOT / "frontend" / "src" / "data"
+# The synthetic attachments (SVG drawings, text quote) are copied here so the portal can
+# show judges exactly what each policyholder sent. Synthetic files only -- never VehiDE/CarDD.
+FRONTEND_FILES_DIR = REPO_ROOT / "frontend" / "public" / "pieces"
 CASE_IDS = ["CLM-SYN-001", "CLM-SYN-002", "CLM-SYN-003", "CLM-SYN-004"]
 
 
@@ -41,9 +45,42 @@ def _serialize_citation(citation_id: str, store: EvidenceStore) -> dict:
     }
 
 
-def _serialize_case(outcome: ClaimOutcome) -> dict:
+def _serialize_attachment(path: Path, source_type: str, files_dir: Path | None) -> dict:
+    if files_dir is not None:
+        files_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, files_dir / path.name)
+    is_text = path.suffix.lower() in {".txt", ".md"}
+    return {
+        "name": path.name,
+        "kind": source_type,
+        "url": f"/pieces/{path.name}",
+        "text": path.read_text(encoding="utf-8") if is_text else None,
+    }
+
+
+def _serialize_input(raw: RawClaim, files_dir: Path | None) -> dict:
+    """What the policyholder submitted, before any processing (shown as-is in the portal)."""
+    policy = raw.policy
+    return {
+        "policyId": policy.policy_id if policy else None,
+        "coverage": policy.coverage if policy else [],
+        "deductibleEur": policy.deductible_eur if policy else None,
+        "incidentDate": raw.incident_date,
+        "incidentType": raw.incident_type,
+        "description": raw.incident_description,
+        "declaredAmountEur": raw.estimated_amount_eur,
+        "attachments": [
+            _serialize_attachment(a.path, a.source_type, files_dir) for a in raw.attachments
+        ],
+    }
+
+
+def _serialize_case(
+    outcome: ClaimOutcome, raw: RawClaim | None = None, files_dir: Path | None = None
+) -> dict:
     decision: Decision = outcome.decision
     return {
+        "input": _serialize_input(raw, files_dir) if raw is not None else None,
         "claimId": outcome.claim_id,
         "decision": decision.decision,
         "route": decision.route,
@@ -78,12 +115,16 @@ def _serialize_case(outcome: ClaimOutcome) -> dict:
     }
 
 
-def main(output_dir: Path | None = None) -> Path:
+def main(output_dir: Path | None = None, files_dir: Path | None = None) -> Path:
     output_dir = output_dir or FRONTEND_DATA_DIR
+    files_dir = files_dir or (FRONTEND_FILES_DIR if output_dir == FRONTEND_DATA_DIR else None)
     output_dir.mkdir(parents=True, exist_ok=True)
 
     metrics = _load_metrics()
-    cases = [_serialize_case(run_claim(claim_id)) for claim_id in CASE_IDS]
+    cases = [
+        _serialize_case(run_claim(claim_id), load_synthetic_claim(claim_id), files_dir)
+        for claim_id in CASE_IDS
+    ]
 
     (output_dir / "metrics.json").write_text(
         json.dumps(metrics, indent=2, ensure_ascii=False), encoding="utf-8"

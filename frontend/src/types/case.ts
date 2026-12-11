@@ -27,8 +27,27 @@ export interface Evidence {
   confidence: number;
 }
 
+export interface Attachment {
+  name: string;
+  kind: string;
+  url: string;
+  text: string | null;
+}
+
+export interface ClaimInput {
+  policyId: string | null;
+  coverage: string[];
+  deductibleEur: number | null;
+  incidentDate: string;
+  incidentType: string;
+  description: string;
+  declaredAmountEur: number | null;
+  attachments: Attachment[];
+}
+
 export interface CaseData {
   claimId: string;
+  input: ClaimInput | null;
   decision: Decision;
   route: Route;
   fraudScore: number;
