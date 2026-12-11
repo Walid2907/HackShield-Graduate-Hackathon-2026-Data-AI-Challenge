@@ -32,7 +32,7 @@ from . import arbiter_llm, llm_client
 from . import consistency as consistency_module
 from . import fraud as fraud_module
 from . import letter as letter_module
-from .agents import document, form, image
+from .agents import audio, document, form, image
 from .arbiter import decide
 from .contract.chunker import load_clauses
 from .contract.retriever import ContractSignals, build_contract_evidence, select_clauses
@@ -101,8 +101,10 @@ async def _run_specialists(
     async def run_form():
         return await asyncio.to_thread(_run_traced, "form", form.run, claim)
 
+    _AGENT_BY_SOURCE_TYPE = {"pdf": document.run, "audio": audio.run}
+
     async def run_attachment(attachment: Attachment):
-        agent_fn = document.run if attachment.source_type == "pdf" else image.run
+        agent_fn = _AGENT_BY_SOURCE_TYPE.get(attachment.source_type, image.run)
         name = f"{attachment.source_type}:{attachment.path.name}"
         return await asyncio.to_thread(_run_traced, name, agent_fn, attachment.path)
 

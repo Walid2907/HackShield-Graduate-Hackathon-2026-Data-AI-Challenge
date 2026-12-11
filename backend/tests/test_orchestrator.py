@@ -240,6 +240,39 @@ def test_corrupted_image_attachment_is_not_silently_dropped(monkeypatch, tmp_pat
     assert "corrupted.svg" in image_steps[0].detail
 
 
+def test_audio_attachment_is_routed_to_its_own_agent_not_image(monkeypatch, tmp_path):
+    """Audio is a recognized source_type (CLAUDE.md's Stack section lists it as optional
+    input; schemas.SourceType includes "audio") but the audio agent is BONUS/deferred
+    (PLAN.md, docs/limits.md) -- no audio data exists yet. A .wav attachment must still
+    not crash the graph, and must degrade with an honest "audio agent not implemented"
+    detail rather than being silently funneled into image.run's raster-image path, which
+    would report a misleading "raster image analysis not implemented" for a file that was
+    never an image (CLAUDE.md rule 3: stay observable, never silently papered over)."""
+    fake_audio = tmp_path / "declaration.wav"
+    fake_audio.write_bytes(b"not a real wav file")
+
+    import vericlaim.orchestrator as orchestrator_module
+
+    real_load = orchestrator_module.load_synthetic_claim
+
+    def load_with_audio_attachment(claim_id, dataset_dir=None):
+        claim = real_load(claim_id, dataset_dir)
+        claim.attachments = [*claim.attachments, Attachment(source_type="audio", path=fake_audio)]
+        return claim
+
+    monkeypatch.setattr(orchestrator_module, "load_synthetic_claim", load_with_audio_attachment)
+
+    outcome = run_claim("CLM-SYN-001")
+
+    assert ErrorState.EXTRACTION_FAILED in outcome.decision.error_states
+
+    audio_steps = [t for t in outcome.trace if t.name.startswith("audio:")]
+    assert len(audio_steps) == 1
+    assert audio_steps[0].status == "error"
+    assert "audio agent not implemented" in audio_steps[0].detail
+    assert "raster image" not in audio_steps[0].detail
+
+
 def test_example_decision_file_matches_a_live_run_of_syn_001():
     """results/example-decision.json (the RESULTS_EXPECTATIONS.md deliverable) must not be
     a hand-typed file that silently drifts from the real pipeline: it has to validate as a

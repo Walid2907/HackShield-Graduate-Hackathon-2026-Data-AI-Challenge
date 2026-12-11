@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from vericlaim.agents import document, form, image
+from vericlaim.agents import audio, document, form, image
 from vericlaim.ingest import DATA_ROOT, load_sample_claim
 from vericlaim.schemas import ErrorState
 
@@ -73,6 +73,16 @@ def test_image_agent_rejects_raster_this_session(tmp_path):
     path.write_bytes(b"\xff\xd8\xff\xe0fake jpeg bytes")
     result = image.run(path)
     assert result.error == ErrorState.EXTRACTION_FAILED
+
+
+def test_audio_agent_reports_not_implemented_honestly(tmp_path):
+    path = tmp_path / "declaration.wav"
+    path.write_bytes(b"not a real wav file")
+    result = audio.run(path)
+    assert result.error == ErrorState.EXTRACTION_FAILED
+    assert result.evidences == []
+    assert "not implemented" in result.detail
+    assert "declaration.wav" in result.detail
 
 
 def test_image_agent_handles_blank_svg(tmp_path):
