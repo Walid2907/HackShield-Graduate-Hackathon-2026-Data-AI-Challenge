@@ -7,6 +7,7 @@ from vericlaim.contract.citations import citation_supports_value, invalid_citati
 from vericlaim.contract.retriever import (
     ContractSignals,
     build_contract_evidence,
+    is_collision_covered,
     select_clauses,
 )
 from vericlaim.ingest import REPO_ROOT
@@ -133,3 +134,14 @@ def test_citation_supports_value_checks_the_actual_attribute():
     assert citation_supports_value("ev-pdf-estimate-amount", store, "amount_eur", 1850)
     assert not citation_supports_value("ev-pdf-estimate-amount", store, "amount_eur", 9999)
     assert not citation_supports_value("ev-does-not-exist", store, "amount_eur", 1850)
+
+
+def test_is_collision_covered_recognizes_both_coverage_vocabularies():
+    # The synthetic dataset's English slug and the demo folder's French label mean the
+    # same thing; both must be recognized by this one comparison site (see
+    # docs/decisions.md, M4, for where this used to diverge across modules).
+    assert is_collision_covered("collision", ["collision_damage"])
+    assert is_collision_covered("collision", ["dommages collision"])
+    assert is_collision_covered("collision", ["DOMMAGES COLLISION", "theft"])
+    assert not is_collision_covered("collision", ["theft"])
+    assert not is_collision_covered("mechanical_failure", ["collision_damage"])

@@ -30,11 +30,21 @@ class ContractSignals:
     contradiction_detected: bool
 
 
+# The synthetic dataset's policies.json uses the English slug; the demo folder's inline
+# policy block (data/sample-claim/claim.json) writes the same concept as a free-text
+# French label. Normalized here, at the one comparison site, rather than at ingestion --
+# that keeps Policy.coverage as the policy's own original label for form.py's
+# human-readable evidence text (found by actually running the demo claim through the
+# orchestrator and seeing "collision_damage" leak into a French sentence).
+_COLLISION_DAMAGE_LABELS = {"collision_damage", "dommages collision"}
+
+
 def is_collision_covered(incident_type: str, coverage: list[str]) -> bool:
     """Plain-args, not ContractSignals: fraud.py also needs this exact test (to decide
     whether a repair estimate is load-bearing for a claim) without constructing a full
     ContractSignals for fields it has no opinion on."""
-    return incident_type == "collision" and "collision_damage" in coverage
+    normalized = {c.strip().lower() for c in coverage}
+    return incident_type == "collision" and bool(normalized & _COLLISION_DAMAGE_LABELS)
 
 
 def select_clauses(signals: ContractSignals) -> list[str]:

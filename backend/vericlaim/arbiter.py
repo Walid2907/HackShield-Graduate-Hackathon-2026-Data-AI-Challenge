@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from .contract.citations import citation_supports_value, invalid_citations
 from .contract.retriever import ContractSignals, is_collision_covered, select_clauses
-from .fraud import REVIEW_THRESHOLD
+from .fraud import is_high_risk
 from .schemas import Decision, ErrorState, EvidenceStore
 
 LOW_CONFIDENCE_THRESHOLD = 0.6
@@ -63,14 +63,11 @@ def decide(store: EvidenceStore) -> Decision:
     estimate_amount = _form_fact(store, "ev-pdf-estimate-amount", "amount_eur")
 
     evidence_complete = estimate_amount is not None
-    # Either source of risk routes to fraud_review: a detected cross-evidence
-    # contradiction, or a fraud score at/above the review threshold even without one
-    # (e.g. vague-timing wording or a recently-started policy, which fraud.py scores but
-    # consistency.py has no corresponding cross-check for). C-04's own text ("a fraud
-    # signal is not, by itself, proof of fraud") covers this broader reading already.
-    contradiction_detected = (
-        store.consistency.status == "inconsistent" or store.fraud.score >= REVIEW_THRESHOLD
-    )
+    # Shared with orchestrator.py's clause_lookup step via fraud.is_high_risk() -- both
+    # must agree on this, or the arbiter can end up citing C-04 that clause_lookup never
+    # embedded as contract evidence (a real bug the reviewer subagent caught: each side
+    # had its own copy of this condition and they silently diverged).
+    contradiction_detected = is_high_risk(store.fraud.score, store.consistency.status)
     signals = ContractSignals(
         incident_type=incident_type,
         coverage=coverage,
@@ -142,12 +139,6 @@ def decide(store: EvidenceStore) -> Decision:
             ),
         )
     else:
-        eligible_amount = estimate_amount
-        if deductible is not None:
-            eligible_amount = max(estimate_amount - deductible, 0)
-        # deductible is None only if ingest.py's policy parsing changes to stop
-        # defaulting deductible_eur to 0 for a policy that omits it, or a claim with no
-        # policy ever reaches this branch -- today every covered claim has one.
         citations = [
             *clause_citations,
             "ev-form-incident-date",
@@ -157,11 +148,30 @@ def decide(store: EvidenceStore) -> Decision:
         route = "automatic"
         confidence = _confidence(citations, store)
         needs_human_review = False
-        explanation = (
-            f"Collision couverte (clause C-01). Montant eligible : devis de "
-            f"{estimate_amount} EUR moins franchise de {deductible} EUR = "
-            f"{eligible_amount} EUR (clause C-05)."
-        )
+        coverage_decision = "covered"
+
+        if deductible is None:
+            # Coverage is established, but we can't safely compute what's actually owed
+            # without the deductible -- guessing 0 would be a silent fix, not a decision.
+            # "undetermined" (not "covered") because we haven't actually finalized an
+            # amount; letter.py's covered template assumes eligible_amount_eur is set.
+            eligible_amount = None
+            coverage_decision = "undetermined"
+            route = "human_review"
+            needs_human_review = True
+            explanation = (
+                "Collision couverte (clause C-01), mais le montant de la franchise est "
+                "indisponible : impossible de calculer automatiquement le montant "
+                "eligible. Transmis pour revue humaine."
+            )
+        else:
+            eligible_amount = max(estimate_amount - deductible, 0)
+            explanation = (
+                f"Collision couverte (clause C-01). Montant eligible : devis de "
+                f"{estimate_amount:g} EUR moins franchise de {deductible:g} EUR = "
+                f"{eligible_amount:g} EUR (clause C-05)."
+            )
+
         if store.consistency.status == "ambiguous":
             route = "human_review"
             needs_human_review = True
@@ -179,7 +189,7 @@ def decide(store: EvidenceStore) -> Decision:
 
         decision = Decision(
             claim_id=store.claim_id,
-            decision="covered",
+            decision=coverage_decision,
             route=route,
             fraud_score=store.fraud.score,
             fraud_signals=store.fraud.signals,

@@ -26,12 +26,17 @@ def _check_type_vs_coverage(store: EvidenceStore) -> str | None:
     if type_ev is None or coverage_ev is None:
         return None
 
-    incident_type = type_ev.attributes.get("incident_type")
+    incident_type = type_ev.attributes.get("incident_type") or ""
     coverage = coverage_ev.attributes.get("coverage", [])
-    if incident_type == "collision" and "collision_damage" not in coverage:
+    # Reuses is_collision_covered() rather than matching "collision_damage" directly, so
+    # this check and the arbiter's coverage decision can't silently diverge on which
+    # coverage labels count (e.g. the demo folder's French "dommages collision" vs. the
+    # synthetic dataset's English "collision_damage") -- a real false positive this
+    # module had until the alias handling was centralized in contract/retriever.py.
+    if incident_type == "collision" and not is_collision_covered(incident_type, coverage):
         return (
             f"{type_ev.evidence_id} declares a collision, but {coverage_ev.evidence_id} "
-            f"does not list collision_damage coverage."
+            f"does not list recognized collision coverage."
         )
     return None
 

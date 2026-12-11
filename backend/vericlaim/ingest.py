@@ -122,9 +122,14 @@ def load_sample_claim(folder: Path | None = None) -> RawClaim:
     policy = None
     if policy_data:
         policy_id = _require(policy_data, "policy_id", claim_id)
+        # Kept as the policy's own original label (French, in this folder's convention) --
+        # form.py displays it verbatim in human-readable evidence text; normalizing it
+        # against the synthetic dataset's English slug happens at the comparison site
+        # (contract/retriever.is_collision_covered), not here, so this stays display text.
+        coverage = [policy_data["coverage"]] if "coverage" in policy_data else []
         policy = Policy(
             policy_id=policy_id,
-            coverage=[policy_data["coverage"]] if "coverage" in policy_data else [],
+            coverage=coverage,
             deductible_eur=policy_data.get("deductible_eur", 0),
         )
 

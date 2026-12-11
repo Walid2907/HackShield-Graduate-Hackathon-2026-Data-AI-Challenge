@@ -39,6 +39,19 @@ POLICY_RECENTLY_STARTED_DAYS = 30
 
 REVIEW_THRESHOLD = 0.5
 
+
+def is_high_risk(fraud_score: float, consistency_status: str) -> bool:
+    """Single source of truth for "should this route to fraud_review": a detected
+    cross-evidence contradiction, or a fraud score at/above REVIEW_THRESHOLD on its own
+    (vague-timing/recently-started-policy signals that consistency.py has no cross-check
+    for). Both the orchestrator (which decides whether to embed C-04 as contract evidence)
+    and the arbiter (which decides whether to cite it) call this exact function — they
+    independently computing the same thing was a real bug the reviewer subagent caught:
+    the arbiter's OR-with-fraud-score logic lived only in arbiter.py, so a fraud-score-only
+    case got C-04 cited without it ever being embedded, and the arbiter's own citation
+    validator correctly but confusingly rejected its own citation."""
+    return consistency_status == "inconsistent" or fraud_score >= REVIEW_THRESHOLD
+
 # English only: the synthetic dataset's incident descriptions are in English
 # (data/synthetic-dataset/claims.json); the French demo letter is generated downstream
 # from the Decision, not from these keywords.
@@ -96,8 +109,8 @@ def _amount_mismatch(facts: FraudFacts) -> _Signal | None:
         return None
     return _Signal(
         WEIGHT_AMOUNT_MISMATCH,
-        f"Montant declare ({facts.declared_amount_eur} EUR) incoherent avec le devis "
-        f"({facts.estimate_amount_eur} EUR).",
+        f"Montant declare ({facts.declared_amount_eur:g} EUR) incoherent avec le devis "
+        f"({facts.estimate_amount_eur:g} EUR).",
     )
 
 

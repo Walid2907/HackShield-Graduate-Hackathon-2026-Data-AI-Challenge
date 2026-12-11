@@ -62,7 +62,7 @@ nothing and would confuse a grader skimming the repo.
   `source_ref` = `file#field`. Done when: the sample claim reproduces the evidences in
   `expected-evidence-store.json` (same ids, same facts).
 
-- [ ] **M4 Orchestrator [MUST][ADV]** (~15 min) — static async graph in plain code (no LLM
+- [x] **M4 Orchestrator [MUST][ADV]** (~15 min) — static async graph in plain code (no LLM
   deciding steps): validate → (form ∥ document ∥ image via `asyncio.gather`) → clause
   lookup ∥ fraud → consistency auditor → blind arbiter → letter. Per-step error states;
   graph always completes (a killed/raising agent yields a routed decision, not a crash).
@@ -98,7 +98,7 @@ nothing and would confuse a grader skimming the repo.
   temp dir with every raw file deleted and gets the same decision; a test asserts
   `arbiter.py` imports no file/IO module.
 
-- [ ] **M9 Letter writer [MUST]** (~5 min) — French template filled from the `Decision` only
+- [x] **M9 Letter writer [MUST]** (~5 min) — French template filled from the `Decision` only
   (no LLM rewrite this session). Neutral "risk signals / requires review" wording, never
   "fraud detected". Done when: letters for the 4 cases land in `results/letters/`.
 

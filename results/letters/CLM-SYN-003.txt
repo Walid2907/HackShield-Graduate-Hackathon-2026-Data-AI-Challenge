@@ -1,0 +1,13 @@
+Madame, Monsieur,
+
+Votre dossier (CLM-SYN-003) presente des elements necessitant une verification complementaire avant toute decision de couverture. Il a ete transmis a un gestionnaire pour revue. Cette verification ne constitue pas une accusation et ne prejuge pas de la decision finale.
+
+References contractuelles : C-01, C-04.
+
+Des signaux de risque ont ete releves lors de l'examen automatise de ce dossier (ils ne constituent pas une preuve de fraude) : Le devis (2026-11-18) est date avant le sinistre declare (2026-11-25).; Montant declare (9800 EUR) incoherent avec le devis (1850 EUR).; Description emploie un vocabulaire vague/incertain (alleged, overnight) : "Major damage reported after an alleged overnight incident.".
+
+Des signaux de risque significatifs ont ete releves sur ce dossier (contradictions entre pieces et/ou score de fraude eleve, clause C-04). Ces signaux ne constituent pas une preuve de fraude ; le dossier est transmis a un gestionnaire pour revue.
+
+Nous restons a votre disposition pour toute question.
+
+L'equipe VeriClaim Mutual

@@ -297,3 +297,61 @@ Decision doesn't actually support?" — Answer: `draft_letter` has no other sour
 information — it cannot read evidence, the contract, or any raw file, only the 7 fields on
 the `Decision` object it's handed, and it never asserts a number or a clause id that didn't
 come from one of those fields verbatim.
+
+## M4 — Orchestrator
+
+What was built: `backend/vericlaim/orchestrator.py`'s `run_claim_async(claim_ref)` — a
+static graph: validate → specialists (parallel, via `asyncio.gather`/`asyncio.to_thread`)
+→ fraud ∥ consistency (parallel) → clause lookup → blind arbiter → letter, plus
+`backend/vericlaim/cli.py` (`make run CLAIM=...`) and `write_trace`/`write_letter`, which
+produce `runs/<claim_id>/trace.json` and `results/letters/<claim_id>.txt` for real.
+
+Deliberate deviation from ARCHITECTURE.md's diagram: it shows "contract reasoner" running
+in parallel with "fraud aggregator", both before "consistency auditor". Here, clause
+selection needs to know whether a contradiction was *detected* — consistency's own output —
+to decide whether C-04 applies, so clause lookup runs after consistency, not parallel with
+fraud. Fraud and consistency don't depend on each other and do run in parallel, which is
+the actual parallel-orchestration claim this session makes (agents are synchronous
+CPU-bound Python this session — no LLM/network calls yet — so `asyncio.to_thread` buys real
+OS-thread concurrency, not just the pattern, but there's nothing slow enough yet for it to
+matter at these latencies).
+
+Running this for real (not just reasoning about it) surfaced three bugs across already-
+committed modules, each found by actually executing the pipeline end to end rather than by
+re-reading the code:
+
+1. **The demo claim (`CLM-DEMO-001`) came back `not_covered`.** Its inline policy writes
+   coverage as a French label (`"dommages collision"`); the synthetic dataset uses the
+   English slug (`"collision_damage"`); `is_collision_covered()` only matched the slug. A
+   first fix normalized the label at ingestion, which the reviewer subagent caught leaking
+   `"collision_damage"` into a French evidence sentence in `form.py` — moved instead to
+   `contract/retriever.py`'s one comparison site (`_COLLISION_DAMAGE_LABELS`), so
+   `Policy.coverage` stays the policy's own original label for display, and only the
+   comparison recognizes both vocabularies.
+2. **The same demo claim then came back `ambiguous`/`human_review`.**
+   `consistency.py`'s type-vs-coverage check had its *own* hardcoded `"collision_damage"
+   not in coverage` test, independent of fix #1 — fixed by making it call
+   `is_collision_covered()` too, so there's exactly one place that vocabulary lives.
+3. **A fraud-score-only "high risk" case (no cross-evidence contradiction, just e.g. vague
+   timing wording) reached `citation_invalid` instead of `fraud_review`.** `arbiter.py`
+   computed `contradiction_detected` as `consistency.status == "inconsistent" OR fraud.score
+   >= REVIEW_THRESHOLD`; `orchestrator.py`'s clause-lookup step computed it as only the
+   first half, so it never embedded C-04 for that case, and the arbiter then correctly (but
+   uselessly) rejected its own citation of a clause nobody had embedded. None of the 4
+   required cases exercise this path — CLM-SYN-003 already has `status == "inconsistent"` —
+   so the dev-set tests passed while this stayed broken; caught by the reviewer subagent,
+   not by the 4-case check. Fixed by extracting `fraud.is_high_risk(score, status)` as the
+   one shared predicate both call sites use.
+
+All three are the same shape: the same fact got computed twice, in two modules, and quietly
+drifted. The fix pattern each time was the same too — delete one of the two computations
+and import the other, rather than trying to keep both in sync by hand.
+
+Deterministic vs probabilistic: entirely deterministic — the graph's structure is fixed
+code; `_run_traced` catches exceptions but makes no decisions.
+
+Jury question this invites: "What actually happens if an agent crashes mid-run?" — Answer:
+demonstrated, not asserted — `test_killing_the_document_agent_still_yields_a_decision_
+routed_to_human_review` monkeypatches `document.run` to raise, runs the full graph on a
+normally-`covered`/`automatic` case, and asserts the result is `human_review` with the
+trace naming the exact failed step and exception message, not a crash.

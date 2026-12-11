@@ -130,6 +130,31 @@ def test_zero_amount_estimate_is_treated_as_missing_not_as_a_mismatch():
     assert info.issues == []
 
 
+def test_type_vs_coverage_recognizes_the_french_coverage_label_as_covered():
+    # Regression: this check used to match "collision_damage" literally, so the demo
+    # folder's French coverage label ("dommages collision") was flagged as a mismatch
+    # even though it's the same coverage, just under the other claim format's vocabulary.
+    evidences = [
+        Evidence(
+            evidence_id="ev-form-incident-type",
+            source_type="form",
+            claim="x",
+            confidence=1.0,
+            attributes={"incident_type": "collision"},
+        ),
+        Evidence(
+            evidence_id="ev-form-policy-coverage",
+            source_type="form",
+            claim="x",
+            confidence=1.0,
+            attributes={"coverage": ["dommages collision"]},
+        ),
+    ]
+    info = audit(_empty_store(evidences))
+    assert info.status == "consistent"
+    assert info.issues == []
+
+
 def test_no_relevant_evidence_is_consistent_by_default():
     info = audit(_empty_store([]))
     assert info.status == "consistent"
