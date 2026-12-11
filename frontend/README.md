@@ -1,8 +1,9 @@
 # VeriClaim -- frontend
 
-Next.js (App Router) + TypeScript + Tailwind CSS v4. Static site, no server, no API, no
-network call: it reads already-computed pipeline output exported to JSON, exactly like
-`eval/portal.py`'s static HTML page does, but as a proper React app.
+Next.js (App Router) + TypeScript + Tailwind CSS v4, exported as a static site. The
+exported pages read already-computed pipeline output (JSON, like `eval/portal.py`'s static
+HTML page). Only submitting a claim (`/deposer`) and viewing a submitted one (`/dossier`)
+call the local API (`make api`, 127.0.0.1:8000); they say how to start it if it is off.
 
 Written for jurors with no technical background (all UI text in French, no internal code
 shown untranslated -- every wording lives in `src/lib/labels.ts`):

@@ -81,7 +81,28 @@ A dire : "Une citation inventee est rejetee explicitement, pas corrigee en silen
 l'arbitre lui-meme n'importe aucun module de fichier/IO -- il ne peut pas lire une piece
 brute meme s'il le voulait."
 
-## 5. Evaluation (si demande) — ~0.5 min
+## 5. Le portail du jury (alternative visuelle aux etapes 1-3) — ~2 min
+
+```bash
+make api    # terminal 1 : API locale (depot d'un dossier)
+make web    # terminal 2 : http://localhost:3000
+```
+
+A montrer :
+- Page d'accueil : les 4 dossiers avec leur tampon (« Pris en charge », « À vérifier par un
+  expert », « À compléter », « Non couvert »).
+- Dossier 3 : les pieces envoyees, les notes retenues, puis « Voir la preuve » sur une
+  raison -- la note citee est surlignee en jaune.
+- « Comment ça marche » : le parcours complet en 11 etapes, avec la sortie de secours de
+  chaque etape.
+- « Déposer un dossier » -> « Remplir avec un exemple » -> « Analyser le dossier » : la
+  decision arrive avec la meme chaine que les 4 dossiers.
+- « Peut-on s'y fier ? » : attendu vs obtenu, les 3 pieges, les limites.
+
+A dire : "Tout ce qu'on voit vient de la vraie chaine ; aucun texte d'ecran n'est ecrit a
+la main pour un dossier, sauf la phrase « Ce qu'il faut remarquer »."
+
+## 6. Evaluation (si demande) — ~0.5 min
 
 ```bash
 make eval
@@ -96,7 +117,8 @@ rapport plutot que presente comme une generalisation."
 
 | Question | Reponse courte | Fichier a l'appui |
 | --- | --- | --- |
-| Deterministe vs probabiliste ? | Tout est deterministe cette session ; LLM optionnel, jamais requis. | `docs/decisions.md` (chaque milestone) |
+| Deterministe vs probabiliste ? | Deterministe partout ou une regle suffit ; le modele de vision local ne lit que les images que les regles ne savent pas lire ; arbitre et lettre par modele seulement sur demande. | `docs/decisions.md` (M19, M22b), `docs/limits.md` |
+| Nouveau dossier ? | Par le site (« Déposer un dossier », `make api`) ou un dossier dans `data/inbox/` ; meme chaine, jamais dans les metriques. | `backend/vericlaim/api.py`, `docs/decisions.md` (M21) |
 | Comment l'arbitre reste aveugle ? | Un seul argument (`EvidenceStore`), aucun import fichier/IO, teste par AST. | `backend/vericlaim/arbiter.py`, `test_arbiter_module_imports_no_file_or_io_module` |
 | Citation inventee ? | Rejetee -> `citation_invalid` -> `human_review`, jamais corrigee en silence. | `backend/vericlaim/contract/citations.py`, perturbation `invented_citation` |
 | Cas obligatoirement humains ? | Piece manquante (C-03), contradiction/fraude elevee, confiance basse, consistance ambigue. | `backend/vericlaim/arbiter.py` |

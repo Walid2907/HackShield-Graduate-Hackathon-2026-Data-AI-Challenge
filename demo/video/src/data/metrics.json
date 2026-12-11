@@ -13,7 +13,7 @@
       "fraud_risk_ok": true,
       "citations_ok": true,
       "invalid_citation": false,
-      "latency_ms": 1.319
+      "latency_ms": 1.303
     },
     {
       "claim_id": "CLM-SYN-002",
@@ -28,7 +28,7 @@
       "fraud_risk_ok": true,
       "citations_ok": true,
       "invalid_citation": false,
-      "latency_ms": 0.604
+      "latency_ms": 0.987
     },
     {
       "claim_id": "CLM-SYN-003",
@@ -43,7 +43,7 @@
       "fraud_risk_ok": true,
       "citations_ok": true,
       "invalid_citation": false,
-      "latency_ms": 1.725
+      "latency_ms": 1.35
     },
     {
       "claim_id": "CLM-SYN-004",
@@ -58,7 +58,7 @@
       "fraud_risk_ok": true,
       "citations_ok": true,
       "invalid_citation": false,
-      "latency_ms": 0.969
+      "latency_ms": 0.929
     }
   ],
   "decision_accuracy": 1.0,
@@ -76,7 +76,7 @@
     }
   },
   "invalid_citation_rate": 0.0,
-  "latency_mean_ms": 1.154,
+  "latency_mean_ms": 1.142,
   "perturbations": [
     {
       "name": "removed_attachment",

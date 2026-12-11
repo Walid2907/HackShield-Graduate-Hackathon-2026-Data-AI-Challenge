@@ -8,8 +8,8 @@ install:
 	@python3 -c "import vericlaim, pydantic, jsonschema, pytest" && echo "vericlaim installed OK"
 
 # Optional local-model layer (CLAUDE.md rule 7) -- never required by `install` above.
-# Models are served by a local Ollama server: `ollama serve`, then pull the ids listed in
-# config/models.yaml (`ollama pull qwen2.5:3b` ...). No API key, nothing leaves the machine.
+# Models are served by a local Ollama server: `make llm-serve`, then `make llm-pull` (pulls
+# the ids in config/models.yaml and saves their licenses). No API key, nothing leaves the machine.
 install-llm:
 	-pip install -e ".[llm]"
 	@python3 -c "import yaml" && echo "LLM extras installed OK"

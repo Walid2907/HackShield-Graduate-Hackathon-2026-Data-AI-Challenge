@@ -32,13 +32,13 @@ ci-dessous n'est cache : chaque limite est un choix documente, pas un oubli.
   et disent clairement comment la lancer si elle ne tourne pas.
 - **Pas d'agent audio.** Marque BONUS depuis le depart ; aucune donnee audio synthetique
   n'existe encore dans le depot.
-- **Image : SVG toujours par lexique ferme, raster via VLM optionnel.**
-  `backend/vericlaim/agents/image.py` reconnait les 3 SVG de demonstration via un lexique
-  de zones/couleurs code en dur, jamais un modele -- c'est le chemin par defaut, toujours
-  actif. Une image raster (.jpg/.png) tente le VLM optionnel (role vision, M17) si une cle
-  est configuree, valide contre le meme vocabulaire ferme que le chemin SVG ; sans cle, ou
-  si l'appel echoue, ou si la zone renvoyee n'est pas reconnue, c'est
-  `extraction_failed`/`low_quality` comme avant -- jamais un crash. BM25/dense retrieval
+- **Image : les regles d'abord, le modele de vision local ensuite (M22b).**
+  `backend/vericlaim/agents/image.py` lit les dessins SVG par un lexique de zones/couleurs
+  code en dur (les 3 SVG de demonstration : 3 sur 3). Seule une image que ce lexique ne sait
+  pas lire (vraie photo .jpg/.png, ou SVG sans zone connue) passe au modele de vision local
+  (`qwen2.5vl:3b`), actif par defaut si un serveur Ollama repond, valide contre le meme
+  vocabulaire ferme ; sans serveur, ou si sa reponse est rejetee, c'est `extraction_failed`
+  avec la raison dans la trace -- jamais un crash. BM25/dense retrieval
   pour les clauses, le reranker, et le telechargement VehiDE/CarDD ne sont pas faits --
   aucun gain de precision attendu sur un contrat a 5 clauses et 3 SVG (voir
   `docs/decisions.md`, M5).
@@ -58,13 +58,15 @@ ci-dessous n'est cache : chaque limite est un choix documente, pas un oubli.
 - **Cout** : nul -- aucune API cloud, aucune cle. Le mode par defaut est du Python local ;
   la couche LLM optionnelle tourne sur des modeles locaux (Ollama, loopback uniquement), donc
   0 EUR par dossier et aucune donnee ne quitte la machine. Le seul cout est le temps CPU/GPU
-  et l'espace disque des modeles (~2-3 Go par modele 3B quantifie). Un cache disque par
+  et l'espace disque des modeles (4 modeles, ~11,4 Go : 1,0 a 4,7 Go chacun, voir
+  `models/README.md`). Un cache disque par
   prompt evite de refaire l'inference sur les reruns d'evaluation.
 - **Latence** : mesuree dans `results/metrics.json` (`latency_mean_ms`, de l'ordre du
   milliseconde par dossier) et par etape dans `runs/<claim_id>/trace.json`. C'est du Python
-  en memoire, deterministe, sans appel reseau -- **non representatif** d'un futur pipeline
-  avec LLM/vision reels, qui ajouterait des centaines de millisecondes a quelques secondes
-  par appel de modele.
+  en memoire, deterministe, sans appel reseau. Mesure sur ce poste (CPU seul) quand un
+  modele local intervient : ~23 s par vraie photo lue par le modele de vision (jamais pour
+  les dessins de demonstration, lus par les regles), ~15-45 s par appel pour l'arbitre ou
+  la lettre si on les active ; un cache disque rend les reruns instantanes.
 
 ## Risques connus
 

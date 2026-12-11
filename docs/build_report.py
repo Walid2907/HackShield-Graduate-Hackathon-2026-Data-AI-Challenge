@@ -244,8 +244,10 @@ def build(output_path: Path | None = None) -> Path:
                 "toujours jusqu'au bout, une panne devient un etat observable, pas un crash.",
                 "<b>Portail + tableau de bord</b> : page statique auto-suffisante "
                 "(<font face='Courier'>make portal</font>) et application Next.js / "
-                "TypeScript / Tailwind (<font face='Courier'>frontend/</font>, export "
-                "statique) -- citations toujours resolues vers leur texte reel.",
+                "TypeScript / Tailwind pour le jury (<font face='Courier'>frontend/</font>) : "
+                "les 4 dossiers, le parcours complet, le depot d'un nouveau dossier via "
+                "l'API locale (<font face='Courier'>make api</font>) -- citations toujours "
+                "resolues vers leur texte reel.",
             ],
             styles,
         )
@@ -273,9 +275,10 @@ def build(output_path: Path | None = None) -> Path:
                 "Score de fraude : 4 signaux nommes et ponderes, documentes "
                 "individuellement -- jamais presente comme une preuve "
                 "(\"signaux de risque\", jamais \"fraude detectee\").",
-                "Image : SVG de demonstration toujours analyses par lexique de zones/"
-                "couleurs, jamais par un modele -- limite connue, documentee dans "
-                "<font face='Courier'>docs/limits.md</font>, pas cachee.",
+                "Image : les regles d'abord -- les SVG de demonstration sont lus par un "
+                "lexique de zones/couleurs ; seule une image que les regles ne savent pas "
+                "lire passe au modele de vision local (voir "
+                "<font face='Courier'>docs/limits.md</font>).",
             ],
             styles,
         )
@@ -288,8 +291,10 @@ def build(output_path: Path | None = None) -> Path:
             "citations verifiees et regenerees (max 2 essais, <font face='Courier'>"
             "citation_invalid</font> sinon), lettre rejetee si elle echoue une regle "
             "(preuve de fraude, clause non citee), vocabulaire d'image ferme identique au "
-            "chemin SVG. Jamais actif sans opt-in, aucune API cloud, et <font face='Courier'>make test</font>/"
-            "<font face='Courier'>make eval</font> ne la chargent jamais.",
+            "chemin SVG. Arbitre et lettre : seulement sur demande ; vision : active par "
+            "defaut, mais uniquement pour ce que les regles ne savent pas lire. Aucune API "
+            "cloud, et <font face='Courier'>make test</font>/"
+            "<font face='Courier'>make eval</font> n'appellent jamais de modele.",
             styles["VCBody"],
         )
     )
@@ -355,14 +360,14 @@ def build(output_path: Path | None = None) -> Path:
                 "jamais requise, <font face='Courier'>make test</font>/"
                 "<font face='Courier'>make run</font> restent 100% deterministes sans modele. "
                 "Pas d'agent audio (BONUS, aucune donnee encore disponible).",
-                "Image : SVG toujours par lexique ferme ; une image raster (.jpg/.png) "
-                "peut passer par le VLM local optionnel si active, sinon "
-                "<font face='Courier'>extraction_failed</font> comme avant.",
-                "Portail : deux versions statiques, pas de serveur/API -- "
-                "<font face='Courier'>results/portal.html</font> (une page) et "
-                "<font face='Courier'>frontend/</font> (Next.js + TypeScript + Tailwind, "
-                "export statique). Un vrai backend derriere reste une etape ulterieure si "
-                "le volume de dossiers le justifie.",
+                "Image : le modele de vision local lit 2 dessins de demonstration sur 3 "
+                "et peut choisir une zone connue a tort ; il ne sert donc que pour ce que "
+                "les regles ne savent pas lire, sinon "
+                "<font face='Courier'>extraction_failed</font>.",
+                "Portail : API locale minimale (bibliotheque standard, 127.0.0.1, sans "
+                "authentification) et dossiers deposes dans "
+                "<font face='Courier'>data/inbox/</font>, sans base de donnees : fait pour "
+                "une demonstration sur une seule machine.",
             ],
             styles,
         )
@@ -374,7 +379,9 @@ def build(output_path: Path | None = None) -> Path:
             "<font face='Courier'>make install &amp;&amp; make test</font> -- "
             "<font face='Courier'>make run CLAIM=CLM-SYN-001</font> -- "
             "<font face='Courier'>make eval</font> -- "
-            "<font face='Courier'>make portal</font>. Detail complet : "
+            "<font face='Courier'>make portal</font> -- "
+            "<font face='Courier'>make api</font> + <font face='Courier'>make web</font>. "
+            "Detail complet : "
             "<font face='Courier'>README.md</font>, <font face='Courier'>docs/decisions.md"
             "</font>, <font face='Courier'>docs/limits.md</font>, "
             "<font face='Courier'>docs/demo-script.md</font>.",

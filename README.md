@@ -35,8 +35,9 @@ make model-bench   # /pick-model : benchmarke les modeles locaux installes
 make test-llm      # pytest -m llm -- appels reels au modele local, jamais dans make test
 ```
 
-`CLAIM` accepte `sample` (le dossier `data/sample-claim/`) ou l'un des 4 cas synthetiques
-(`CLM-SYN-001` a `CLM-SYN-004`, voir la table dans `CLAUDE.md`). Chaque run ecrit sa decision
+`CLAIM` accepte `sample` (le dossier `data/sample-claim/`), l'un des 4 cas synthetiques
+(`CLM-SYN-001` a `CLM-SYN-004`, voir la table dans `CLAUDE.md`) ou l'identifiant d'un
+dossier depose dans `data/inbox/` (voir plus bas). Chaque run ecrit sa decision
 a l'ecran, sa lettre dans `results/letters/<claim_id>.txt` et sa trace dans
 `runs/<claim_id>/trace.json`.
 

@@ -6,8 +6,8 @@ evidence-based, not guessed.
 Local models only: calls go through `vericlaim.llm_client` (loopback Ollama server, no API
 key, no cloud). Cost per call is 0 EUR; latency is the real CPU/GPU inference time.
 
-Run: python3 -m eval.model_bench  (needs `ollama serve` running and at least one model
-pulled, e.g. `ollama pull qwen2.5:3b`)
+Run: python3 -m eval.model_bench  (needs `make llm-serve` running and at least one model
+pulled, e.g. `make llm-pull`)
 """
 
 from __future__ import annotations
@@ -375,7 +375,7 @@ def main() -> list[dict]:
     except llm_client.LLMUnavailable as exc:
         raise SystemExit(f"{exc}\nStart the local server with `ollama serve`.") from exc
     if not candidates:
-        raise SystemExit("No local models installed. Pull one, e.g. `ollama pull qwen2.5:3b`.")
+        raise SystemExit("No local models installed. Pull them with `make llm-pull`.")
 
     reports = [_report_to_dict(benchmark_model(m)) for m in candidates]
 
