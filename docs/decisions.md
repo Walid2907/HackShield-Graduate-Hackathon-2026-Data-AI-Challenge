@@ -437,3 +437,29 @@ we don't present it as generalization — `results/report.md`'s first paragraph 
 the only labeled cases this session has, used throughout development, not a held-out set;
 the number means "the rules we wrote reproduce the table we wrote them against," which is a
 much weaker (and honestly stated) claim than "this generalizes."
+
+## M16 — Docs + demo
+
+What was built: `README.md` gained a "Notre prototype" section with the actual commands
+(`make install/test/lint/run/eval`) — the previous README was still the unmodified
+hackathon starter kit, mentioning none of them (`make install`, `make test`, `backend/
+vericlaim` appeared nowhere in it). `docs/limits.md` (what's not built and why, cost,
+latency, risks, prioritized next steps) and `docs/demo-script.md` (a timed walkthrough:
+normal case CLM-SYN-001 → suspicious case CLM-SYN-003 → degraded case CLM-SYN-002 → blind-
+arbiter/citation-validator proof → `make eval`, with an anticipated-questions table pointing
+at the exact file to open for each). `SUBMISSION.md`'s checklist is now ticked to match
+reality: 9 of 10 items, with the one left unticked ("presentation de 5 a 8 minutes") because
+a script existing is not the same claim as having actually presented — ticking it would be
+exactly the kind of overclaiming EVALUATOR_GUIDE.md's red-flag section warns about. Grepped
+all tracked files for secret-shaped key/token/password strings and email addresses before
+this commit: none found; `.env` stays untracked (only `.env.example`, all values empty).
+
+Deterministic vs probabilistic: entirely deterministic — this milestone is documentation
+only, no runtime logic changed.
+
+Jury question this invites: "Your own checklist still has an unticked box — why?" — Answer:
+because it's true. The demo script is ready and has been rehearsed against the real CLI
+output in this document, but "presentation de 5 a 8 minutes" describes the live defense
+itself, which hasn't happened yet — ticking a box for something that hasn't occurred would
+be a smaller version of the exact failure mode (claiming more rigor than was done) this
+whole project's rules exist to prevent.

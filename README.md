@@ -4,11 +4,38 @@ VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le sy
 
 Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre recommande, les contrats d'echange, un dossier de demonstration et la grille d'evaluation.
 
-## Demarrage rapide
+## Notre prototype : installer et lancer (niveau Advanced)
+
+Implementation de cette equipe : `backend/vericlaim/` (package Python), niveau **Advanced**
+du brief. Entierement deterministe cette session -- aucune cle API requise.
+
+```bash
+make install   # pip install -e .[dev] ; verifie que pydantic/jsonschema/pytest s'importent
+make test      # pytest -- 104 tests (4 cas synthetiques, perturbations, arbitre aveugle, ...)
+make lint      # ruff check backend eval
+make run CLAIM=CLM-SYN-001   # execute un dossier complet, affiche la Decision en JSON
+make eval      # ecrit results/metrics.json + results/report.md
+```
+
+`CLAIM` accepte `sample` (le dossier `data/sample-claim/`) ou l'un des 4 cas synthetiques
+(`CLM-SYN-001` a `CLM-SYN-004`, voir la table dans `CLAUDE.md`). Chaque run ecrit sa decision
+a l'ecran, sa lettre dans `results/letters/<claim_id>.txt` et sa trace dans
+`runs/<claim_id>/trace.json`.
+
+Pour le script de demonstration minute par minute : [docs/demo-script.md](docs/demo-script.md).
+Pour les limites, le cout et la latence : [docs/limits.md](docs/limits.md).
+Pour le detail de chaque choix technique : [docs/decisions.md](docs/decisions.md).
+
+`make api` / `make web` affichent volontairement un message "non construit cette session"
+(voir `docs/limits.md`) -- la commande de lancement de ce prototype est `make run`/`make eval`,
+pas un serveur HTTP.
+
+## Demarrage rapide (sujet du hackathon)
 
 1. Lire [BRIEF.md](BRIEF.md), puis choisir un niveau d'ambition.
 2. Prendre connaissance du contrat [contracts/evidence-store.schema.json](contracts/evidence-store.schema.json).
-3. Executer la chaine sur [data/sample-claim](data/sample-claim/).
+3. Executer la chaine sur [data/sample-claim](data/sample-claim/) -- voir la section
+   ci-dessus pour les commandes reelles de cette equipe.
 4. Mesurer le resultat avec [EVALUATION.md](EVALUATION.md).
 5. Pour noter les equipes, suivre [EVALUATOR_GUIDE.md](EVALUATOR_GUIDE.md).
 6. Completer [SUBMISSION.md](SUBMISSION.md) avant la soutenance.
@@ -64,6 +91,13 @@ contracts/               Contrats JSON de l'interface entre agents
 data/sample-claim/       Dossier synthetique de demonstration
 data/synthetic-dataset/  Cas, polices et contrat synthetiques
 data/vehide/             Instructions pour le dataset image principal
+
+backend/vericlaim/       Implementation de cette equipe (schemas, agents, orchestrateur, ...)
+backend/tests/           Tests pytest (4 cas, perturbations, arbitre aveugle, schemas)
+eval/                    Mini banc d'evaluation (make eval)
+docs/                    decisions.md, limits.md, demo-script.md de cette equipe
+results/                 example-decision.json, metrics.json, report.md, letters/
+runs/                    Traces d'execution par dossier (ignore par git)
 ```
 
 ## Services optionnels

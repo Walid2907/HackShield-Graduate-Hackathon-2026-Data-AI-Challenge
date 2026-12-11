@@ -115,7 +115,7 @@ nothing and would confuse a grader skimming the repo.
   labeled cases, latency mean. `make eval` writes `results/metrics.json` +
   `results/report.md`.
 
-- [ ] **M16 Docs + demo [MUST]** (~10 min) — README quickstart (install, run, demo),
+- [x] **M16 Docs + demo [MUST]** (~10 min) — README quickstart (install, run, demo),
   `docs/decisions.md` (deterministic-over-ML calls made this session and why),
   `docs/limits.md` (no LLM/API/UI/held-out-set yet, named explicitly as next steps, not
   hidden), `docs/demo-script.md` (normal case → suspicious case → degraded case, under 5

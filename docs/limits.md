@@ -1,0 +1,74 @@
+# Limites, cout, latence, risques
+
+Etat honnete du prototype a la fin de cette session de 2h (voir `PLAN.md` pour le detail
+des milestones et `docs/decisions.md` pour le raisonnement derriere chaque choix). Rien
+ci-dessous n'est cache : chaque limite est un choix documente, pas un oubli.
+
+## Ce qui n'est pas fait, et pourquoi
+
+- **Pas de couche LLM.** Aucun appel reseau, aucune cle API (`GEMINI_API_KEY`) requise. Les
+  5 clauses du contrat, le domaine unique (`"auto"`), et les regles de fraude/coherence sont
+  entierement couverts par du code deterministe -- un LLM n'apporterait aucune precision
+  supplementaire sur ce jeu de donnees, seulement de la latence et une dependance reseau
+  (voir `docs/decisions.md`, M5/M6). `config/models.yaml` et `/pick-model` ne sont pas
+  construits cette session.
+- **Pas d'API FastAPI, pas de persistance SQLite/Supabase.** `make run` / `make eval`
+  servent de commande de lancement ; rien dans la grille de notation n'exige une API HTTP.
+- **Pas de portail Next.js (revue humaine / dashboard d'evaluation).** `results/report.md`
+  et `runs/<claim_id>/trace.json` jouent ce role en version fichier. Une page HTML statique
+  qui affiche `results/report.md` serait l'etape suivante la moins chere, pas une
+  application complete.
+- **Pas d'agent audio.** Marque BONUS depuis le depart ; aucune donnee audio synthetique
+  n'existe encore dans le depot.
+- **Image : SVG uniquement, sur un jeu ferme de mots-cles.** `backend/vericlaim/agents/image.py`
+  reconnait les 3 SVG de demonstration via un lexique de zones/couleurs code en dur -- ce
+  n'est pas un modele de vision. Une image raster (.jpg/.png) ou un SVG hors de ce lexique
+  renvoie `extraction_failed`/`low_quality`, pas un crash, mais pas de reconnaissance non
+  plus. BM25/dense retrieval pour les clauses, le reranker, et le telechargement VehiDE/CarDD
+  ne sont pas faits -- aucun gain de precision attendu sur un contrat a 5 clauses et 3 SVG
+  (voir `docs/decisions.md`, M5).
+- **Pas de held-out set separe.** Les 4 cas de `data/synthetic-dataset` sont a la fois les
+  donnees de demo et les seules donnees de test cette session (dev set). Aucune regle, aucun
+  seuil n'a ete ajuste contre un jeu different et non vu. `results/report.md` le dit en
+  premiere ligne plutot que de presenter les 100% d'exactitude comme une generalisation.
+- **Pas de precision/rappel/F1 pour la fraude.** A 4 cas labelises et 3 classes de risque, un
+  ratio precision/rappel serait un ratio de petits entiers qui parait plus rigoureux qu'il ne
+  l'est. La matrice de confusion dans `results/report.md` est la version honnete de la meme
+  information a cette echelle.
+- **Pas de presentation (slides) preparee.** `docs/demo-script.md` (ce milestone) donne le
+  script de demonstration de 5-8 minutes ; aucun support visuel separe n'a ete prepare.
+
+## Cout et latence
+
+- **Cout** : nul en mode actuel -- aucun appel LLM/API, tout tourne en Python local. Si la
+  couche LLM optionnelle (LiteLLM + Gemini, cle `GEMINI_API_KEY`) etait activee, le cout
+  resterait dans le tier gratuit d'AI Studio pour le volume de ce jeu de donnees, avec un
+  cache disque par prompt pour eviter de repayer les reruns d'evaluation (voir CLAUDE.md,
+  section Stack).
+- **Latence** : mesuree dans `results/metrics.json` (`latency_mean_ms`, de l'ordre du
+  milliseconde par dossier) et par etape dans `runs/<claim_id>/trace.json`. C'est du Python
+  en memoire, deterministe, sans appel reseau -- **non representatif** d'un futur pipeline
+  avec LLM/vision reels, qui ajouterait des centaines de millisecondes a quelques secondes
+  par appel de modele.
+
+## Risques connus
+
+- **Lexique d'images fige.** Une nouvelle zone de dommage ou un nouveau SVG hors du lexique
+  de `_ZONE_KEYWORDS` ne sera pas reconnu (erreur explicite, pas un faux resultat) tant que
+  le lexique n'est pas etendu.
+- **Jeu de clauses ferme.** `contract/retriever.py` suppose exactement 5 clauses connues ;
+  un contrat reel en contiendrait beaucoup plus et justifierait BM25/dense retrieval, deja
+  prevu en option (`rank_bm25`, `BAAI/bge-*`) mais non active.
+- **Risque de fraude jamais presente comme preuve** (regle CLAUDE.md #5) : le score reste un
+  ensemble de signaux explicables, jamais une accusation -- verifie en sortie reelle sur les
+  4 cas et par les tests (`backend/tests/test_fraud.py`, `backend/tests/test_arbiter.py`).
+
+## Prochaines etapes, par ordre de gain
+
+1. Portail de revue humaine minimal (page HTML statique sur `results/report.md` +
+   `runs/*/trace.json`) avant un vrai dashboard Next.js.
+2. Held-out set reel (generer des variantes des 4 cas avec `eval/perturb.py` comme point de
+   depart, puis en creer des nouvelles jamais vues pendant le reglage des regles).
+3. Couche LLM optionnelle (`/pick-model`, `config/models.yaml`) pour la lettre et le mapping
+   de clauses sur un contrat plus riche que 5 clauses.
+4. Image : lexique etendu, puis chemin VLM/YOLO pour les images raster.

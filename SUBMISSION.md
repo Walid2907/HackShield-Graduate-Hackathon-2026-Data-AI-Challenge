@@ -2,16 +2,16 @@
 
 ## A remettre
 
-- [ ] depot lisible avec instructions d'installation ;
-- [ ] prototype executable sur au moins un dossier complet ;
-- [ ] schema ou contrat de l'EvidenceStore ;
-- [ ] au moins une decision avec citations verifiables ;
-- [ ] score de fraude et explication des signaux ;
-- [ ] cas d'erreur ou de revue humaine ;
-- [ ] evaluation avec protocole et chiffres ;
-- [ ] limites, cout, latence et risques ;
-- [ ] presentation de 5 a 8 minutes ;
-- [ ] aucune donnee personnelle ni secret dans le depot.
+- [x] depot lisible avec instructions d'installation ; (README.md, section "Notre prototype")
+- [x] prototype executable sur au moins un dossier complet ; (`make run CLAIM=...`, les 4 cas + `sample`)
+- [x] schema ou contrat de l'EvidenceStore ; (`contracts/evidence-store.schema.json`, `backend/vericlaim/schemas.py`)
+- [x] au moins une decision avec citations verifiables ; (`results/example-decision.json`, verifie par `backend/tests/test_orchestrator.py`)
+- [x] score de fraude et explication des signaux ; (`backend/vericlaim/fraud.py`, `docs/decisions.md` M6)
+- [x] cas d'erreur ou de revue humaine ; (CLM-SYN-002 -> `human_review`, 5 `ErrorState` geres par l'orchestrateur)
+- [x] evaluation avec protocole et chiffres ; (`make eval` -> `results/metrics.json` + `results/report.md`, dev-set declare explicitement)
+- [x] limites, cout, latence et risques ; (`docs/limits.md`)
+- [ ] presentation de 5 a 8 minutes ; (script pret : `docs/demo-script.md` -- pas encore presente en direct)
+- [x] aucune donnee personnelle ni secret dans le depot. (verifie par `grep`, voir `docs/decisions.md` M16 ; `.env` jamais commite)
 
 ## Format de demonstration
 
