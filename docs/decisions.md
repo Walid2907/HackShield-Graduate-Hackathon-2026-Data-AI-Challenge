@@ -463,3 +463,44 @@ output in this document, but "presentation de 5 a 8 minutes" describes the live 
 itself, which hasn't happened yet — ticking a box for something that hasn't occurred would
 be a smaller version of the exact failure mode (claiming more rigor than was done) this
 whole project's rules exist to prevent.
+
+## Bugfix (post-M16) — a degraded specialist was silently indistinguishable from a clean one
+
+A jury-style review (via the `jury` subagent) fed a corrupted SVG through the real
+`run_claim` pipeline — not one of this repo's own tests — and found that `agents/image.py`'s
+`run()` correctly returns `AgentResult(error=ErrorState.LOW_QUALITY, detail=...)` for an
+unreadable file, but `orchestrator.py`'s `_run_specialists` only marked a trace step
+`"error"` when the agent *raised*. A normal return with `error` set and no evidence was
+recorded as `status="ok"`, and the claim resolved exactly as if the photo had never been
+attached — a direct breach of CLAUDE.md rule 3 ("invalid outputs ... stay observable ...
+never silently fixed").
+
+Fix: `_run_specialists` now returns a third value, `agent_errors: list[ErrorState]`; when
+`AgentResult.error` is set, the step's `StepTrace` is rewritten to `status="error"` with a
+detail string (independently of whether that `AgentResult` also carries partial evidence,
+e.g. `document.py`'s missing-critical-field branch — both the partial evidence and the
+error marking happen, neither drops the other, since they're two separate `if` checks, not
+`if/elif`). A new helper, `_with_extra_error_states`, merges these into the final
+`Decision.error_states` (additive, deduplicated, order-preserving — never drops an error the
+arbiter already set, e.g. `citation_invalid`).
+
+Deliberately *not* changed: the coverage/route decision itself when only the image modality
+degrades. Image evidence is supplementary, not load-bearing for coverage/amount the way the
+repair estimate already is (handled correctly via `evidence_complete`) — fixing the
+observability gap doesn't require redesigning routing. `arbiter.py` has no diff; blind-
+arbiter discipline is untouched.
+
+Checked for the same gap elsewhere and found none: `form.py::run` never sets `.error` at
+all; `fraud.assess`/`consistency.audit` return plain dataclasses with no `.error` field to
+drop (a raise there is already caught by `_run_traced`); `_run_clause_lookup`'s `build()`
+likewise has no `.error` field, and a missing clause it fails to embed is already caught
+independently by the arbiter's own citation validator (pre-existing M8 design).
+
+Deterministic vs probabilistic: entirely deterministic — a trace/error-propagation fix, no
+new decision logic.
+
+Jury question this invites: "If an agent fails silently somewhere, how would I know?" —
+Answer: demonstrated, not promised — `test_corrupted_image_attachment_is_not_silently_
+dropped` reproduces the exact scenario the jury review found, and asserts both the trace
+step's status and `Decision.error_states` surface it, not just `runs/<claim_id>/trace.json`
+in isolation.

@@ -94,7 +94,9 @@ def _run_traced(name: str, fn, *args, **kwargs):
         return None, StepTrace(name=name, status="error", latency_ms=latency_ms, detail=detail)
 
 
-async def _run_specialists(claim: RawClaim) -> tuple[list[Evidence], list[StepTrace]]:
+async def _run_specialists(
+    claim: RawClaim,
+) -> tuple[list[Evidence], list[StepTrace], list[ErrorState]]:
     async def run_form():
         return await asyncio.to_thread(_run_traced, "form", form.run, claim)
 
@@ -109,11 +111,25 @@ async def _run_specialists(claim: RawClaim) -> tuple[list[Evidence], list[StepTr
 
     evidences: list[Evidence] = []
     traces: list[StepTrace] = []
+    agent_errors: list[ErrorState] = []
     for result, step_trace in results:
-        traces.append(step_trace)
         if result is not None and getattr(result, "evidences", None):
             evidences.extend(result.evidences)
-    return evidences, traces
+        if result is not None and result.error is not None:
+            # The agent itself reported a problem by returning AgentResult(error=...)
+            # rather than raising -- _run_traced saw a normal return and marked this step
+            # "ok". Rewrite the trace to "error" so a degraded/failed specialist is never
+            # silently indistinguishable from a clean one (CLAUDE.md rule 3: invalid
+            # outputs stay observable, never silently fixed).
+            step_trace = StepTrace(
+                name=step_trace.name,
+                status="error",
+                latency_ms=step_trace.latency_ms,
+                detail=f"{result.error.value}: {result.detail}",
+            )
+            agent_errors.append(result.error)
+        traces.append(step_trace)
+    return evidences, traces, agent_errors
 
 
 def _build_fraud_facts(claim: RawClaim, evidences: list[Evidence]) -> fraud_module.FraudFacts:
@@ -202,6 +218,21 @@ def _load_claim(claim_ref: str) -> tuple[RawClaim | None, StepTrace]:
     return _run_traced("validate", load)
 
 
+def _with_extra_error_states(decision: Decision, extra: list[ErrorState]) -> Decision:
+    """Merges specialist-agent-reported errors (M4's fix for the agent-returned-error-
+    without-raising gap) into the Decision's own error_states, so a degraded specialist
+    stays visible on the final output a human reviewer actually sees -- not just in
+    trace.json. Order-preserving, deduplicated; never drops an error the arbiter already
+    set (e.g. citation_invalid)."""
+    if not extra:
+        return decision
+    merged = [*decision.error_states]
+    for state in extra:
+        if state not in merged:
+            merged.append(state)
+    return decision.model_copy(update={"error_states": merged})
+
+
 def _fallback_decision(claim_id: str, error: ErrorState, detail: str) -> Decision:
     return Decision(
         claim_id=claim_id,
@@ -249,7 +280,7 @@ async def run_claim_async(claim_ref: str) -> ClaimOutcome:
             trace=trace,
         )
 
-    evidences, specialist_traces = await _run_specialists(claim)
+    evidences, specialist_traces, agent_error_states = await _run_specialists(claim)
     trace.extend(specialist_traces)
 
     fraud_info, consistency_info, fc_traces = await _run_fraud_and_consistency(claim, evidences)
@@ -277,6 +308,8 @@ async def run_claim_async(claim_ref: str) -> ClaimOutcome:
         f"Erreur interne lors de l'arbitrage ({arbiter_trace.detail}). "
         f"Transmis pour revue humaine.",
     )
+
+    decision = _with_extra_error_states(decision, agent_error_states)
 
     letter_text, letter_trace = _run_traced("letter", letter_module.draft_letter, decision)
     trace.append(letter_trace)

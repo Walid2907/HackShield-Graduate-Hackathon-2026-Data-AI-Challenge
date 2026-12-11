@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from vericlaim.ingest import REPO_ROOT
+from vericlaim.ingest import REPO_ROOT, Attachment
 from vericlaim.orchestrator import run_claim, write_trace
 from vericlaim.schemas import Decision, ErrorState
 
@@ -201,6 +201,43 @@ def test_perturbation_invented_citation_is_rejected_end_to_end(monkeypatch):
     assert outcome.decision.route == "human_review"
     assert outcome.decision.needs_human_review is True
     assert outcome.decision.citations == []
+
+
+def test_corrupted_image_attachment_is_not_silently_dropped(monkeypatch, tmp_path):
+    """Regression for a real bug: image.run() correctly returns AgentResult(error=
+    LOW_QUALITY) for an unreadable SVG, but _run_specialists only marked a step "error"
+    when the agent *raised* -- a normal return with no evidence was recorded as "ok" and
+    the claim resolved exactly as if the photo had never been attached. CLAUDE.md rule 3:
+    invalid outputs must stay observable, never silently fixed. The decision itself is
+    allowed to stay "covered" (the image is supplementary evidence, not load-bearing for
+    coverage/amount), but the degraded step must be visible in both the trace and the
+    Decision's own error_states -- not indistinguishable from a clean run."""
+    bad_svg = tmp_path / "corrupted.svg"
+    bad_svg.write_text("<svg><unclosed", encoding="utf-8")
+
+    import vericlaim.orchestrator as orchestrator_module
+
+    real_load = orchestrator_module.load_synthetic_claim
+
+    def load_with_corrupted_image(claim_id, dataset_dir=None):
+        claim = real_load(claim_id, dataset_dir)
+        claim.attachments = [a for a in claim.attachments if a.source_type != "image"] + [
+            Attachment(source_type="image", path=bad_svg)
+        ]
+        return claim
+
+    monkeypatch.setattr(orchestrator_module, "load_synthetic_claim", load_with_corrupted_image)
+
+    outcome = run_claim("CLM-SYN-001")
+
+    assert outcome.decision.decision == "covered"
+    assert outcome.decision.route == "automatic"
+    assert outcome.decision.error_states == [ErrorState.LOW_QUALITY]
+
+    image_steps = [t for t in outcome.trace if t.name.startswith("image:")]
+    assert len(image_steps) == 1
+    assert image_steps[0].status == "error"
+    assert "corrupted.svg" in image_steps[0].detail
 
 
 def test_example_decision_file_matches_a_live_run_of_syn_001():
