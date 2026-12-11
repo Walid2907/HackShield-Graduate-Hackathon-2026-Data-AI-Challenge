@@ -61,6 +61,9 @@ that is never used to tune rules, thresholds or prompts.
   no API key, temperature 0 + fixed seed, on-disk response cache (model + prompt hash).
   Model per role (arbiter, vision, letter) comes from `config/models.yaml`, chosen by `/pick-model`
   from a benchmark of the locally pulled models — never hardcode a model name elsewhere.
+  Only Apache-2.0 / MIT models; their licenses and sources are in `models/README.md` and
+  `models/licenses/`. Weights live outside the repo (`models/ollama` symlink, git-ignored);
+  start the server with `make llm-serve` (CPU backend, Vulkan off).
   Opt-in per role with `VERICLAIM_<ROLE>=llm`; offline deterministic mode is the default for
   `make test`; LLM tests are `@pytest.mark.llm` (`make test-llm`).
 - Retrieval: section-aware clause chunking + `rank_bm25`; dense `BAAI/bge-large-en-v1.5`

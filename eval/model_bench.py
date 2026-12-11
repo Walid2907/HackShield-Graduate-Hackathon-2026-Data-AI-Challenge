@@ -16,7 +16,7 @@ import base64
 import json
 import re
 import time
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from vericlaim import llm_client
@@ -69,6 +69,7 @@ class RoleResult:
 class ModelReport:
     model_id: str
     accepts_image: bool
+    license: str = "unknown"
     arbiter: list[RoleResult] = field(default_factory=list)
     vision: list[RoleResult] = field(default_factory=list)
     letter: list[RoleResult] = field(default_factory=list)
@@ -83,13 +84,34 @@ def list_candidate_models() -> list[str]:
     ]
 
 
-def _accepts_image(model_id: str) -> bool:
-    """Ollama's /api/show lists a model's capabilities ("vision" for image input)."""
+# Licenses that allow commercial use without a separate agreement. Anything else (e.g. the
+# Qwen Research License, non-commercial only) is benchmarked but never picked.
+PERMISSIVE_LICENSES = {"Apache-2.0", "MIT"}
+
+
+def license_name(license_text: str) -> str:
+    """Short SPDX-style name for the license text bundled with an Ollama model."""
+    lowered = " ".join(license_text.lower().split())
+    if "apache license" in lowered and "version 2.0" in lowered:
+        return "Apache-2.0"
+    if lowered.startswith("mit license") or "permission is hereby granted, free of" in lowered:
+        return "MIT"
+    if "qwen research license" in lowered:
+        return "Qwen-Research (non-commercial)"
+    first_line = next((ln.strip() for ln in license_text.splitlines() if ln.strip()), "")
+    return first_line[:60] or "unknown"
+
+
+def _model_info(model_id: str) -> tuple[bool, str]:
+    """(accepts image input, license name) from Ollama's /api/show for this model."""
     try:
         info = llm_client._http_json("POST", "/api/show", {"model": model_id})
     except llm_client.LLMUnavailable:
-        return False
-    return "vision" in info.get("capabilities", [])
+        return False, "unknown"
+    license_text = info.get("license", "")
+    if isinstance(license_text, list):
+        license_text = "\n".join(license_text)
+    return "vision" in info.get("capabilities", []), license_name(license_text)
 
 
 def _call(model_id: str, messages: list[dict]) -> tuple[str, float, str | None]:
@@ -129,6 +151,7 @@ def _bench_arbiter(model_id: str) -> list[RoleResult]:
         invented: list[str] = []
         schema_error = None
         passed = False
+        detail = ""
         total_latency_ms = 0.0
         for _attempt in range(MAX_RETRIES_ON_CITATION_INVALID + 1):
             content, latency_ms, error = _call(model_id, messages)
@@ -160,6 +183,10 @@ def _bench_arbiter(model_id: str) -> list[RoleResult]:
                 parsed.get("decision") == expected["coverage_decision"]
                 and parsed.get("route") == expected["route"]
             )
+            detail = (
+                f"got {parsed.get('decision')}/{parsed.get('route')}, expected "
+                f"{expected['coverage_decision']}/{expected['route']}"
+            )
             schema_error = None
             break
         results.append(
@@ -171,6 +198,7 @@ def _bench_arbiter(model_id: str) -> list[RoleResult]:
                 schema_error=schema_error,
                 invented_citations=invented,
                 regenerations=regenerations,
+                detail=detail,
             )
         )
     return results
@@ -227,6 +255,7 @@ def _bench_vision(model_id: str) -> list[RoleResult]:
                 passed=passed,
                 latency_ms=latency_ms,
                 schema_error=schema_error,
+                detail=f"got {content.strip()[:120]!r}, expected {expected}",
             )
         )
     return results
@@ -291,7 +320,8 @@ def _summary(results: list[RoleResult]) -> dict:
 
 
 def benchmark_model(model_id: str) -> ModelReport:
-    report = ModelReport(model_id=model_id, accepts_image=_accepts_image(model_id))
+    accepts_image, license = _model_info(model_id)
+    report = ModelReport(model_id=model_id, accepts_image=accepts_image, license=license)
     try:
         report.arbiter = _bench_arbiter(model_id)
         if report.accepts_image:
@@ -306,11 +336,14 @@ def _report_to_dict(report: ModelReport) -> dict:
     return {
         "model_id": report.model_id,
         "accepts_image": report.accepts_image,
+        "license": report.license,
+        "permissive_license": report.license in PERMISSIVE_LICENSES,
         "error": report.error,
         "arbiter": _summary(report.arbiter),
         "vision": _summary(report.vision) if report.accepts_image else None,
         "letter": _summary(report.letter),
         "cost_eur_per_call": 0.0,
+        "cases": [asdict(r) for r in report.arbiter + report.vision + report.letter],
     }
 
 
@@ -322,14 +355,14 @@ def _write_markdown(reports: list[dict], path: Path) -> None:
         "against the dev set's 4 synthetic cases (dev-set numbers, see docs/limits.md). "
         "Cost is 0 EUR per call (local inference); latency is real local inference time.",
         "",
-        "| model | image? | arbiter score | arbiter lat (ms) | vision score | letter score | "
-        "invented citations | error |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| model | license | image? | arbiter score | arbiter lat (ms) | vision score | "
+        "letter score | invented citations | error |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for r in reports:
         vision = r["vision"]
         lines.append(
-            f"| {r['model_id']} | {'yes' if r['accepts_image'] else 'no'} | "
+            f"| {r['model_id']} | {r['license']} | {'yes' if r['accepts_image'] else 'no'} | "
             f"{r['arbiter']['score']} | {r['arbiter']['mean_latency_ms']} | "
             f"{vision['score'] if vision else '-'} | {r['letter']['score']} | "
             f"{r['arbiter']['invented_citations']} | {r['error'] or '-'} |"

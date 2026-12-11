@@ -229,6 +229,12 @@ PDF report) similarly extend past the original scope. See each milestone's own e
   of being misrouted to the image agent. Done when: `make test` passes with no model and
   no key, the 4 cases match CLAUDE.md's table, and no Gemini/LiteLLM call remains in code.
 
+- [x] **M19b Local model benchmark + licenses [ADV]** — 5 local models benchmarked with
+  their license recorded; only Apache-2.0 / MIT eligible (qwen2.5:3b excluded: Qwen
+  Research License, non-commercial). Arbiter `qwen2.5:7b`, vision `qwen2.5vl:3b`, letter
+  `phi4-mini`. License texts in `models/licenses/`, table in `models/README.md`;
+  `make llm-serve` / `llm-pull` / `llm-licenses`; weights via the `models/ollama` symlink.
+
 - [x] **M20 Judge-friendly portal [ADV]** — the Next.js frontend rewritten for jurors with
   no technical background: the 4 claims as stories with a verdict stamp, each claim page
   in processing order (sent → noted → decided with "Voir la preuve" links → letter), a

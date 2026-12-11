@@ -1,0 +1,474 @@
+[
+  {
+    "model_id": "phi4-mini:latest",
+    "accepts_image": false,
+    "license": "MIT",
+    "permissive_license": true,
+    "error": null,
+    "arbiter": {
+      "score": 25.0,
+      "mean_latency_ms": 14996.5,
+      "p95_latency_ms": 25168.2,
+      "schema_errors": 0,
+      "invented_citations": 0,
+      "regenerations": 0
+    },
+    "vision": null,
+    "letter": {
+      "score": 100.0,
+      "mean_latency_ms": 16383.9,
+      "p95_latency_ms": 20053.0,
+      "schema_errors": 0,
+      "invented_citations": 0,
+      "regenerations": 0
+    },
+    "cost_eur_per_call": 0.0,
+    "cases": [
+      {
+        "role": "arbiter",
+        "case_id": "CLM-SYN-001",
+        "passed": true,
+        "latency_ms": 25168.187570292503,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": "got covered/automatic, expected covered/automatic"
+      },
+      {
+        "role": "arbiter",
+        "case_id": "CLM-SYN-002",
+        "passed": false,
+        "latency_ms": 9616.516861598939,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": "got not_covered/human_review, expected undetermined/human_review"
+      },
+      {
+        "role": "arbiter",
+        "case_id": "CLM-SYN-003",
+        "passed": false,
+        "latency_ms": 13834.050870034844,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": "got not_covered/fraud_review, expected undetermined/fraud_review"
+      },
+      {
+        "role": "arbiter",
+        "case_id": "CLM-SYN-004",
+        "passed": false,
+        "latency_ms": 11367.123930249363,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": "got not_covered/human_review, expected not_covered/automatic"
+      },
+      {
+        "role": "letter",
+        "case_id": "CLM-SYN-001",
+        "passed": true,
+        "latency_ms": 12714.871348813176,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": ""
+      },
+      {
+        "role": "letter",
+        "case_id": "CLM-SYN-003",
+        "passed": true,
+        "latency_ms": 20052.97275306657,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": ""
+      }
+    ]
+  },
+  {
+    "model_id": "qwen2.5:1.5b",
+    "accepts_image": false,
+    "license": "Apache-2.0",
+    "permissive_license": true,
+    "error": null,
+    "arbiter": {
+      "score": 0.0,
+      "mean_latency_ms": 11015.9,
+      "p95_latency_ms": 13572.1,
+      "schema_errors": 0,
+      "invented_citations": 0,
+      "regenerations": 0
+    },
+    "vision": null,
+    "letter": {
+      "score": 50.0,
+      "mean_latency_ms": 9152.6,
+      "p95_latency_ms": 10650.9,
+      "schema_errors": 0,
+      "invented_citations": 0,
+      "regenerations": 0
+    },
+    "cost_eur_per_call": 0.0,
+    "cases": [
+      {
+        "role": "arbiter",
+        "case_id": "CLM-SYN-001",
+        "passed": false,
+        "latency_ms": 12200.125067960471,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": "got covered/human_review, expected covered/automatic"
+      },
+      {
+        "role": "arbiter",
+        "case_id": "CLM-SYN-002",
+        "passed": false,
+        "latency_ms": 8331.637759227306,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": "got covered/human_review, expected undetermined/human_review"
+      },
+      {
+        "role": "arbiter",
+        "case_id": "CLM-SYN-003",
+        "passed": false,
+        "latency_ms": 13572.114227339625,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": "got not_covered/human_review, expected undetermined/fraud_review"
+      },
+      {
+        "role": "arbiter",
+        "case_id": "CLM-SYN-004",
+        "passed": false,
+        "latency_ms": 9959.547528065741,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": "got covered/human_review, expected not_covered/automatic"
+      },
+      {
+        "role": "letter",
+        "case_id": "CLM-SYN-001",
+        "passed": true,
+        "latency_ms": 10650.938529055566,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": ""
+      },
+      {
+        "role": "letter",
+        "case_id": "CLM-SYN-003",
+        "passed": false,
+        "latency_ms": 7654.302481096238,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": "Objet : Résolution de la décision de la clause C-04\n\nMadame/Cher Monsieur,\n\nJe vous informe que la décision de la clause C-04 a été prise suite à la réception de votre dossier. Les signaux de risque m"
+      }
+    ]
+  },
+  {
+    "model_id": "qwen2.5:3b",
+    "accepts_image": false,
+    "license": "Qwen-Research (non-commercial)",
+    "permissive_license": false,
+    "error": null,
+    "arbiter": {
+      "score": 50.0,
+      "mean_latency_ms": 16917.8,
+      "p95_latency_ms": 22092.5,
+      "schema_errors": 0,
+      "invented_citations": 0,
+      "regenerations": 0
+    },
+    "vision": null,
+    "letter": {
+      "score": 100.0,
+      "mean_latency_ms": 27503.7,
+      "p95_latency_ms": 29001.3,
+      "schema_errors": 0,
+      "invented_citations": 0,
+      "regenerations": 0
+    },
+    "cost_eur_per_call": 0.0,
+    "cases": [
+      {
+        "role": "arbiter",
+        "case_id": "CLM-SYN-001",
+        "passed": true,
+        "latency_ms": 21500.29390119016,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": "got covered/automatic, expected covered/automatic"
+      },
+      {
+        "role": "arbiter",
+        "case_id": "CLM-SYN-002",
+        "passed": false,
+        "latency_ms": 13311.079684179276,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": "got covered/automatic, expected undetermined/human_review"
+      },
+      {
+        "role": "arbiter",
+        "case_id": "CLM-SYN-003",
+        "passed": false,
+        "latency_ms": 22092.46102720499,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": "got not_covered/human_review, expected undetermined/fraud_review"
+      },
+      {
+        "role": "arbiter",
+        "case_id": "CLM-SYN-004",
+        "passed": true,
+        "latency_ms": 10767.456089146435,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": "got not_covered/automatic, expected not_covered/automatic"
+      },
+      {
+        "role": "letter",
+        "case_id": "CLM-SYN-001",
+        "passed": true,
+        "latency_ms": 29001.31435599178,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": ""
+      },
+      {
+        "role": "letter",
+        "case_id": "CLM-SYN-003",
+        "passed": true,
+        "latency_ms": 26006.145315244794,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": ""
+      }
+    ]
+  },
+  {
+    "model_id": "qwen2.5:7b",
+    "accepts_image": false,
+    "license": "Apache-2.0",
+    "permissive_license": true,
+    "error": null,
+    "arbiter": {
+      "score": 75.0,
+      "mean_latency_ms": 29209.6,
+      "p95_latency_ms": 42829.7,
+      "schema_errors": 0,
+      "invented_citations": 0,
+      "regenerations": 0
+    },
+    "vision": null,
+    "letter": {
+      "score": 50.0,
+      "mean_latency_ms": 39793.1,
+      "p95_latency_ms": 47680.3,
+      "schema_errors": 0,
+      "invented_citations": 0,
+      "regenerations": 0
+    },
+    "cost_eur_per_call": 0.0,
+    "cases": [
+      {
+        "role": "arbiter",
+        "case_id": "CLM-SYN-001",
+        "passed": true,
+        "latency_ms": 42829.74484888837,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": "got covered/automatic, expected covered/automatic"
+      },
+      {
+        "role": "arbiter",
+        "case_id": "CLM-SYN-002",
+        "passed": true,
+        "latency_ms": 18681.263966020197,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": "got undetermined/human_review, expected undetermined/human_review"
+      },
+      {
+        "role": "arbiter",
+        "case_id": "CLM-SYN-003",
+        "passed": false,
+        "latency_ms": 33742.57388012484,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": "got not_covered/fraud_review, expected undetermined/fraud_review"
+      },
+      {
+        "role": "arbiter",
+        "case_id": "CLM-SYN-004",
+        "passed": true,
+        "latency_ms": 21584.72949406132,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": "got not_covered/automatic, expected not_covered/automatic"
+      },
+      {
+        "role": "letter",
+        "case_id": "CLM-SYN-001",
+        "passed": true,
+        "latency_ms": 31905.884598381817,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": ""
+      },
+      {
+        "role": "letter",
+        "case_id": "CLM-SYN-003",
+        "passed": false,
+        "latency_ms": 47680.31568499282,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": "Monsieur/Madame,\n\nSuite à l'examen de votre dossier de sinistre (claim_id : CLM-SYN-003), nous avons constaté des signaux de risque significatifs qui nécessitent une revue humaine. Les contradictions "
+      }
+    ]
+  },
+  {
+    "model_id": "qwen2.5vl:3b",
+    "accepts_image": true,
+    "license": "Apache-2.0",
+    "permissive_license": true,
+    "error": null,
+    "arbiter": {
+      "score": 25.0,
+      "mean_latency_ms": 14214.2,
+      "p95_latency_ms": 21802.0,
+      "schema_errors": 0,
+      "invented_citations": 0,
+      "regenerations": 0
+    },
+    "vision": {
+      "score": 33.3,
+      "mean_latency_ms": 24254.1,
+      "p95_latency_ms": 25174.3,
+      "schema_errors": 0,
+      "invented_citations": 0,
+      "regenerations": 0
+    },
+    "letter": {
+      "score": 50.0,
+      "mean_latency_ms": 14244.4,
+      "p95_latency_ms": 17027.5,
+      "schema_errors": 0,
+      "invented_citations": 0,
+      "regenerations": 0
+    },
+    "cost_eur_per_call": 0.0,
+    "cases": [
+      {
+        "role": "arbiter",
+        "case_id": "CLM-SYN-001",
+        "passed": true,
+        "latency_ms": 21802.032486069947,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": "got covered/automatic, expected covered/automatic"
+      },
+      {
+        "role": "arbiter",
+        "case_id": "CLM-SYN-002",
+        "passed": false,
+        "latency_ms": 11220.841249916703,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": "got covered/automatic, expected undetermined/human_review"
+      },
+      {
+        "role": "arbiter",
+        "case_id": "CLM-SYN-003",
+        "passed": false,
+        "latency_ms": 13524.875686969608,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": "got not_covered/fraud_review, expected undetermined/fraud_review"
+      },
+      {
+        "role": "arbiter",
+        "case_id": "CLM-SYN-004",
+        "passed": false,
+        "latency_ms": 10309.16324397549,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": "got not_covered/human_review, expected not_covered/automatic"
+      },
+      {
+        "role": "vision",
+        "case_id": "damage-left-side.svg",
+        "passed": true,
+        "latency_ms": 24476.928918622434,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": "got '{\"zone\": \"portiere avant gauche\", \"severity\": \"moderate\"}', expected {'zone': 'portiere avant gauche', 'severity': 'moderate'}"
+      },
+      {
+        "role": "vision",
+        "case_id": "damage-front-bumper.svg",
+        "passed": false,
+        "latency_ms": 25174.348283093423,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": "got '{\"zone\": \"pierre avant gauche\", \"severity\": \"none\"}', expected {'zone': 'pare-chocs avant', 'severity': 'none'}"
+      },
+      {
+        "role": "vision",
+        "case_id": "damage-rear-view.svg",
+        "passed": false,
+        "latency_ms": 23111.09222797677,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": "got '{\"zone\": \"portiere avant gauche\", \"severity\": \"none\"}', expected {'zone': 'arriere', 'severity': 'none'}"
+      },
+      {
+        "role": "letter",
+        "case_id": "CLM-SYN-001",
+        "passed": true,
+        "latency_ms": 11461.262275930494,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": ""
+      },
+      {
+        "role": "letter",
+        "case_id": "CLM-SYN-003",
+        "passed": false,
+        "latency_ms": 17027.518772985786,
+        "schema_error": null,
+        "invented_citations": [],
+        "regenerations": 0,
+        "detail": "Objet : Dossier de revue de fraude - CLM-SYN-003\n\nMadame, Monsieur,\n\nJe vous informe que le dossier de votre assurance, identifié par le numéro CLM-SYN-003, a été soumis à une revue de fraude. La déci"
+      }
+    ]
+  }
+]

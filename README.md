@@ -15,7 +15,7 @@ locaux** (Ollama sur cette machine, aucune API cloud, aucune cle), existe pour t
 
 ```bash
 make install   # pip install -e .[dev] ; verifie que pydantic/jsonschema/pytest s'importent
-make test      # pytest -- 136 tests, 100% deterministes, jamais besoin de modele
+make test      # pytest -- 143 tests, 100% deterministes, jamais besoin de modele
 make lint      # ruff check backend eval
 make run CLAIM=CLM-SYN-001   # execute un dossier complet, affiche la Decision en JSON
 make eval      # ecrit results/metrics.json + results/report.md
@@ -23,9 +23,9 @@ make portal    # ecrit results/portal.html -- portail de revue + tableau de bord
 make report    # ecrit docs/VeriClaim_Rapport.pdf (besoin de `pip install reportlab`)
 
 # Couche LLM optionnelle, modeles locaux (Ollama) :
-ollama serve &                        # serveur local, ecoute sur 127.0.0.1:11434
-ollama pull qwen2.5:3b                # modeles listes dans config/models.yaml
-ollama pull qwen2.5vl:3b
+make llm-serve                        # serveur Ollama local (127.0.0.1:11434, CPU), a laisser tourner
+make llm-pull                         # telecharge les modeles de config/models.yaml + leurs licences
+                                      # (modeles, licences et emplacement : models/README.md)
 make install-llm                      # installe pyyaml (jamais requis par make install)
 VERICLAIM_ARBITER=llm VERICLAIM_LETTER=llm make run CLAIM=CLM-SYN-001
 make model-bench   # /pick-model : benchmarke les modeles locaux installes

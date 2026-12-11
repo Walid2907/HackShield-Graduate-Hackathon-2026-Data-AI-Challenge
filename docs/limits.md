@@ -62,6 +62,15 @@ ci-dessous n'est cache : chaque limite est un choix documente, pas un oubli.
 
 ## Risques connus
 
+- **Modeles locaux optionnels faibles sur les cas ambigus.** Benchmark local (M19b) : le
+  meilleur arbitre sous licence permissive (`qwen2.5:7b`, Apache-2.0) obtient 3 cas sur 4
+  et repond `not_covered` au lieu de `undetermined` pour CLM-SYN-003 (contradictions) ; ses
+  citations sont valides, donc le validateur ne le rejette pas. Le VLM local peut aussi
+  donner une zone valide mais fausse (vue arriere lue comme "portiere avant gauche"). C'est
+  pourquoi ces roles restent opt-in et que l'arbitre deterministe reste le defaut.
+- **Reproductibilite des modeles par machine.** Temperature 0 + graine fixe donnent les
+  memes reponses sur un meme backend, pas d'un backend a l'autre (CPU vs Vulkan) : les
+  scores du benchmark valent pour `make llm-serve` (CPU).
 - **Lexique d'images fige.** Une nouvelle zone de dommage ou un nouveau SVG hors du lexique
   de `_ZONE_KEYWORDS` ne sera pas reconnu (erreur explicite, pas un faux resultat) tant que
   le lexique n'est pas etendu.

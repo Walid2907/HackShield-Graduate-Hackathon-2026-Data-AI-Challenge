@@ -1,4 +1,4 @@
-.PHONY: install install-llm test test-llm model-bench run eval portal report lint api web web-build
+.PHONY: install install-llm llm-serve llm-pull llm-licenses test test-llm model-bench run eval portal report lint api web web-build
 
 # The leading "-" ignores this environment's pyenv-pip-rehash post-install hook, which
 # exits 1 ("cannot rehash: /opt/pyenv/shims isn't writable") after a successful install.
@@ -13,6 +13,29 @@ install:
 install-llm:
 	-pip install -e ".[llm]"
 	@python3 -c "import yaml" && echo "LLM extras installed OK"
+
+# Local model store: models/ollama (gitignored; on a small disk, make it a symlink to a big
+# one). Always passed explicitly so a system-wide OLLAMA_MODELS can't redirect it.
+OLLAMA_MODELS_DIR ?= $(CURDIR)/models/ollama
+OLLAMA_ENV = OLLAMA_MODELS=$(OLLAMA_MODELS_DIR) OLLAMA_HOST=127.0.0.1:11434 OLLAMA_NO_CLOUD=true
+LLM_MODELS = $(shell python3 -c "import yaml; c = yaml.safe_load(open('config/models.yaml')); print(' '.join(sorted({r[k] for r in c.values() for k in ('model', 'fallback') if r.get(k)})))" 2>/dev/null)
+
+# Starts the local model server on loopback, one model in RAM at a time, cloud models off.
+llm-serve:
+	# OLLAMA_VULKAN=0: this machine has no real GPU; Ollama otherwise picks the llvmpipe
+	# software 'GPU' and runs ~50x slower than the plain CPU backend.
+	$(OLLAMA_ENV) OLLAMA_MAX_LOADED_MODELS=1 OLLAMA_VULKAN=0 GGML_VK_VISIBLE_DEVICES=-1 ollama serve
+
+# Pulls every model config/models.yaml names, then refreshes models/licenses/.
+llm-pull:
+	@for m in $(LLM_MODELS); do $(OLLAMA_ENV) ollama pull $$m || exit 1; done
+	@$(MAKE) --no-print-directory llm-licenses
+
+# Writes the license text Ollama ships with each configured model to models/licenses/.
+llm-licenses:
+	@mkdir -p models/licenses
+	@for m in $(LLM_MODELS); do f=models/licenses/$$(echo $$m | tr ':/' '__').LICENSE.txt; \
+		$(OLLAMA_ENV) ollama show --license $$m > $$f && echo "wrote $$f"; done
 
 # Fully offline/deterministic -- never needs a model, excludes @pytest.mark.llm.
 test:

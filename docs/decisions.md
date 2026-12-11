@@ -763,8 +763,8 @@ are gone. Why: the project sheet's "Cles d'API et services" section names the LL
 as "model local", and local inference keeps every claim on the machine (no free-tier data
 sharing, no rate limits). Free-tier throttling/429 backoff were deleted rather than kept:
 they solved a cloud problem we no longer have. `config/models.yaml` defaults
-(`qwen2.5:3b` text, `qwen2.5vl:3b` vision) are sized for a 16 GB CPU-only laptop and are
-not yet benchmarked here; `make model-bench` ranks whatever is pulled locally.
+(`qwen2.5:3b` text, `qwen2.5vl:3b` vision) are sized for a 16 GB CPU-only laptop; they
+were then benchmarked locally (M19b below).
 
 Deterministic vs probabilistic: unchanged boundary. The default path is fully
 deterministic; a local model only runs when `VERICLAIM_<ROLE>=llm` is set, with temperature
@@ -776,6 +776,53 @@ Answer: no. `llm_client.server_url()` rejects any URL whose host is not loopback
 (`localhost`, `127.0.0.1`, `::1`) and raises `LLMUnavailable`, which every caller turns into
 its deterministic fallback; `test_llm_client.py` asserts no request is even attempted for a
 remote URL.
+
+## M19b — Local model benchmark (`/pick-model`)
+
+`make model-bench` on the 5 locally pulled models (CPU only, 16 GB RAM), 4 synthetic dev
+cases, temperature 0 + fixed seed. The benchmark now records each model's license (read
+from Ollama's `/api/show`) and only Apache-2.0 / MIT models are eligible. Full per-case
+detail in `results/model-benchmark.json`; license texts in `models/licenses/`.
+
+| model | license | arbiter | vision | letter | invented citations |
+| --- | --- | --- | --- | --- | --- |
+| qwen2.5:7b (4.7 GB) | Apache-2.0 | **75.0** (001, 002, 004) | - | 50.0 | 0 |
+| phi4-mini (2.5 GB) | MIT | 25.0 (001) | - | **100.0** | 0 |
+| qwen2.5vl:3b (3.2 GB) | Apache-2.0 | 25.0 (001) | **33.3** (left side) | 50.0 | 0 |
+| qwen2.5:1.5b (1.0 GB) | Apache-2.0 | 0.0 | - | 50.0 | 0 |
+| qwen2.5:3b (1.9 GB) | Qwen Research, non-commercial | 50.0 | - | 100.0 | 0 |
+
+Choice: arbiter `qwen2.5:7b`, fallback `phi4-mini` (tie at 25 with qwen2.5vl:3b, smaller
+model wins); vision `qwen2.5vl:3b`, no fallback; letter `phi4-mini`, fallback
+`qwen2.5:1.5b` (three-way tie at 50, smallest wins). Latency is not a criterion.
+
+Why qwen2.5:3b is out: a first pass picked it for arbiter and letter, then
+`ollama show --license` showed the Qwen Research License (non-commercial use only). An
+insurance triage tool is a commercial use case, so it is excluded even though it scored
+well; every other Qwen 2.5 size we use is Apache-2.0.
+
+Two measurement lessons. (1) This Ollama build enables Vulkan by default and picked the
+`llvmpipe` software rasteriser as a "GPU": ~3 prompt tokens/s instead of ~175 on the plain
+CPU backend. `make llm-serve` sets `OLLAMA_VULKAN=0`. (2) Scores are reproducible on one
+backend, not across backends: qwen2.5:3b's letter score moved from 50 to 100 between the
+Vulkan and CPU runs. Fixed seed + temperature 0 is not bit-exact across numeric backends.
+
+What the failures show: every model misses CLM-SYN-003 (`not_covered` instead of
+`undetermined` for a claim with contradictions) and only the 7B model sends the
+missing-quote claim (SYN-002) to a human instead of deciding it. All citations were
+valid, so the citation validator alone would not catch these. The vision model invented a
+zone once ("pierre avant gauche", rejected by the closed vocabulary) and once gave an
+in-vocabulary but wrong zone for the rear view.
+
+Deterministic vs probabilistic: this benchmark is the evidence for keeping the
+deterministic arbiter, letter template and SVG image path as the default; local models stay
+an opt-in layer behind the same validators.
+
+Jury question this invites: "Why not let the local LLM decide?" -- Answer: the best
+permissively licensed local model gets 3 of 4 cases right and decides the contradiction
+case instead of leaving it undetermined. The deterministic arbiter gets all 4 right with 0
+invented citations, so the model is opt-in and every output still goes through the
+validators.
 
 ## M20 — Judge-friendly portal (frontend redesign)
 

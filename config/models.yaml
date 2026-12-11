@@ -3,24 +3,22 @@
 # machine (loopback only, no API key, no cloud). LLM_MODEL_<ROLE> env var overrides a
 # role's `model` for local experimentation.
 #
-# How to change this: `make model-bench` (`/pick-model`) benchmarks every model pulled
-# into the local Ollama server on the 3 role tasks against the dev set and writes
-# results/model-benchmark.{json,md}; update this file from that table.
-#
-# Current values are sized for a CPU-only laptop (~16 GB RAM): small instruction models
-# with good French and JSON output. They are a starting point, not yet benchmarked here
-# (docs/decisions.md, "Local models"). Pull them once with:
-#   ollama pull qwen2.5:3b && ollama pull qwen2.5:1.5b
-#   ollama pull qwen2.5vl:3b && ollama pull gemma3:4b
+# Chosen by `/pick-model` (`make model-bench`) on 2026-12-11 from
+# results/model-benchmark.{json,md}: 5 locally pulled models, 3 role tasks, the 4 synthetic
+# dev cases, temperature 0 + fixed seed. Only permissively licensed models (Apache-2.0,
+# MIT) are eligible: qwen2.5:3b scored well but ships under the Qwen Research License
+# (non-commercial), so it is excluded. Reasons per role: docs/decisions.md ("M19b").
+# Licenses and sources: models/README.md. Pull + save licenses: `make llm-pull`.
 
 arbiter:
-  model: qwen2.5:3b
-  fallback: qwen2.5:1.5b
+  model: qwen2.5:7b        # Apache-2.0; 75.0, the only model right on SYN-002 (missing quote)
+  fallback: phi4-mini      # MIT; 25.0, ties qwen2.5vl:3b and is smaller (2.5 vs 3.2 GB)
 
 vision:
-  model: qwen2.5vl:3b
-  fallback: gemma3:4b
+  model: qwen2.5vl:3b      # Apache-2.0; only image-capable local model; vision 33.3
+  # no fallback: no second vision-capable model is pulled; on failure the image agent
+  # returns extraction_failed, exactly as without a model
 
 letter:
-  model: qwen2.5:3b
-  fallback: qwen2.5:1.5b
+  model: phi4-mini         # MIT; 100.0 (both letters pass the rules)
+  fallback: qwen2.5:1.5b   # Apache-2.0; 50.0, smallest of the three models tied at 50
