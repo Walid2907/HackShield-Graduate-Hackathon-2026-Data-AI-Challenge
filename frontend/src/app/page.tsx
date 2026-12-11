@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CaseFolder } from "@/components/CaseFolder";
-import { getCases } from "@/lib/data";
+import { LiveClaims } from "@/components/LiveClaims";
+import { getAllCases, getCases, getInboxCases } from "@/lib/data";
 
 const STEPS = [
   {
@@ -23,6 +24,8 @@ const STEPS = [
 
 export default function HomePage() {
   const cases = getCases();
+  const inbox = getInboxCases();
+  const knownIds = getAllCases().map((c) => c.claimId);
 
   return (
     <div className="flex flex-col gap-20">
@@ -51,6 +54,36 @@ export default function HomePage() {
         </ul>
       </section>
 
+      <section aria-labelledby="nouveaux" className="flex flex-col gap-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-[62ch]">
+            <h2 id="nouveaux" className="text-3xl font-bold">
+              Essayez avec votre propre dossier
+            </h2>
+            <p className="mt-2 text-ink-soft">
+              Déclarez un sinistre fictif, joignez des photos ou un devis, et voyez la décision
+              arriver. Les dossiers déposés s&apos;affichent ici.
+            </p>
+          </div>
+          <Link
+            href="/deposer"
+            className="rounded-md bg-ink px-5 py-3 text-lg font-bold text-white hover:bg-ink/90"
+          >
+            Déposer un dossier
+          </Link>
+        </div>
+        {inbox.length > 0 && (
+          <ul className="grid gap-x-8 gap-y-10 md:grid-cols-2">
+            {inbox.map((c) => (
+              <li key={c.claimId}>
+                <CaseFolder c={c} />
+              </li>
+            ))}
+          </ul>
+        )}
+        <LiveClaims knownIds={knownIds} />
+      </section>
+
       <section id="fonctionnement" aria-labelledby="fonctionnement-titre" className="scroll-mt-8">
         <h2 id="fonctionnement-titre" className="text-3xl font-bold">
           Comment ça marche
@@ -67,7 +100,11 @@ export default function HomePage() {
           ))}
         </ol>
         <p className="mt-10 max-w-[70ch]">
-          Tout fonctionne sur un ordinateur, sans connexion internet et sans service
+          Pour suivre un dossier pas à pas, de son arrivée à la lettre, voyez{" "}
+          <Link href="/fonctionnement" className="font-bold underline underline-offset-4">
+            le parcours complet
+          </Link>
+          . Tout fonctionne sur un ordinateur, sans connexion internet et sans service
           d&apos;intelligence artificielle en ligne. Pour savoir à quel point les décisions sont
           fiables, et ce qui n&apos;a pas encore été vérifié, lisez{" "}
           <Link href="/confiance" className="font-bold underline underline-offset-4">

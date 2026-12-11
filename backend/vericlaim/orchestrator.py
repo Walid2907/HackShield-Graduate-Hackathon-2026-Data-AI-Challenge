@@ -36,7 +36,14 @@ from .agents import audio, document, form, image
 from .arbiter import decide
 from .contract.chunker import load_clauses
 from .contract.retriever import ContractSignals, build_contract_evidence, select_clauses
-from .ingest import Attachment, RawClaim, load_sample_claim, load_synthetic_claim
+from .ingest import (
+    Attachment,
+    RawClaim,
+    inbox_claim_folder,
+    load_claim_folder,
+    load_sample_claim,
+    load_synthetic_claim,
+)
 from .schemas import (
     ConsistencyInfo,
     Decision,
@@ -216,6 +223,9 @@ def _load_claim(claim_ref: str) -> tuple[RawClaim | None, StepTrace]:
     def load() -> RawClaim:
         if claim_ref == "sample" or claim_ref == "CLM-DEMO-001":
             return load_sample_claim()
+        folder = inbox_claim_folder(claim_ref)
+        if folder is not None:
+            return load_claim_folder(folder, expected_id=claim_ref)
         return load_synthetic_claim(claim_ref)
 
     return _run_traced("validate", load)

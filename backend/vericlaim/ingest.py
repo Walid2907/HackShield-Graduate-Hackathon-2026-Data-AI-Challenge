@@ -8,6 +8,7 @@ raises IngestionError, the orchestrator (M4) turns that into a routed Decision.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -15,6 +16,11 @@ from .schemas import ErrorState
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_ROOT = REPO_ROOT / "data"
+# New claims land here, one folder per claim (claim.json + attachments), whether dropped in
+# by hand or written by the local API (api.py). Git-ignored: never committed (rule 6).
+INBOX_DIR = DATA_ROOT / "inbox"
+# A claim id doubles as a folder name, so it is restricted to a safe charset (no "/", "..").
+CLAIM_ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
 
 # The EvidenceStore contract's `domain` field has exactly one enum value ("auto"). There is
 # nothing to classify: every claim in this dataset is auto, so "classification" is this
@@ -109,12 +115,25 @@ def _resolve_attachment(base_dir: Path, raw_path: str) -> Attachment:
     return Attachment(source_type=_attachment_source_type(path), path=path)
 
 
-def load_sample_claim(folder: Path | None = None) -> RawClaim:
-    """Load the single-folder form used by data/sample-claim/ (claim.json + inline policy)."""
-    folder = folder or (DATA_ROOT / "sample-claim")
+def load_claim_folder(folder: Path, expected_id: str | None = None) -> RawClaim:
+    """Load a claim stored as one folder: claim.json + its attachments (paths relative to
+    the folder). The policy is either inline (`policy`, as in data/sample-claim/) or a
+    reference (`policy_id`) to data/synthetic-dataset/policies.json, as the inbox claims
+    written by the API do. The amount may sit at the top level or inside `incident`."""
     raw = _read_json(folder / "claim.json")
+    if not isinstance(raw, dict):
+        raise IngestionError(ErrorState.INVALID_INPUT, f"claim.json is not an object: {folder}")
 
-    claim_id = _require(raw, "claim_id", str(folder))
+    claim_id = raw.get("claim_id") or expected_id
+    if not claim_id:
+        raise IngestionError(
+            ErrorState.INVALID_INPUT, f"missing required field: claim_id ({folder})"
+        )
+    if expected_id is not None and claim_id != expected_id:
+        raise IngestionError(
+            ErrorState.INVALID_INPUT,
+            f"claim_id {claim_id!r} does not match its folder name {expected_id!r}",
+        )
     domain = classify_domain(raw.get("domain"))
     incident = _require(raw, "incident", claim_id)
 
@@ -132,10 +151,17 @@ def load_sample_claim(folder: Path | None = None) -> RawClaim:
             coverage=coverage,
             deductible_eur=policy_data.get("deductible_eur", 0),
         )
+    elif raw.get("policy_id"):
+        policy = _load_policies(DATA_ROOT / "synthetic-dataset").get(raw["policy_id"])
+        if policy is None:
+            raise IngestionError(
+                ErrorState.INVALID_INPUT, f"unknown policy_id: {raw['policy_id']} ({claim_id})"
+            )
 
     attachments = [
         _resolve_attachment(folder, att["path"]) for att in raw.get("attachments", [])
     ]
+    amount = raw.get("estimated_amount_eur", incident.get("estimated_amount_eur"))
 
     return RawClaim(
         claim_id=claim_id,
@@ -143,10 +169,40 @@ def load_sample_claim(folder: Path | None = None) -> RawClaim:
         incident_date=_require(incident, "date", claim_id),
         incident_type=incident.get("type", "collision"),
         incident_description=incident.get("description", ""),
-        estimated_amount_eur=incident.get("estimated_amount_eur"),
+        estimated_amount_eur=amount,
         attachments=attachments,
         policy=policy,
     )
+
+
+def load_sample_claim(folder: Path | None = None) -> RawClaim:
+    """Load the single-folder form used by data/sample-claim/ (claim.json + inline policy)."""
+    return load_claim_folder(folder or (DATA_ROOT / "sample-claim"))
+
+
+def inbox_claim_folder(claim_ref: str, inbox_dir: Path | None = None) -> Path | None:
+    """The folder holding claim `claim_ref` in the inbox, or None if there is none."""
+    if not CLAIM_ID_PATTERN.match(claim_ref):
+        return None
+    folder = (inbox_dir or INBOX_DIR) / claim_ref
+    return folder if (folder / "claim.json").is_file() else None
+
+
+def list_inbox_claim_ids(inbox_dir: Path | None = None) -> list[str]:
+    """Every claim folder in the inbox, sorted by name (oldest first for API-made ids)."""
+    inbox_dir = inbox_dir or INBOX_DIR
+    if not inbox_dir.is_dir():
+        return []
+    return sorted(
+        p.name
+        for p in inbox_dir.iterdir()
+        if (p / "claim.json").is_file() and CLAIM_ID_PATTERN.match(p.name)
+    )
+
+
+def list_synthetic_claim_ids(dataset_dir: Path | None = None) -> list[str]:
+    raw_claims = _read_json((dataset_dir or (DATA_ROOT / "synthetic-dataset")) / "claims.json")
+    return [c["claim_id"] for c in raw_claims if isinstance(c, dict) and "claim_id" in c]
 
 
 def _load_policies(dataset_dir: Path) -> dict[str, Policy]:

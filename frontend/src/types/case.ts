@@ -51,6 +51,7 @@ export interface CaseData {
   decision: Decision;
   route: Route;
   fraudScore: number;
+  fraudRisk?: string;
   fraudSignals: string[];
   eligibleAmountEur: number | null;
   confidence: number;

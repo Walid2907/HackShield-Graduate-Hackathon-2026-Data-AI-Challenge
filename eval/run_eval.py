@@ -20,9 +20,9 @@ import json
 import statistics
 from pathlib import Path
 
-from vericlaim.fraud import REVIEW_THRESHOLD
 from vericlaim.ingest import REPO_ROOT
 from vericlaim.orchestrator import run_claim
+from vericlaim.presenter import fraud_risk_level
 from vericlaim.schemas import Decision, ErrorState
 
 from .perturb import PERTURBATIONS
@@ -36,12 +36,7 @@ def _load_expected_results() -> list[dict]:
 
 
 def _fraud_bucket(decision: Decision) -> str:
-    """low/unknown/high, matching CLAUDE.md's table column -- derived from fields already
-    on Decision, not a new schema field. "unknown" is the C-03 (missing evidence) case:
-    fraud can't be meaningfully assessed without the repair estimate (CLAUDE.md rule 5)."""
-    if "C-03" in decision.citations:
-        return "unknown"
-    return "high" if decision.fraud_score >= REVIEW_THRESHOLD else "low"
+    return fraud_risk_level(decision)
 
 
 def _case_metrics(expected_results: list[dict]) -> dict:

@@ -1,5 +1,6 @@
 [
   {
+    "claimId": "CLM-SYN-001",
     "input": {
       "policyId": "POL-SYN-AUTO-001",
       "coverage": [
@@ -16,21 +17,21 @@
         {
           "name": "damage-left-side.svg",
           "kind": "image",
-          "url": "/pieces/damage-left-side.svg",
+          "url": "/pieces/CLM-SYN-001/damage-left-side.svg",
           "text": null
         },
         {
           "name": "repair-estimate.txt",
           "kind": "pdf",
-          "url": "/pieces/repair-estimate.txt",
+          "url": "/pieces/CLM-SYN-001/repair-estimate.txt",
           "text": "DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION\nReference: DEV-001\nVehicule: modele fictif VC-01\nZone: aile avant gauche et portiere avant gauche\nMontant total TTC: 1850 EUR\nDate du devis: 2026-11-18"
         }
       ]
     },
-    "claimId": "CLM-SYN-001",
     "decision": "covered",
     "route": "automatic",
     "fraudScore": 0.0,
+    "fraudRisk": "low",
     "fraudSignals": [],
     "eligibleAmountEur": 1550.0,
     "confidence": 0.9,
@@ -68,55 +69,55 @@
       {
         "name": "validate",
         "status": "ok",
-        "latencyMs": 0.462288036942482,
+        "latencyMs": 0.2789180725812912,
         "detail": null
       },
       {
         "name": "form",
         "status": "ok",
-        "latencyMs": 0.15925802290439606,
+        "latencyMs": 0.18589943647384644,
         "detail": null
       },
       {
         "name": "image:damage-left-side.svg",
         "status": "ok",
-        "latencyMs": 0.5420190282166004,
+        "latencyMs": 0.3077262081205845,
         "detail": null
       },
       {
         "name": "pdf:repair-estimate.txt",
         "status": "ok",
-        "latencyMs": 0.6498387083411217,
+        "latencyMs": 0.21210592240095139,
         "detail": null
       },
       {
         "name": "fraud",
         "status": "ok",
-        "latencyMs": 0.058271922171115875,
+        "latencyMs": 0.03577675670385361,
         "detail": null
       },
       {
         "name": "consistency",
         "status": "ok",
-        "latencyMs": 0.030712224543094635,
+        "latencyMs": 0.510072335600853,
         "detail": null
       },
       {
         "name": "clause_lookup",
         "status": "ok",
-        "latencyMs": 0.205963384360075,
+        "latencyMs": 0.12224074453115463,
         "detail": null
       },
       {
         "name": "arbiter",
         "status": "ok",
-        "latencyMs": 0.1743501052260399,
+        "latencyMs": 0.08834619075059891,
         "detail": null
       },
       {
         "name": "letter",
         "status": "ok",
-        "latencyMs": 0.026899855583906174,
+        "latencyMs": 0.014394987374544144,
         "detail": null
       }
     ],
@@ -216,6 +217,7 @@
     ]
   },
   {
+    "claimId": "CLM-SYN-002",
     "input": {
       "policyId": "POL-SYN-AUTO-002",
       "coverage": [
@@ -232,15 +234,15 @@
         {
           "name": "damage-front-bumper.svg",
           "kind": "image",
-          "url": "/pieces/damage-front-bumper.svg",
+          "url": "/pieces/CLM-SYN-002/damage-front-bumper.svg",
           "text": null
         }
       ]
     },
-    "claimId": "CLM-SYN-002",
     "decision": "undetermined",
     "route": "human_review",
     "fraudScore": 0.0,
+    "fraudRisk": "unknown",
     "fraudSignals": [],
     "eligibleAmountEur": null,
     "confidence": 1.0,
@@ -263,49 +265,49 @@
       {
         "name": "validate",
         "status": "ok",
-        "latencyMs": 0.8248137310147285,
+        "latencyMs": 0.2713962458074093,
         "detail": null
       },
       {
         "name": "form",
         "status": "ok",
-        "latencyMs": 0.09121885523200035,
+        "latencyMs": 0.05523068830370903,
         "detail": null
       },
       {
         "name": "image:damage-front-bumper.svg",
         "status": "ok",
-        "latencyMs": 0.2575567923486233,
+        "latencyMs": 0.10178005322813988,
         "detail": null
       },
       {
         "name": "fraud",
         "status": "ok",
-        "latencyMs": 0.03236113116145134,
+        "latencyMs": 0.012940261512994766,
         "detail": null
       },
       {
         "name": "consistency",
         "status": "ok",
-        "latencyMs": 0.03605615347623825,
+        "latencyMs": 0.011701136827468872,
         "detail": null
       },
       {
         "name": "clause_lookup",
         "status": "ok",
-        "latencyMs": 0.11166464537382126,
+        "latencyMs": 0.04581594839692116,
         "detail": null
       },
       {
         "name": "arbiter",
         "status": "ok",
-        "latencyMs": 0.06087590008974075,
+        "latencyMs": 0.024483073502779007,
         "detail": null
       },
       {
         "name": "letter",
         "status": "ok",
-        "latencyMs": 0.013851094990968704,
+        "latencyMs": 0.005597714334726334,
         "detail": null
       }
     ],
@@ -370,6 +372,7 @@
     ]
   },
   {
+    "claimId": "CLM-SYN-003",
     "input": {
       "policyId": "POL-SYN-AUTO-003",
       "coverage": [
@@ -384,21 +387,21 @@
         {
           "name": "damage-left-side.svg",
           "kind": "image",
-          "url": "/pieces/damage-left-side.svg",
+          "url": "/pieces/CLM-SYN-003/damage-left-side.svg",
           "text": null
         },
         {
           "name": "repair-estimate.txt",
           "kind": "pdf",
-          "url": "/pieces/repair-estimate.txt",
+          "url": "/pieces/CLM-SYN-003/repair-estimate.txt",
           "text": "DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION\nReference: DEV-001\nVehicule: modele fictif VC-01\nZone: aile avant gauche et portiere avant gauche\nMontant total TTC: 1850 EUR\nDate du devis: 2026-11-18"
         }
       ]
     },
-    "claimId": "CLM-SYN-003",
     "decision": "undetermined",
     "route": "fraud_review",
     "fraudScore": 1.0,
+    "fraudRisk": "high",
     "fraudSignals": [
       "Le devis (2026-11-18) est date avant le sinistre declare (2026-11-25).",
       "Montant declare (9800 EUR) incoherent avec le devis (1850 EUR).",
@@ -450,55 +453,55 @@
       {
         "name": "validate",
         "status": "ok",
-        "latencyMs": 0.8496441878378391,
+        "latencyMs": 0.4882947541773319,
         "detail": null
       },
       {
         "name": "form",
         "status": "ok",
-        "latencyMs": 0.05980813875794411,
+        "latencyMs": 0.046714674681425095,
         "detail": null
       },
       {
         "name": "image:damage-left-side.svg",
         "status": "ok",
-        "latencyMs": 0.5013328045606613,
+        "latencyMs": 0.23558270186185837,
         "detail": null
       },
       {
         "name": "pdf:repair-estimate.txt",
         "status": "ok",
-        "latencyMs": 0.5358406342566013,
+        "latencyMs": 0.28005195781588554,
         "detail": null
       },
       {
         "name": "fraud",
         "status": "ok",
-        "latencyMs": 0.045847147703170776,
+        "latencyMs": 0.0299219973385334,
         "detail": null
       },
       {
         "name": "consistency",
         "status": "ok",
-        "latencyMs": 0.0424729660153389,
+        "latencyMs": 0.03211665898561478,
         "detail": null
       },
       {
         "name": "clause_lookup",
         "status": "ok",
-        "latencyMs": 0.13448577374219894,
+        "latencyMs": 0.07923413068056107,
         "detail": null
       },
       {
         "name": "arbiter",
         "status": "ok",
-        "latencyMs": 0.08671870455145836,
+        "latencyMs": 0.055365730077028275,
         "detail": null
       },
       {
         "name": "letter",
         "status": "ok",
-        "latencyMs": 0.015508849173784256,
+        "latencyMs": 0.010367017239332199,
         "detail": null
       }
     ],
@@ -598,6 +601,7 @@
     ]
   },
   {
+    "claimId": "CLM-SYN-004",
     "input": {
       "policyId": "POL-SYN-AUTO-004",
       "coverage": [
@@ -612,15 +616,15 @@
         {
           "name": "repair-estimate.txt",
           "kind": "pdf",
-          "url": "/pieces/repair-estimate.txt",
+          "url": "/pieces/CLM-SYN-004/repair-estimate.txt",
           "text": "DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION\nReference: DEV-001\nVehicule: modele fictif VC-01\nZone: aile avant gauche et portiere avant gauche\nMontant total TTC: 1850 EUR\nDate du devis: 2026-11-18"
         }
       ]
     },
-    "claimId": "CLM-SYN-004",
     "decision": "not_covered",
     "route": "automatic",
     "fraudScore": 0.0,
+    "fraudRisk": "low",
     "fraudSignals": [],
     "eligibleAmountEur": null,
     "confidence": 1.0,
@@ -648,49 +652,49 @@
       {
         "name": "validate",
         "status": "ok",
-        "latencyMs": 0.9075039997696877,
+        "latencyMs": 0.5836421623826027,
         "detail": null
       },
       {
         "name": "form",
         "status": "ok",
-        "latencyMs": 0.08032796904444695,
+        "latencyMs": 0.03788527101278305,
         "detail": null
       },
       {
         "name": "pdf:repair-estimate.txt",
         "status": "ok",
-        "latencyMs": 0.13383431360125542,
+        "latencyMs": 0.07016817107796669,
         "detail": null
       },
       {
         "name": "fraud",
         "status": "ok",
-        "latencyMs": 0.029680784791707993,
+        "latencyMs": 0.019679777324199677,
         "detail": null
       },
       {
         "name": "consistency",
         "status": "ok",
-        "latencyMs": 0.0394708476960659,
+        "latencyMs": 0.014709774404764175,
         "detail": null
       },
       {
         "name": "clause_lookup",
         "status": "ok",
-        "latencyMs": 0.16317516565322876,
+        "latencyMs": 0.06960192695260048,
         "detail": null
       },
       {
         "name": "arbiter",
         "status": "ok",
-        "latencyMs": 0.07653096690773964,
+        "latencyMs": 0.04176795482635498,
         "detail": null
       },
       {
         "name": "letter",
         "status": "ok",
-        "latencyMs": 0.014543067663908005,
+        "latencyMs": 0.008266884833574295,
         "detail": null
       }
     ],

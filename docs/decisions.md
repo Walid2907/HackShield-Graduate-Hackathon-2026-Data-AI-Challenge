@@ -850,3 +850,28 @@ sentences written by the team. The stamp, amount, route and risk level next to e
 come from the pipeline's exported output, so a change in behaviour shows up on the page
 even if the story text is stale, and `/confiance` compares every result to the expected
 one from the subject.
+
+## M21 — New claims from the site or the data folder, and the full pipeline page
+
+What was built: claims are no longer limited to the 4 dev cases. Any folder in
+`data/inbox/<ID>/` (claim.json + attachments, inline policy or a `policy_id` into the
+synthetic policies) is resolved by the orchestrator like any other claim, so
+`make run CLAIM=<ID>` works and the export puts it on the site. `backend/vericlaim/api.py`
+(`make api`) is a local HTTP API: the portal's "Déposer un dossier" page posts the
+declaration and files, the API writes them to `data/inbox/`, runs the same `run_claim`
+graph and returns the result, which `/dossier?id=...` displays with the same component as
+the exported claims (`ClaimView`). `/fonctionnement` walks through all 11 stages, from the
+three ways a claim arrives to the outputs, with each stage's error exit and code file.
+
+Deterministic vs probabilistic: entirely deterministic. The API only checks the request's
+shape (types, sizes, extensions, safe file names) and refuses bad requests with a French
+message; whether the claim makes sense is left to the pipeline, so an unknown policy comes
+back as a routed decision with `invalid_input` (rule 3), not as an HTTP error. Standard
+library instead of FastAPI: nothing to install, same choice as `llm_client.py`; bound to
+127.0.0.1 with CORS for loopback origins only, uploaded files served with a sandboxing CSP.
+
+Jury question: "A judge uploads a claim with personal data: where does it go?" Answer:
+nowhere but this machine. It is written to `data/inbox/`, which git ignores (as is its
+copy for the site, `frontend/src/data/inbox-cases.json`), the API listens on loopback only,
+and the form says to use fictional data only. Submitted claims are also kept out of the
+evaluation metrics, which only use the labelled dev set.

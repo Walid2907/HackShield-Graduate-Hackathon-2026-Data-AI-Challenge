@@ -1,7 +1,18 @@
 import json
 
+import pytest
 from eval.export_frontend_data import CASE_IDS
 from eval.export_frontend_data import main as export_main
+
+from vericlaim import ingest
+
+
+@pytest.fixture(autouse=True)
+def empty_inbox(tmp_path, monkeypatch):
+    inbox = tmp_path / "inbox"
+    inbox.mkdir()
+    monkeypatch.setattr(ingest, "INBOX_DIR", inbox)
+    return inbox
 
 
 def test_export_writes_metrics_and_cases_matching_the_real_pipeline(tmp_path):
@@ -46,7 +57,41 @@ def test_export_includes_what_the_policyholder_sent_and_copies_the_files(tmp_pat
     assert names == ["damage-left-side.svg", "repair-estimate.txt"]
     quote = next(a for a in sent["attachments"] if a["name"] == "repair-estimate.txt")
     assert "1850 EUR" in quote["text"]
-    assert all((files_dir / name).exists() for name in names)
+    assert all((files_dir / "CLM-SYN-001" / name).exists() for name in names)
+    assert quote["url"] == "/pieces/CLM-SYN-001/repair-estimate.txt"
+    assert syn001["fraudRisk"] == "low"
 
     syn002 = next(c for c in cases if c["claimId"] == "CLM-SYN-002")
     assert [a["kind"] for a in syn002["input"]["attachments"]] == ["image"]
+
+
+def test_a_claim_dropped_in_the_inbox_is_exported_to_its_own_file(tmp_path, empty_inbox):
+    sample = ingest.DATA_ROOT / "sample-claim"
+    folder = empty_inbox / "CLM-NEW-001"
+    folder.mkdir()
+    (folder / "damage-front-bumper.svg").write_bytes(
+        (sample / "damage-front-bumper.svg").read_bytes()
+    )
+    (folder / "claim.json").write_text(
+        json.dumps(
+            {
+                "claim_id": "CLM-NEW-001",
+                "policy_id": "POL-SYN-AUTO-002",
+                "incident": {"date": "2026-11-20", "type": "collision", "description": "x"},
+                "estimated_amount_eur": 4200,
+                "attachments": [{"path": "damage-front-bumper.svg"}],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    output_dir = export_main(output_dir=tmp_path / "data", files_dir=tmp_path / "pieces")
+    cases = json.loads((output_dir / "cases.json").read_text(encoding="utf-8"))
+    inbox_cases = json.loads((output_dir / "inbox-cases.json").read_text(encoding="utf-8"))
+
+    assert [c["claimId"] for c in cases] == CASE_IDS
+    assert [c["claimId"] for c in inbox_cases] == ["CLM-NEW-001"]
+    new = inbox_cases[0]
+    assert new["decision"] == "undetermined"
+    assert new["route"] == "human_review"
+    assert new["fraudRisk"] == "unknown"

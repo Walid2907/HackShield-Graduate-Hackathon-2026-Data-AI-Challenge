@@ -35,6 +35,9 @@ export const RISK_LABEL: Record<string, string> = {
 export interface Story {
   title: string;
   notice: string;
+  // True for the four demonstration files, whose notice is hand-written guidance; false
+  // for any other claim, whose notice is the decision's own explanation.
+  demo: boolean;
 }
 
 // The four demonstration files. Written for a first-time reader: what happened, and the
@@ -44,31 +47,36 @@ const STORIES: Record<string, Story> = {
     title: "Accrochage en se garant",
     notice:
       "Le cas simple. Le système retrouve le montant du devis, retire la franchise et cite les deux articles du contrat qui le justifient.",
+    demo: true,
   },
   "CLM-SYN-002": {
     title: "Choc à l'avant, mais pas de devis",
     notice:
       "Une pièce manque. Le système ne devine pas : il transmet à un gestionnaire, et rappelle qu'une pièce manquante n'est pas un signe de fraude.",
+    demo: true,
   },
   "CLM-SYN-003": {
     title: "Gros dégâts, dates qui ne collent pas",
     notice:
       "Le devis est daté avant l'accident et le montant déclaré est cinq fois plus élevé. Le système relève ces incohérences pour un expert, sans accuser personne.",
+    demo: true,
   },
   "CLM-SYN-004": {
     title: "Panne moteur, sans accident",
     notice:
       "Le contrat ne couvre pas les pannes mécaniques. Le système refuse automatiquement et cite l'article qui l'exclut.",
+    demo: true,
   },
 };
 
 export function storyOf(c: CaseData): Story {
-  return (
-    STORIES[c.claimId] ?? {
-      title: c.input?.description || "Dossier de sinistre",
-      notice: c.explanation,
-    }
-  );
+  const story = STORIES[c.claimId];
+  if (story) return story;
+  return {
+    title: c.input?.description || "Dossier de sinistre",
+    notice: c.explanation,
+    demo: false,
+  };
 }
 
 export function caseNumber(claimId: string): string {

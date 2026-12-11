@@ -15,7 +15,7 @@ locaux** (Ollama sur cette machine, aucune API cloud, aucune cle), existe pour t
 
 ```bash
 make install   # pip install -e .[dev] ; verifie que pydantic/jsonschema/pytest s'importent
-make test      # pytest -- 143 tests, 100% deterministes, jamais besoin de modele
+make test      # pytest -- 166 tests, 100% deterministes, jamais besoin de modele
 make lint      # ruff check backend eval
 make run CLAIM=CLM-SYN-001   # execute un dossier complet, affiche la Decision en JSON
 make eval      # ecrit results/metrics.json + results/report.md
@@ -44,16 +44,21 @@ Pour le detail de chaque choix technique : [docs/decisions.md](docs/decisions.md
 Pour la presentation courte (approche/architecture/resultats) demandee par le sujet :
 [docs/VeriClaim_Rapport.pdf](docs/VeriClaim_Rapport.pdf).
 
-`make api` affiche volontairement un message "non construit cette session" (voir
-`docs/limits.md`) -- la commande de lancement de ce prototype est `make run`/`make eval`,
-pas une API HTTP. Le frontend, lui, est construit (Next.js + TypeScript + Tailwind, voir
-[frontend/README.md](frontend/README.md)) :
+Le portail (Next.js + TypeScript + Tailwind, voir [frontend/README.md](frontend/README.md))
+montre les 4 dossiers de demonstration, le parcours complet d'un dossier, et permet de
+**deposer un nouveau dossier** ; pour ce dernier, l'API locale doit tourner :
 
 ```bash
 cd frontend && npm install   # une fois
+make api         # API locale, http://127.0.0.1:8000 (depot d'un dossier, lecture des resultats)
 make web         # npm run dev -- http://localhost:3000 (depuis la racine du depot)
-make web-build   # npm run build -- export statique dans frontend/out/, aucun serveur requis
+make web-build   # npm run build -- export statique dans frontend/out/
 ```
+
+Un nouveau dossier peut aussi etre ajoute a la main : un dossier `data/inbox/<ID>/` contenant
+`claim.json` (meme forme que `data/sample-claim/claim.json`, ou `policy_id` vers
+`data/synthetic-dataset/policies.json`) et ses pieces, puis `make run CLAIM=<ID>`. Le site
+l'affiche au prochain `make web`/`make web-build`. `data/inbox/` est ignore par git.
 
 ## Demarrage rapide (sujet du hackathon)
 

@@ -13,17 +13,21 @@ ci-dessous n'est cache : chaque limite est un choix documente, pas un oubli.
   optionnels existent -- arbitre, vision, lettre -- chacun avec son propre filet de
   securite deterministe et sa propre regression de repli. `eval/model_bench.py`
   (`/pick-model`, `make model-bench`) et `config/models.yaml` sont construits.
-- **Pas d'API FastAPI, pas de persistance SQLite/Supabase.** `make run` / `make eval`
-  servent de commande de lancement ; rien dans la grille de notation n'exige une API HTTP.
+- **API locale minimale, pas de base de donnees.** `make api` lance une API HTTP en
+  bibliotheque standard (pas FastAPI : zero dependance a installer), sur 127.0.0.1
+  uniquement, sans authentification : elle est faite pour une demonstration sur une seule
+  machine, pas pour etre exposee sur un reseau. Les dossiers deposes sont de simples
+  dossiers dans `data/inbox/` (pas de SQLite/Supabase), ignores par git. Les dossiers
+  deposes depuis le site ne sont pas compares a un resultat attendu : ils n'entrent pas dans
+  les metriques.
 - **Portail.** Deux versions, deux usages : `make portal` genere `results/portal.html`
   (page statique auto-suffisante, zero dependance, pour ouvrir un seul fichier sans rien
   installer) et `frontend/` est le vrai Next.js + TypeScript + Tailwind de BRIEF.md (`make
   web` pour le dev, `make web-build` pour l'export statique -- voir `docs/decisions.md`,
   M13 et M14). Les deux lisent les memes donnees reelles (citations deja resolues vers leur
-  texte, jamais juste un id) et n'appellent ni API ni LLM. Le Next.js reste statique cette
-  session (pas de serveur, pas de filtrage/recherche live) -- suffisant pour la soutenance,
-  une vraie API/backend derriere restant une etape ulterieure si le volume de dossiers
-  grandit.
+  texte, jamais juste un id) et n'appellent aucun LLM. Le Next.js est exporte en statique ; seules les pages
+  « Deposer un dossier » et le suivi d'un dossier depose appellent l'API locale (`make api`),
+  et disent clairement comment la lancer si elle ne tourne pas.
 - **Pas d'agent audio.** Marque BONUS depuis le depart ; aucune donnee audio synthetique
   n'existe encore dans le depot.
 - **Image : SVG toujours par lexique ferme, raster via VLM optionnel.**
@@ -85,9 +89,9 @@ ci-dessous n'est cache : chaque limite est un choix documente, pas un oubli.
 
 1. Held-out set reel (generer des variantes des 4 cas avec `eval/perturb.py` comme point de
    depart, puis en creer des nouvelles jamais vues pendant le reglage des regles).
-2. Backend reel (FastAPI) derriere le frontend Next.js si le volume de dossiers depasse ce
-   qu'un export statique regenere a chaque build peut montrer -- navigation/filtrage/mise a
-   jour live deviendraient alors utiles ; le statique (M13/M14) couvre le besoin actuel.
+2. Persistance (SQLite) et authentification derriere l'API locale si le portail doit
+   servir plusieurs utilisateurs ; aujourd'hui `data/inbox/` et 127.0.0.1 suffisent a la
+   demonstration.
 3. Couche LLM : etendre au mapping de clauses si le contrat grandit au-dela de 5 clauses
    (toujours inutile sur le jeu actuel, voir `docs/decisions.md` M5/M6) ; eventuellement un
    modele dedie par role plutot qu'un seul modele pour les trois (M17 a deja la structure

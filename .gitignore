@@ -19,3 +19,8 @@ HackShield-2026-Data-AI-participants.xlsx
 participants-email-list*.txt
 # Local model weights (Ollama store, multi-GB). Only models/README.md and models/licenses/ are committed.
 models/ollama
+# New claims (API uploads or hand-dropped folders): may hold non-synthetic data, never commit.
+data/inbox/
+frontend/src/data/inbox-cases.json
+frontend/public/pieces/*
+!frontend/public/pieces/CLM-SYN-*/

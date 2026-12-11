@@ -54,7 +54,8 @@ These 4 are a **dev set**. Final metrics come from a separate held-out set (see 
 that is never used to tune rules, thresholds or prompts.
 
 ## Stack
-- Backend: Python 3.11+, Pydantic v2, asyncio, FastAPI, pytest, ruff. Package in `backend/vericlaim/`.
+- Backend: Python 3.10+, Pydantic v2, asyncio, pytest, ruff. Package in `backend/vericlaim/`.
+  HTTP API (`api.py`, `make api`): standard library only, 127.0.0.1:8000, no install.
 - LLM: local models only, served by Ollama on this machine (project sheet: "model local").
   `backend/vericlaim/llm_client.py` is the one client: stdlib HTTP to a loopback URL
   (`VERICLAIM_OLLAMA_URL`, default `http://127.0.0.1:11434`; non-loopback URLs are refused),
@@ -87,7 +88,8 @@ backend/vericlaim/
   arbiter.py          BLIND: EvidenceStore -> Decision
   letter.py           Decision -> French draft letter
   orchestrator.py     static async graph, retries, error states, traces
-  api.py              FastAPI app
+  presenter.py        ClaimOutcome -> portal JSON (shared by the export and the API)
+  api.py              local HTTP API: submit a claim (-> data/inbox/), read results
 backend/tests/        pytest (4 cases, perturbations, blind-arbiter test, schema tests)
 eval/                 perturbation generator, held-out split, metrics runner
 results/              example-decision.json, metrics.json, eval report

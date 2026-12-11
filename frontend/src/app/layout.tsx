@@ -39,7 +39,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Link href="/" className="underline-offset-4 hover:underline">
                 Les dossiers
               </Link>
-              <Link href="/#fonctionnement" className="underline-offset-4 hover:underline">
+              <Link href="/deposer" className="underline-offset-4 hover:underline">
+                Déposer un dossier
+              </Link>
+              <Link href="/fonctionnement" className="underline-offset-4 hover:underline">
                 Comment ça marche
               </Link>
               <Link href="/confiance" className="underline-offset-4 hover:underline">

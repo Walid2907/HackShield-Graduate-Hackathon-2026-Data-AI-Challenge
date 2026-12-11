@@ -72,8 +72,9 @@ report:
 lint:
 	ruff check backend eval
 
+# Local API for the portal (submit a claim, read results): stdlib only, 127.0.0.1:8000.
 api:
-	@echo "API not built this session (see PLAN.md Deferred)."
+	python -m vericlaim.api
 
 # frontend/ (M14): Next.js + TypeScript + Tailwind, static export (no server/API needed).
 # First run needs `npm install` once inside frontend/. predev/prebuild regenerate

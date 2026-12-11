@@ -243,13 +243,22 @@ PDF report) similarly extend past the original scope. See each milestone's own e
   only as "points à vérifier". Done when: `npm run build` exports every page, eslint and
   tsc are clean, and the demo recorder's `data-demo` hooks still resolve.
 
+- [x] **M21 New claims + full pipeline page [ADV]** — any claim folder in `data/inbox/`
+  runs through the same graph (`make run CLAIM=<ID>`) and shows up on the site; a local
+  stdlib HTTP API (`make api`, 127.0.0.1 only) lets the portal submit a claim ("Déposer un
+  dossier") and read its result live; `/fonctionnement` shows the whole pipeline, from the
+  three ways a claim arrives to the letter. Inbox claims are git-ignored (may not be
+  synthetic) and stay out of the dev-set metrics. Done when: a claim submitted from the
+  browser comes back with its decision, a hand-dropped folder gets its own static page,
+  and `make test` covers the API (shape checks, unsafe names/ids, loopback-only CORS).
+
 ## Deferred — not attempted this session [CUT-2H]
 
 Kept here, not deleted, so the next session knows where to resume (see RESULTS_EXPECTATIONS
 "next steps" framing and `docs/limits.md`).
 
-- **FastAPI API + SQLite persistence** — not required by the grading anchors; the CLI
-  (`make run`, `make eval`) already serves as "the launch command."
+- **SQLite persistence** — not required by the grading anchors; submitted claims are plain
+  folders in `data/inbox/` (the API itself landed in M21, stdlib instead of FastAPI).
 - **Langfuse observability** — local `trace.json` already satisfies the traceability
   criterion; Langfuse is explicitly optional in ARCHITECTURE.md/BRIEF.md.
 - **Audio agent (Whisper, TTS-generated declarations)** — tagged BONUS already; zero audio
